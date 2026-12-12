@@ -3948,50 +3948,116 @@ Lab.sims[8] = {
     } else if (mode === 1) {
       drawGridBg(ctx, W, H);
       const model = calcJetCurves(st.massClimb, st.H_km, true);
-      const gx = 54, gy = 40, gw = W * 0.48, gh = H - 86;
-      ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(gx, gy, gw, gh);
-      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.strokeRect(gx, gy, gw, gh);
-      const vxToX = v => gx + (v / 1020) * gw, vyToY = vy => gy + gh - 28 - (vy / 26) * (gh - 52);
-      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.beginPath(); ctx.moveTo(gx, vyToY(0)); ctx.lineTo(gx + gw, vyToY(0)); ctx.stroke();
+      const model0 = calcJetCurves(st.massClimb, 0, true);
+      let peakVy0 = 15, maxVms0 = 260;
+      for (const p of model0.pts) {
+        const vy0 = p.V_ms * Math.max(0, (p.P_av - p.P_req) / model0.G_kN);
+        if (vy0 > peakVy0) peakVy0 = vy0;
+        if (p.P_av >= p.P_req && p.V_ms > maxVms0) maxVms0 = p.V_ms;
+      }
+      const maxVyScale = Math.max(20, Math.ceil((peakVy0 * 1.22) / 5) * 5);
+      const maxVxMs = Math.max(250, Math.ceil((Math.max(maxVms0, model.V_max / 3.6) * 1.12) / 50) * 50);
 
-      let bestVy = 0, vAtBestVy = model.V_nv, bestTheta = 0, ptBestTheta = null;
+      // Left Box: Velocity Polar Vy(Vx)
+      const gx = 54, gy = 38, gw = W * 0.49, gh = H - 84;
+      ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(gx, gy, gw, gh);
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.strokeRect(gx, gy, gw, gh);
+      const vxToX = vxMs => gx + (vxMs / maxVxMs) * gw;
+      const vyToY = vy => gy + gh - 24 - (vy / maxVyScale) * (gh - 52);
+
+      // Grid & Ticks (Vx in m/s, Vy in m/s)
+      ctx.font = '10px Consolas, monospace'; ctx.fillStyle = '#94a3b8';
+      for (let vx = 0; vx <= maxVxMs; vx += 50) {
+        const xv = vxToX(vx);
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.beginPath(); ctx.moveTo(xv, gy); ctx.lineTo(xv, gy + gh); ctx.stroke();
+        ctx.fillText(vx + '', xv - 8, gy + gh + 14);
+      }
+      const vyStep = maxVyScale > 30 ? 10 : 5;
+      for (let vy = 0; vy <= maxVyScale; vy += vyStep) {
+        const yv = vyToY(vy);
+        ctx.strokeStyle = vy === 0 ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.12)';
+        ctx.beginPath(); ctx.moveTo(gx, yv); ctx.lineTo(gx + gw, yv); ctx.stroke();
+        ctx.fillText(vy + '', gx - 22, yv + 4);
+      }
+      ctx.fillText('Vx, м/с →', gx + gw - 55, gy + gh + 28);
+      ctx.fillText('Vy, м/с', gx + 6, gy + 14);
+
+      let bestVy = 0, vAtBestVyMs = model.V_nv / 3.6, bestTheta = 0, ptBestTheta = null;
+      let ptStart = null, ptEnd = null;
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip();
       ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();
       let started = false;
       for (let pt of model.pts) {
-        const dP = pt.P_av - pt.P_req, sinT = clamp(dP / model.G_kN, -0.1, 0.45), vy = pt.V_ms * sinT;
-        if (vy >= -1.5) {
-          const px = vxToX(pt.V_kmh), py = vyToY(Math.max(0, vy));
-          if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
-          if (vy > bestVy) { bestVy = vy; vAtBestVy = pt.V_kmh; }
-          if (sinT > bestTheta) { bestTheta = sinT; ptBestTheta = { vx: pt.V_kmh, vy }; }
+        const dP = pt.P_av - pt.P_req, sinT = clamp(dP / model.G_kN, -0.1, 0.55), vy = pt.V_ms * sinT;
+        if (vy >= -0.5) {
+          const vxMs = pt.V_ms * Math.cos(Math.asin(clamp(sinT, -0.9, 0.9)));
+          const px = vxToX(vxMs), py = vyToY(Math.max(0, vy));
+          if (!started) { ctx.moveTo(px, py); started = true; ptStart = { vxMs, vy: Math.max(0, vy) }; }
+          else ctx.lineTo(px, py);
+          if (vy >= 0) ptEnd = { vxMs, vy: 0 };
+          if (vy > bestVy) { bestVy = vy; vAtBestVyMs = vxMs; }
+          if (sinT > bestTheta) { bestTheta = sinT; ptBestTheta = { vxMs, vy }; }
         }
       }
       ctx.stroke();
 
       if (ptBestTheta && ptBestTheta.vy > 0.2) {
-        ctx.setLineDash([5, 4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(vxToX(0), vyToY(0)); ctx.lineTo(vxToX(ptBestTheta.vx * 1.25), vyToY(ptBestTheta.vy * 1.25)); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(vxToX(ptBestTheta.vx), vyToY(ptBestTheta.vy), 5, 0, Math.PI * 2); ctx.fill();
-        ctx.font = 'bold 11.5px "Segoe UI", sans-serif'; ctx.fillText(`θmax (${Math.round(ptBestTheta.vx)} км/ч)`, vxToX(ptBestTheta.vx) - 45, vyToY(ptBestTheta.vy) - 10);
-      }
-      if (bestVy > 0.2) {
-        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(vxToX(vAtBestVy), vyToY(bestVy), 5.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillText(`Vy max = ${bestVy.toFixed(1)} м/с`, vxToX(vAtBestVy) - 25, vyToY(bestVy) - 10);
+        ctx.setLineDash([5, 4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(vxToX(0), vyToY(0)); ctx.lineTo(vxToX(ptBestTheta.vxMs * 1.32), vyToY(ptBestTheta.vy * 1.32)); ctx.stroke(); ctx.setLineDash([]);
       }
       const vClamped = clamp(st.V_climb, model.V_min, model.V_max);
       const curPt = model.getPoint(vClamped / 3.6);
-      const curSin = clamp((curPt.P_av - curPt.P_req) / model.G_kN, 0, 0.45), curVy = curPt.V_ms * curSin;
-      drawArrow(ctx, vxToX(0), vyToY(0), vxToX(vClamped), vyToY(curVy), '#f43f5e', 2.4, `V=${Math.round(vClamped)}`, {x: 8, y: 4});
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12.5px "Segoe UI", sans-serif'; ctx.fillText('Поляра скоростей набора высоты Vy = f(Vx)', gx + 14, gy + 22);
+      const curSin = clamp((curPt.P_av - curPt.P_req) / model.G_kN, 0, 0.55), curVy = curPt.V_ms * curSin;
+      const curVxMs = curPt.V_ms * Math.cos(Math.asin(clamp(curSin, 0, 0.9)));
+      drawArrow(ctx, vxToX(0), vyToY(0), vxToX(curVxMs), vyToY(curVy), '#f43f5e', 2.2, '');
+      ctx.restore();
 
-      const rx = W * 0.58, ry = 40, rw = W * 0.37, rh = H - 86;
+      // Textbook points on Polar
+      if (ptStart) {
+        ctx.fillStyle = '#f87171'; ctx.beginPath(); ctx.arc(vxToX(ptStart.vxMs), vyToY(ptStart.vy), 4.5, 0, Math.PI * 2); ctx.fill();
+        drawTextBadge(ctx, 'αкр (Vmin)', vxToX(ptStart.vxMs), vyToY(ptStart.vy) + 16, '#f87171', 'center', 'bold 10px "Segoe UI", sans-serif');
+      }
+      if (ptBestTheta && ptBestTheta.vy > 0.2) {
+        ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(vxToX(ptBestTheta.vxMs), vyToY(ptBestTheta.vy), 5, 0, Math.PI * 2); ctx.fill();
+        drawTextBadge(ctx, 'θmax', vxToX(ptBestTheta.vxMs) - 24, vyToY(ptBestTheta.vy) - 14, '#34d399', 'center', 'bold 10.5px "Segoe UI", sans-serif');
+      }
+      if (bestVy > 0.2) {
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(vxToX(vAtBestVyMs), vyToY(bestVy), 5.5, 0, Math.PI * 2); ctx.fill();
+        drawTextBadge(ctx, `Vy max=${bestVy.toFixed(1)} м/с`, vxToX(vAtBestVyMs) + 12, vyToY(bestVy) - 15, '#fbbf24', 'center', 'bold 10.5px "Segoe UI", sans-serif');
+      }
+      if (ptEnd) {
+        ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(vxToX(ptEnd.vxMs), vyToY(0), 4.5, 0, Math.PI * 2); ctx.fill();
+        drawTextBadge(ctx, 'Vmax (Vy=0)', vxToX(ptEnd.vxMs) - 24, vyToY(0) - 14, '#cbd5e1', 'center', 'bold 10px "Segoe UI", sans-serif');
+      }
+      drawTextBadge(ctx, 'Поляра скоростей набора Vy(Vx)', gx + gw * 0.56, gy + 16, '#f8fafc');
+
+      // Right Box: Ceiling Vy_max(H)
+      const rx = W * 0.59, ry = 38, rw = W * 0.37, rh = H - 84;
       ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(rx, ry, rw, rh);
-      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.strokeRect(rx, ry, rw, rh);
-      const vyToRX = vy => rx + 24 + (vy / 25) * (rw - 46), hToRY = h => ry + rh - 24 - (h / 13.5) * (rh - 50);
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.strokeRect(rx, ry, rw, rh);
+      const vyToRX = vy => rx + 28 + (vy / maxVyScale) * (rw - 48);
+      const hToRY = h => ry + rh - 24 - (h / 14.0) * (rh - 50);
+
+      ctx.font = '10px Consolas, monospace'; ctx.fillStyle = '#94a3b8';
+      for (let vy = 0; vy <= maxVyScale; vy += vyStep) {
+        const xv = vyToRX(vy);
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.beginPath(); ctx.moveTo(xv, ry); ctx.lineTo(xv, ry + rh); ctx.stroke();
+        ctx.fillText(vy + '', xv - 6, ry + rh + 14);
+      }
+      for (let h = 0; h <= 14; h += 2) {
+        const yh = hToRY(h);
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.beginPath(); ctx.moveTo(rx, yh); ctx.lineTo(rx + rw, yh); ctx.stroke();
+        ctx.fillText(h + '', rx - 18, yh + 4);
+      }
+      ctx.fillText('Vy max, м/с →', rx + rw - 72, ry + rh + 28);
 
       let H_pract = 0, H_theor = 0;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rx, ry, rw, rh); ctx.clip();
       ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.beginPath();
-      for (let h = 0; h <= 13.2; h += 0.4) {
+      for (let h = 0; h <= 13.8; h += 0.4) {
         const mH = calcJetCurves(st.massClimb, h, true);
         let pk = 0;
         for (let p of mH.pts) { const vy = p.V_ms * Math.max(0, (p.P_av - p.P_req) / mH.G_kN); if (vy > pk) pk = vy; }
@@ -4003,11 +4069,13 @@ Lab.sims[8] = {
       ctx.stroke();
 
       ctx.setLineDash([4, 4]); ctx.strokeStyle = '#34d399';
-      ctx.beginPath(); ctx.moveTo(rx + 24, hToRY(H_pract)); ctx.lineTo(rx + rw - 16, hToRY(H_pract)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#34d399'; ctx.font = 'bold 11.5px "Segoe UI", sans-serif'; ctx.fillText(`Hпракт ≈ ${H_pract.toFixed(1)} км (Vy = 0,5 м/с)`, rx + 42, hToRY(H_pract) - 6);
-      ctx.fillStyle = '#fca5a5'; ctx.fillText(`Hтеор ≈ ${(H_theor + 0.3).toFixed(1)} км (Vy = 0)`, rx + 42, hToRY(H_theor + 0.3) - 6);
+      ctx.beginPath(); ctx.moveTo(rx + 28, hToRY(H_pract)); ctx.lineTo(rx + rw - 12, hToRY(H_pract)); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(vyToRX(bestVy), hToRY(st.H_km), 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12.5px "Segoe UI", sans-serif'; ctx.fillText('График потолка самолёта Vy max(H)', rx + 14, ry + 22);
+      ctx.restore();
+
+      drawTextBadge(ctx, `Hпракт ≈ ${H_pract.toFixed(1)} км`, rx + rw * 0.58, hToRY(H_pract) + 13, '#34d399', 'center', 'bold 10.5px "Segoe UI", sans-serif');
+      drawTextBadge(ctx, `Hтеор ≈ ${(H_theor + 0.3).toFixed(1)} км`, rx + rw * 0.58, hToRY(H_theor + 0.3) - 12, '#fca5a5', 'center', 'bold 10.5px "Segoe UI", sans-serif');
+      drawTextBadge(ctx, 'Потолок самолёта Vy max(H)', rx + rw * 0.5, ry + 16, '#f8fafc');
 
       const gradPct = Math.tan(Math.asin(curSin)) * 100;
       const mtowAllowed = (st.clearway ? 79 : 72) - Math.round(st.H_km * 0.5);
