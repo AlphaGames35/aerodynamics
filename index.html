@@ -3837,33 +3837,97 @@ Lab.sims[8] = {
       const a_avg = (thrustTwo * 0.82 - 0.025 * G) / (st.mass * 1000);
       const L_razb = (V_otr_gnd * V_otr_gnd) / (2 * a_avg), L_v1 = (V1_gnd * V1_gnd) / (2 * a_avg), L_vzl = L_razb * (st.scenario === 'cto' ? 2.15 : 1.82);
 
-      const rwyY = H * 0.74;
-      drawSkyBg(ctx, W, rwyY, 0.2, st.posM * 0.6);
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, rwyY, W, H - rwyY);
-      ctx.fillStyle = '#334155'; ctx.fillRect(30, rwyY + 8, W - 95, 36);
+      const baseY = H * 0.74;
+      const slopePx = -st.rwySlope * 18; // +slope = uphill (right side higher, smaller Y)
+      const xL = 30, xR = W - 65;
+      const rwyYAt = x => baseY + lerp(0, slopePx, clamp((x - xL) / (xR - xL), 0, 1));
+      const slopeAng = Math.atan2(slopePx, xR - xL);
+
+      drawSkyBg(ctx, W, H, 0.2, st.posM * 0.6);
+
+      // Sloped terrain & runway surface
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(0, rwyYAt(0));
+      ctx.lineTo(W, rwyYAt(W));
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Horizontal level reference when sloped
+      if (st.rwySlope !== 0) {
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(xL, baseY); ctx.lineTo(xR, baseY); ctx.stroke(); ctx.setLineDash([]);
+        drawTextBadge(ctx, `Уклон: ${st.rwySlope > 0 ? '+' : ''}${st.rwySlope.toFixed(1)}% (${st.rwySlope > 0 ? 'в гору' : 'под гору'})`, W * 0.5, 22, st.rwySlope > 0 ? '#fbbf24' : '#34d399');
+      }
+
+      // Runway asphalt (tinted by dry/wet/ice)
+      const rwyCol = st.rwySurf === 'dry' ? '#334155' : (st.rwySurf === 'wet' ? '#1e3a5f' : '#94a3b8');
+      ctx.fillStyle = rwyCol;
+      ctx.beginPath();
+      ctx.moveTo(xL, rwyYAt(xL) + 4); ctx.lineTo(xR, rwyYAt(xR) + 4);
+      ctx.lineTo(xR, rwyYAt(xR) + 38); ctx.lineTo(xL, rwyYAt(xL) + 38);
+      ctx.closePath(); ctx.fill();
+
+      // Centerline
       ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.5; ctx.setLineDash([16, 14]);
-      ctx.beginPath(); ctx.moveTo(45, rwyY + 26); ctx.lineTo(W - 80, rwyY + 26); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(xL + 15, rwyYAt(xL + 15) + 21); ctx.lineTo(xR - 15, rwyYAt(xR - 15) + 21); ctx.stroke(); ctx.setLineDash([]);
+
       const mToX = m => 40 + (m / 3300) * (W - 100);
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.35)'; ctx.fillRect(mToX(3000), rwyY + 8, mToX(3250) - mToX(3000), 36);
+      // Stopway (КПБ)
+      const kx0 = mToX(3000), kx1 = mToX(3250);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(kx0, rwyYAt(kx0) + 4); ctx.lineTo(kx1, rwyYAt(kx1) + 4);
+      ctx.lineTo(kx1, rwyYAt(kx1) + 38); ctx.lineTo(kx0, rwyYAt(kx0) + 38);
+      ctx.closePath(); ctx.fill();
+
+      // Orange-White Windsock on the runway edge
+      const wsX = 95, wsGroundY = rwyYAt(wsX) + 4, wsTopY = wsGroundY - 52;
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(wsX, wsGroundY); ctx.lineTo(wsX, wsTopY); ctx.stroke();
+      const wAbs = Math.abs(st.windMs);
+      const wDir = st.windMs <= 0 ? -1 : 1; // negative wind = headwind (blows right-to-left -> points LEFT)
+      const horizFrac = clamp(wAbs / 9, 0.08, 1.0);
+      const sockLen = 42;
+      const segs = 5;
+      for (let k = 0; k < segs; k++) {
+        const u0 = k / segs, u1 = (k + 1) / segs;
+        const flutter = wAbs > 0.5 ? Math.sin(Lab.time * (6 + wAbs) + k * 1.1) * (1.8 + wAbs * 0.2) * u0 : 0;
+        const angSock = lerp(Math.PI * 0.46, 0.05, horizFrac);
+        const sx0 = wsX + wDir * Math.cos(angSock) * sockLen * u0;
+        const sy0 = wsTopY + Math.sin(angSock) * sockLen * u0 + flutter;
+        const sx1 = wsX + wDir * Math.cos(angSock) * sockLen * u1;
+        const sy1 = wsTopY + Math.sin(angSock) * sockLen * u1 + flutter;
+        const r0 = lerp(6.5, 2.5, u0), r1 = lerp(6.5, 2.5, u1);
+        ctx.fillStyle = k % 2 === 0 ? '#f97316' : '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(sx0, sy0 - r0); ctx.lineTo(sx1, sy1 - r1);
+        ctx.lineTo(sx1, sy1 + r1); ctx.lineTo(sx0, sy0 + r0);
+        ctx.closePath(); ctx.fill();
+      }
+      const wText = st.windMs === 0 ? 'Штиль 0 м/с' : (st.windMs < 0 ? `Встречный ${Math.abs(st.windMs)} м/с` : `Попутный ${st.windMs} м/с`);
+      drawTextBadge(ctx, wText, wsX + wDir * 22, wsTopY - 14, st.windMs <= 0 ? '#34d399' : '#f59e0b', 'center', 'bold 10.5px "Segoe UI", sans-serif');
 
       const drawFlag = (m, lbl, col) => {
-        const fx = mToX(m);
+        const fx = mToX(m), fy = rwyYAt(fx);
         ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]);
-        ctx.beginPath(); ctx.moveTo(fx, rwyY - 125); ctx.lineTo(fx, rwyY + 44); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = col; ctx.font = 'bold 11.5px "Segoe UI", sans-serif'; ctx.fillText(lbl, fx - 24, rwyY + 62);
+        ctx.beginPath(); ctx.moveTo(fx, fy - 125); ctx.lineTo(fx, fy + 40); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = col; ctx.font = 'bold 11.5px "Segoe UI", sans-serif'; ctx.fillText(lbl, fx - 24, fy + 56);
       };
       drawFlag(L_v1, `V₁ (${Math.round(V1_gnd*3.6)})`, '#fbbf24');
       drawFlag(L_razb, `Отрыв (${Math.round(L_razb)} м)`, '#38bdf8');
       drawFlag(L_vzl, `H=10,7м V₂`, '#34d399');
       drawFlag(3000, `Торец 3000м`, '#ef4444');
 
-      const y107 = rwyY - 58;
+      const y107 = rwyYAt(mToX(L_razb)) - 58;
       ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(52,211,153,0.45)';
       ctx.beginPath(); ctx.moveTo(mToX(L_razb), y107); ctx.lineTo(W - 30, y107); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#6ee7b7'; ctx.fillText('Высота экрана H = 10,7 м (35 фт)', W - 235, y107 - 6);
 
-      const acX = mToX(st.posM), acY = rwyY - 6 - st.altM * 4.8;
-      const pitchRad = st.phase === 'climb' ? -0.17 : (st.vMs >= VR_gnd && st.phase !== 'braking' ? -0.11 : 0);
+      const acX = mToX(st.posM), acY = rwyYAt(acX) - 6 - st.altM * 4.8;
+      const pitchRad = st.phase === 'climb' ? -0.17 : (st.vMs >= VR_gnd && st.phase !== 'braking' ? -0.11 : slopeAng);
       drawSideAircraft(ctx, acX, acY, 0.36, pitchRad, -3, 0, false);
 
       if (st.phase === 'braking') {
