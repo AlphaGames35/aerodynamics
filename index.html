@@ -1903,9 +1903,32 @@ function render3DAreaRule(ctx, W, H, sliceU, areaRule, cam) {
 }
 
 // 4) Topic 7: 3D Lateral Flight (Dutch Roll / Spiral)
-function render3DLateral(ctx, W, H, rollDeg, yawDeg, trail, cam) {
+function render3DLateral(ctx, W, H, rollDeg, yawDeg, trail, cam, opts = {}) {
+  const { pitchDeg = 0, isSpiral = false, t = 0 } = opts;
   const cx = W * 0.5, cy = H * 0.46;
   drawLine3D(ctx, [-180, -40, 0], [180, -40, 0], cx, cy, cam, 'rgba(148,163,184,0.22)', 1);
+
+  if (isSpiral) {
+    // Draw tightening downward 3D spiral guide + bank/yaw/pitch aircraft along it
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let i = 0; i <= 64; i++) {
+      const u = i / 64, tt = u * 12;
+      const a = tt * 0.48, rSp = Math.max(25, 115 - tt * 6.5);
+      const p = proj3D(rSp * Math.cos(a) - 30, 35 - tt * 5.2, rSp * Math.sin(a), cx, cy, cam, 1.0);
+      if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.stroke();
+
+    const a = t * 0.48, rSp = Math.max(25, 115 - t * 6.5);
+    const px = rSp * Math.cos(a) - 30, py = 35 - t * 5.2, pz = rSp * Math.sin(a);
+    const pSc = proj3D(px, py, pz, cx, cy, cam, 1.0);
+    const spYaw = (a * 180 / Math.PI) + 90;
+    drawAirliner3D(ctx, pSc.sx, pSc.sy, cam, { scale: 0.72 * pSc.k, rollDeg, pitchDeg, yawDeg: spYaw, sweepDeg: 25, dihedralDeg: 2 });
+    return;
+  }
+
   if (trail.length > 1) {
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 2.2;
@@ -1916,7 +1939,7 @@ function render3DLateral(ctx, W, H, rollDeg, yawDeg, trail, cam) {
     });
     ctx.stroke();
   }
-  drawAirliner3D(ctx, cx, cy, cam, { scale: 0.92, rollDeg, yawDeg, sweepDeg: 28, dihedralDeg: 6 });
+  drawAirliner3D(ctx, cx, cy, cam, { scale: 0.92, rollDeg, pitchDeg, yawDeg, sweepDeg: 28, dihedralDeg: 6 });
 }
 
 // 5) Topic 9: 3D Coordinated Turn Trajectory + Y, Ycos(gamma), Ysin(gamma)
@@ -3680,14 +3703,14 @@ Lab.sims[7] = {
       ]
     );
   },
-  resetTrace() { this.state.tPerturb = 0; this.state.history = []; },
+  resetTrace() { this.state.tPerturb = 0; this.state.history = []; this.state.trail3d = []; },
   updateAndDraw(ctx, W, H, dt) {
     const st = this.state;
     drawGridBg(ctx, W, H);
     st.tPerturb += dt;
-    if (st.tPerturb > 14) { st.tPerturb = 0; st.history = []; }
+    if (st.tPerturb > 14) { st.tPerturb = 0; st.history = []; st.trail3d = []; }
     const t = st.tPerturb, ratio = st.latStab - st.dirStab;
-    let rollDeg = 0, yawDeg = 0, modeName = 'Сбалансированное затухание';
+    let rollDeg = 0, yawDeg = 0, pitchDeg = 2, modeName = 'Сбалансированное затухание', isSpiral = false;
 
     if (st.yawDamper || Math.abs(ratio) < 0.25) {
       const dampRate = st.yawDamper ? 0.55 : 0.25;
@@ -3699,10 +3722,12 @@ Lab.sims[7] = {
       rollDeg = clamp(18 * grow * Math.cos(3.1 * t), -42, 42);
       yawDeg = clamp(14 * grow * Math.sin(3.1 * t), -30, 30);
       modeName = '⚠ «ГОЛЛАНДСКИЙ ШАГ»: поперечная > путевой (колебательная раскачка!)';
-    } else if (mode === 2) {
-      rollDeg = clamp(4 * Math.exp(0.18 * t), 0, 48);
-      yawDeg = 9 * Math.exp(-0.7 * t);
-      modeName = '⚠ СПИРАЛЬНАЯ НЕУСТОЙЧИВОСТЬ: путевая > поперечной (плавный уход в спираль)';
+    } else {
+      isSpiral = true;
+      rollDeg = clamp(4 * Math.exp(0.19 * t), 0, 56);
+      yawDeg = clamp(2.5 * Math.exp(0.16 * t), 0, 45);
+      pitchDeg = -clamp(rollDeg * 0.28, 0, 16);
+      modeName = '⚠ СПИРАЛЬНАЯ НЕУСТОЙЧИВОСТЬ: путевая > поперечной (уход в углубляющуюся спираль)';
     }
 
     if (st.rollTestActive) {
@@ -3716,11 +3741,17 @@ Lab.sims[7] = {
 
     st.history.push({ t, rollDeg, yawDeg });
     if (st.history.length > 360) st.history.shift();
-    st.trail3d.push([-90, Math.sin(rollDeg * Math.PI / 180) * 18, Math.sin(yawDeg * Math.PI / 180) * 42]);
-    if (st.trail3d.length > 50) st.trail3d.shift();
+    if (isSpiral) {
+      const a = t * 0.48;
+      const rSp = Math.max(25, 115 - t * 6.5);
+      st.trail3d.push([rSp * Math.cos(a) - 60, -t * 4.5, rSp * Math.sin(a)]);
+    } else {
+      st.trail3d.push([-90, Math.sin(rollDeg * Math.PI / 180) * 18, Math.sin(yawDeg * Math.PI / 180) * 42]);
+    }
+    if (st.trail3d.length > 75) st.trail3d.shift();
 
-    render3DLateral(ctx, W * 0.46, H * 0.72, rollDeg, yawDeg, st.trail3d, Lab.cam3d);
-    drawPFD(ctx, 14, H - 134, 175, 120, { pitchDeg: 2, rollDeg, iasKts: 148, altFt: 1500, mach: 0.24, betaDeg: yawDeg });
+    render3DLateral(ctx, W * 0.46, H * 0.72, rollDeg, yawDeg, st.trail3d, Lab.cam3d, { pitchDeg, isSpiral, t });
+    drawPFD(ctx, 14, H - 134, 175, 120, { pitchDeg, rollDeg, iasKts: 148 + (isSpiral ? t * 4 : 0), altFt: 1500 - (isSpiral ? t * 35 : 0), mach: 0.24, betaDeg: isSpiral ? 2 : yawDeg });
 
     const rudderNeedPct = clamp((st.crosswindKts / 35) * 82, 0, 100);
     drawTextBadge(ctx, `Боковик ${st.crosswindKts} узл. → РН: ${Math.round(rudderNeedPct)}% хода`, 125, 58, rudderNeedPct > 85 ? '#ef4444' : '#34d399');
