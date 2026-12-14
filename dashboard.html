@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — Аэродинамика и динамика полёта</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --subtle: #f1f3f6;
+      --border: #dfe3e8;
+      --text: #111827;
+      --secondary: #4b5563;
+      --muted: #6b7280;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--accent); color: #ffffff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .user-pill {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      color: var(--secondary);
+    }
+    .user-pill b { color: var(--text); }
+    .btn-flat {
+      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-flat:hover { background: var(--subtle); }
+    .btn-primary {
+      padding: 8px 14px; border-radius: 7px; border: none;
+      background: var(--accent); color: #ffffff; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary:hover { background: #1e40af; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 20px; font-weight: 700; margin-top: 3px; color: var(--text); }
+    .stat-sub { font-size: 12px; color: var(--secondary); margin-top: 2px; }
+
+    .main-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .course-tag {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    .course-title { font-size: 16.5px; font-weight: 700; }
+    .course-desc { font-size: 13px; color: var(--secondary); flex: 1; }
+    .course-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+    .search-input {
+      width: 100%;
+      max-width: 360px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .lectures-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lecture-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .lecture-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 240px; }
+    .lecture-num {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .lecture-title { font-size: 14.5px; font-weight: 700; }
+    .lecture-sub { font-size: 12.5px; color: var(--secondary); margin-top: 2px; }
+    .lecture-actions { display: flex; align-items: center; gap: 8px; }
+    .done-btn {
+      padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--subtle); color: var(--secondary); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .done-btn.is-done {
+      background: var(--ok-soft); border-color: #a7f3d0; color: var(--ok);
+    }
+
+    /* Quiz / Tests */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .quiz-q { font-size: 14.5px; font-weight: 700; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 7px; }
+    .quiz-opt {
+      display: flex; align-items: center; gap: 9px;
+      padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--subtle); cursor: pointer; font-size: 13.5px;
+    }
+    .quiz-opt.correct { background: var(--ok-soft); border-color: #6ee7b7; color: var(--ok); }
+    .quiz-opt.wrong { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
+    .quiz-result {
+      padding: 14px 16px; border-radius: 10px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      font-size: 14px; font-weight: 600;
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 10px 14px; }
+      .container { padding: 14px 12px 32px; }
+      .stats-row { grid-template-columns: 1fr; }
+      .lecture-item { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-1.2 2.5 5.8 3.3-2.5 2.5-2.8-.6-1.4 1.4 3.4 2.1 2.1 3.4 1.4-1.4-.6-2.8 2.5-2.5 3.3 5.8 2.5-1.2c.5-.2.8-.6.7-1.1z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Учебный кабинет</div>
+        <div class="brand-sub">Аэродинамика и динамика полёта</div>
+      </div>
+    </div>
+    <div class="user-bar">
+      <div class="user-pill" id="userBadge">Загрузка профиля...</div>
+      <button class="btn-flat" id="logoutBtn" type="button">Выйти</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Изучено тем</div>
+        <div class="stat-val" id="statTopics">0 / 11</div>
+        <div class="stat-sub">Отмечайте пройденные лекции</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Лучший результат теста</div>
+        <div class="stat-val" id="statTest">—</div>
+        <div class="stat-sub" id="statTestSub">Пройдите тест во вкладке «Тесты»</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Синхронизация</div>
+        <div class="stat-val" id="statSync" style="font-size:15px;">Supabase</div>
+        <div class="stat-sub" id="statSyncSub">Облачное хранение прогресса</div>
+      </div>
+    </section>
+
+    <div class="main-tabs">
+      <button class="tab-btn active" data-tab="courses">Курсы</button>
+      <button class="tab-btn" data-tab="lectures">Лекции (1–11)</button>
+      <button class="tab-btn" data-tab="tests">Тесты</button>
+    </div>
+
+    <!-- COURSES -->
+    <section class="panel active" id="panel-courses">
+      <div class="courses-grid">
+        <div class="course-card">
+          <div class="course-tag">МДК 01.02 · Основной курс</div>
+          <div class="course-title">Аэродинамика и динамика полёта воздушных судов</div>
+          <div class="course-desc">
+            Интерактивная 2D/3D-лаборатория по 11 темам: сжимаемость, скачки уплотнения, волновой кризис, кривые Жуковского, устойчивость, взлёт, посадка, отказ двигателя и критические режимы.
+          </div>
+          <div class="course-actions">
+            <a class="btn-primary" href="index.html">Открыть 3D-лабораторию →</a>
+            <a class="btn-flat" href="Конспект_Аэродинамика_Темы_1-11.pdf" target="_blank">Скачать конспект (PDF)</a>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="course-tag">Практикум</div>
+          <div class="course-title">Самоконтроль и разбор расчётных задач</div>
+          <div class="course-desc">
+            Быстрая проверка знаний по формулам, ограничениям НЛГ (АП-25), особенностям эксплуатации Boeing 737-800 и Concorde с автоматическим сохранением оценок.
+          </div>
+          <div class="course-actions">
+            <button class="btn-primary" type="button" onclick="switchTab('tests')">Перейти к тестам →</button>
+            <button class="btn-flat" type="button" onclick="switchTab('lectures')">Список лекций</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LECTURES -->
+    <section class="panel" id="panel-lectures">
+      <input class="search-input" id="lectureSearch" type="search" placeholder="Поиск по темам лекций...">
+      <div class="lectures-list" id="lecturesList"></div>
+    </section>
+
+    <!-- TESTS -->
+    <section class="panel" id="panel-tests">
+      <div class="quiz-result" id="quizResult"></div>
+      <div id="quizContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
+      <div>
+        <button class="btn-primary" id="submitQuizBtn" type="button">Проверить ответы и сохранить результат</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="supabase-config.js"></script>
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const TOPICS = [
+      { id: 1, title: 'Уравнения аэродинамики больших скоростей', sub: 'Сжимаемость, число Маха, Бернулли, поправка УС, закон неразрывности' },
+      { id: 2, title: 'Особенности сверхзвукового потока', sub: 'Конус и угол Маха, скачки уплотнения, дробление СУ, волновой кризис' },
+      { id: 3, title: 'Крыло при больших скоростях и стреловидность', sub: 'Mкр, распределение давления, эффект скольжения, концевой срыв' },
+      { id: 4, title: 'Аэродинамические характеристики магистральных ВС', sub: 'Интерференция, правило площадей, формы скоростных и сверхзвуковых ВС' },
+      { id: 5, title: 'Лётные характеристики магистральных самолётов', sub: 'Горизонтальный полёт, кривые Жуковского, влияние H, M и массы' },
+      { id: 6, title: 'Продольное равновесие, устойчивость и управляемость', sub: 'Колебания, фокус, балансировочные кривые, реверс элеронов, компенсация' },
+      { id: 7, title: 'Боковая устойчивость и управляемость самолётов', sub: 'Путевая/поперечная устойчивость, голландский шаг, спираль, АП-25' },
+      { id: 8, title: 'Взлётные характеристики магистральных самолётов', sub: 'Виды и стадии взлёта, набор высоты, поляра скоростей, потолок, MTOW' },
+      { id: 9, title: 'Посадочные характеристики и правильный вираж', sub: '5 стадий посадки, ошибки, скоростное снижение, перегрузка и радиус виража' },
+      { id: 10, title: 'Полёт самолёта с неполной и несимметричной тягой', sub: 'Отказ бокового двигателя, 2 способа балансировки, Vmca, Driftdown' },
+      { id: 11, title: 'Критические режимы и особые условия полёта', sub: 'Сваливание, обледенение («клевок»), вихревой след, бафтинг и флаттер' },
+    ];
+
+    const QUIZ = [
+      { q: '1. Как изменяется показание указателя скорости (УС) на больших числах Маха без учёта поправки ΔVсж?', opts: ['Завышает приборную скорость (Vи = Vпр − ΔVсж)', 'Занижает приборную скорость (Vи = Vпр + ΔVсж)', 'Показания не зависят от сжимаемости'], ans: 0 },
+      { q: '2. Чему равен угол полураствора конуса Маха μ при сверхзвуковом полёте?', opts: ['cos μ = 1 / M', 'sin μ = 1 / M', 'tg μ = M'], ans: 1 },
+      { q: '3. Как стреловидность крыла χ влияет на критическое число Маха Mкр?', opts: ['Понижает Mкр', 'Повышает Mкр за счёт нормальной составляющей Vn = V·cos χ', 'Не влияет на Mкр'], ans: 1 },
+      { q: '4. В чём суть правила площадей для трансзвуковых и сверхзвуковых самолётов?', opts: ['Увеличение размаха крыла до максимума', 'Плавное изменение суммарной площади сечений Sсум(x) («осиная талия»)', 'Смещение центра масс назад'], ans: 1 },
+      { q: '5. Какая характерная скорость соответствует минимуму потребной тяги Pп min на кривых Жуковского?', opts: ['Экономическая Vэк', 'Наивыгоднейшая Vнв (максимум качества Kmax)', 'Минимальная Vmin'], ans: 1 },
+      { q: '6. Какое условие обеспечивает продольную статическую устойчивость самолёта по углу атаки?', opts: ['Центр масс расположен впереди фокуса (xц.т < xF)', 'Центр масс расположен позади фокуса (xц.т > xF)', 'Центр масс совпадает с фокусом'], ans: 0 },
+      { q: '7. При каком соотношении развивается неустойчивость типа «голландский шаг»?', opts: ['Путевая устойчивость избыточна, поперечная мала', 'Поперечная устойчивость избыточна, путевая недостаточна', 'При симметричной тяге у земли'], ans: 1 },
+      { q: '8. Как определяется практический потолок самолёта?', opts: ['Высота, где Vy max = 0 м/с', 'Высота, где Vy max = 0,5 м/с', 'Высота, где Vy max = 5,0 м/с'], ans: 1 },
+      { q: '9. Чему равна нормальная перегрузка ny в правильном горизонтальном вираже с креном γ = 60°?', opts: ['1,15 g', '1,41 g', '2,00 g'], ans: 2 },
+      { q: '10. Какой способ балансировки при отказе бокового двигателя является основным (дает мин. сопротивление)?', opts: ['Полёт без скольжения с креном 2–3° на работающий двигатель', 'Полёт строго без крена со скольжением на работающий двигатель', 'Полёт с нейтральным рулём направления'], ans: 0 },
+      { q: '11. Что необходимо сделать в первую очередь при «клевке» из-за обледенения стабилизатора после выпуска закрылков?', opts: ['Выпустить закрылки ещё больше', 'Немедленно убрать закрылки на меньший угол и вывести самолёт', 'Отклонить элероны до упора'], ans: 1 },
+    ];
+
+    const cfg = window.APP_SUPABASE_CONFIG || {};
+    const isConfigured = cfg.url && cfg.anonKey && !cfg.url.includes('YOUR_PROJECT_ID') && !cfg.anonKey.includes('YOUR_SUPABASE_ANON_KEY');
+    const supabase = isConfigured ? createClient(cfg.url, cfg.anonKey) : null;
+
+    let currentUser = null;
+    let isDemo = false;
+    let studiedMap = {};
+    let bestScore = null;
+
+    if (supabase) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        window.location.href = 'login.html';
+        throw new Error('Redirecting to login');
+      }
+      currentUser = session.user;
+      const meta = currentUser.user_metadata || {};
+      const { data: prof } = await supabase.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+      const fio = (prof && prof.full_name) || meta.full_name || currentUser.email;
+      const course = (prof && prof.course) || meta.course || '—';
+      const unit = (prof && prof.class_unit) || meta.class_unit || '—';
+      document.getElementById('userBadge').innerHTML = `<b>${fio}</b> · ${course} · ${unit}`;
+
+      const { data: prog } = await supabase.from('topic_progress').select('topic_id, completed').eq('user_id', currentUser.id);
+      if (prog) prog.forEach(r => { if (r.completed) studiedMap[r.topic_id] = true; });
+
+      const { data: tres } = await supabase.from('test_results').select('score, total').eq('user_id', currentUser.id).order('score', { ascending: false }).limit(1);
+      if (tres && tres.length) bestScore = `${tres[0].score} / ${tres[0].total} (${Math.round((tres[0].score / tres[0].total) * 100)}%)`;
+    } else {
+      const rawDemo = localStorage.getItem('aero_demo_user');
+      if (!rawDemo) {
+        window.location.href = 'login.html';
+        throw new Error('Redirecting to login');
+      }
+      isDemo = true;
+      const d = JSON.parse(rawDemo);
+      document.getElementById('userBadge').innerHTML = `<b>${d.full_name}</b> · ${d.course} · ${d.class_unit}`;
+      document.getElementById('statSync').textContent = 'Локально (Демо)';
+      document.getElementById('statSyncSub').textContent = 'Подключите supabase-config.js для облака';
+      try { studiedMap = JSON.parse(localStorage.getItem('aero_demo_studied') || '{}'); } catch (e) {}
+      bestScore = localStorage.getItem('aero_demo_best_test') || null;
+    }
+
+    const updateStats = () => {
+      const cnt = TOPICS.filter(t => studiedMap[t.id]).length;
+      document.getElementById('statTopics').textContent = `${cnt} / ${TOPICS.length}`;
+      if (bestScore) {
+        document.getElementById('statTest').textContent = bestScore;
+        document.getElementById('statTestSub').textContent = 'Сохранено в профиле';
+      }
+    };
+    updateStats();
+
+    window.switchTab = (name) => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${name}`));
+    };
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (supabase) await supabase.auth.signOut();
+      localStorage.removeItem('aero_demo_user');
+      window.location.href = 'login.html';
+    });
+
+    const renderLectures = (q = '') => {
+      const list = document.getElementById('lecturesList');
+      const filt = q.trim().toLowerCase();
+      list.innerHTML = TOPICS.filter(t => !filt || (t.title + ' ' + t.sub).toLowerCase().includes(filt)).map(t => {
+        const done = !!studiedMap[t.id];
+        return `
+          <div class="lecture-item">
+            <div class="lecture-left">
+              <div class="lecture-num">${t.id}</div>
+              <div>
+                <div class="lecture-title">${t.title}</div>
+                <div class="lecture-sub">${t.sub}</div>
+              </div>
+            </div>
+            <div class="lecture-actions">
+              <button class="done-btn ${done ? 'is-done' : ''}" data-tid="${t.id}">${done ? '✓ Изучено' : 'Отметить'}</button>
+              <a class="btn-flat" href="index.html">Открыть стенд →</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.done-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const tid = +btn.dataset.tid;
+          studiedMap[tid] = !studiedMap[tid];
+          btn.classList.toggle('is-done', !!studiedMap[tid]);
+          btn.textContent = studiedMap[tid] ? '✓ Изучено' : 'Отметить';
+          updateStats();
+          if (supabase && currentUser) {
+            await supabase.from('topic_progress').upsert({
+              user_id: currentUser.id,
+              topic_id: tid,
+              completed: !!studiedMap[tid],
+              updated_at: new Date().toISOString()
+            });
+          } else {
+            localStorage.setItem('aero_demo_studied', JSON.stringify(studiedMap));
+          }
+        });
+      });
+    };
+    renderLectures();
+    document.getElementById('lectureSearch').addEventListener('input', (e) => renderLectures(e.target.value));
+
+    // Render Quiz
+    const qWrap = document.getElementById('quizContainer');
+    qWrap.innerHTML = QUIZ.map((item, qi) => `
+      <div class="quiz-card" id="qcard-${qi}">
+        <div class="quiz-q">${item.q}</div>
+        <div class="quiz-opts">
+          ${item.opts.map((opt, oi) => `
+            <label class="quiz-opt" data-qi="${qi}" data-oi="${oi}">
+              <input type="radio" name="q${qi}" value="${oi}">
+              <span>${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('submitQuizBtn').addEventListener('click', async () => {
+      let score = 0;
+      QUIZ.forEach((item, qi) => {
+        const chosen = document.querySelector(`input[name="q${qi}"]:checked`);
+        const val = chosen ? +chosen.value : -1;
+        document.querySelectorAll(`#qcard-${qi} .quiz-opt`).forEach((lbl, oi) => {
+          lbl.classList.remove('correct', 'wrong');
+          if (oi === item.ans) lbl.classList.add('correct');
+          else if (oi === val && val !== item.ans) lbl.classList.add('wrong');
+        });
+        if (val === item.ans) score++;
+      });
+      const pct = Math.round((score / QUIZ.length) * 100);
+      const resEl = document.getElementById('quizResult');
+      resEl.style.display = 'block';
+      resEl.textContent = `Результат теста: ${score} из ${QUIZ.length} (${pct}%).`;
+      bestScore = `${score} / ${QUIZ.length} (${pct}%)`;
+      updateStats();
+
+      if (supabase && currentUser) {
+        await supabase.from('test_results').insert({
+          user_id: currentUser.id,
+          score,
+          total: QUIZ.length
+        });
+      } else {
+        localStorage.setItem('aero_demo_best_test', bestScore);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
