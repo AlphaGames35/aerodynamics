@@ -3886,19 +3886,21 @@ Lab.sims[8] = {
       const S = 124, Cy_otr = 1.45 + st.flapsDeg * 0.015, G = st.mass * 9810;
       const V_otr_air = Math.sqrt((2 * G) / (Cy_otr * rho * S));
       const V_otr_gnd = Math.max(35, V_otr_air + st.windMs);
-      const V1_gnd = V_otr_gnd * 0.87, VR_gnd = V_otr_gnd * 0.94, V2_air = V_otr_air * 1.10;
+      const v1Factor = st.rwySurf === 'dry' ? 0.88 : (st.rwySurf === 'wet' ? 0.83 : 0.76);
+      const V1_gnd = V_otr_gnd * v1Factor, VR_gnd = V_otr_gnd * 0.94, V2_air = V_otr_air * 1.10;
       const thrustTwo = 235000 * (rho / 1.225);
       const slopeF = (st.rwySlope / 100) * G;
-      const fBrake = st.rwySurf === 'dry' ? 0.38 : (st.rwySurf === 'wet' ? 0.22 : 0.08);
-      let accel = (thrustTwo - 0.03 * G - slopeF - 18 * st.vMs * st.vMs) / (st.mass * 1000);
+      const fRoll = st.rwySurf === 'dry' ? 0.025 : (st.rwySurf === 'wet' ? 0.042 : 0.034);
+      const fBrake = st.rwySurf === 'dry' ? 0.38 : (st.rwySurf === 'wet' ? 0.20 : 0.075);
+      const decelBrake = Math.max(0.45, fBrake * 9.81 + (st.rwySlope / 100) * 9.81);
+      let accel = (thrustTwo - fRoll * G - slopeF - 18 * st.vMs * st.vMs) / (st.mass * 1000);
 
       const sDt = dt * 2.2;
-      if (st.scenario === 'rto' && st.vMs >= V1_gnd * 0.88 && st.phase === 'run') st.phase = 'braking';
+      if (st.scenario === 'rto' && st.vMs >= V1_gnd * 0.92 && st.phase === 'run') st.phase = 'braking';
       if (st.scenario === 'cto' && st.vMs >= V1_gnd * 1.02 && st.phase === 'run') st.phase = 'single_eng';
 
       if (st.phase === 'braking') {
-        const decel = fBrake * 9.81 - (st.rwySlope / 100) * 9.81;
-        st.vMs = Math.max(0, st.vMs - Math.max(0.5, decel) * sDt); st.posM += st.vMs * sDt;
+        st.vMs = Math.max(0, st.vMs - decelBrake * sDt); st.posM += st.vMs * sDt;
         if (st.vMs === 0) st.simT += sDt;
       } else if (st.phase === 'climb') {
         const climbAngle = st.scenario === 'cto' ? 0.085 : 0.165;
@@ -3906,14 +3908,17 @@ Lab.sims[8] = {
         st.posM += st.vMs * sDt; st.altM += st.vMs * Math.sin(climbAngle) * sDt;
         if (st.posM > 3250) this.resetRun();
       } else {
-        if (st.phase === 'single_eng') accel = (thrustTwo * 0.5 - 0.025 * G - 20 * st.vMs * st.vMs) / (st.mass * 1000);
-        st.vMs += Math.max(0.5, accel) * sDt; st.posM += st.vMs * sDt;
+        if (st.phase === 'single_eng') accel = (thrustTwo * 0.5 - fRoll * G - slopeF - 20 * st.vMs * st.vMs) / (st.mass * 1000);
+        st.vMs += Math.max(0.4, accel) * sDt; st.posM += st.vMs * sDt;
         if (st.vMs >= V_otr_gnd) st.phase = 'climb';
       }
       if (st.phase === 'braking' && st.vMs === 0 && st.simT > 3.2) this.resetRun();
 
-      const a_avg = (thrustTwo * 0.82 - 0.025 * G) / (st.mass * 1000);
-      const L_razb = (V_otr_gnd * V_otr_gnd) / (2 * a_avg), L_v1 = (V1_gnd * V1_gnd) / (2 * a_avg), L_vzl = L_razb * (st.scenario === 'cto' ? 2.15 : 1.82);
+      const a_avg = Math.max(0.5, (thrustTwo * 0.82 - fRoll * G - slopeF) / (st.mass * 1000));
+      const L_razb = (V_otr_gnd * V_otr_gnd) / (2 * a_avg);
+      const L_v1 = (V1_gnd * V1_gnd) / (2 * a_avg);
+      const L_rto = L_v1 + ((V1_gnd * 0.92) * (V1_gnd * 0.92)) / (2 * decelBrake);
+      const L_vzl = L_razb * (st.scenario === 'cto' ? 2.15 : 1.82);
 
       const baseY = H * 0.74;
       const slopePx = -st.rwySlope * 18; // +slope = uphill (right side higher, smaller Y)
@@ -3996,7 +4001,7 @@ Lab.sims[8] = {
       };
       drawFlag(L_v1, `V₁ (${Math.round(V1_gnd*3.6)})`, '#fbbf24');
       drawFlag(L_razb, `Отрыв (${Math.round(L_razb)} м)`, '#38bdf8');
-      drawFlag(L_vzl, `H=10,7м V₂`, '#34d399');
+      drawFlag(st.scenario === 'rto' ? Math.min(3240, L_rto) : L_vzl, st.scenario === 'rto' ? `Стоп (${Math.round(L_rto)} м)` : `H=10,7м V₂`, st.scenario === 'rto' && L_rto > 3000 ? '#ef4444' : '#34d399');
       drawFlag(3000, `Торец 3000м`, '#ef4444');
 
       const y107 = rwyYAt(mToX(L_razb)) - 58;
@@ -4018,10 +4023,10 @@ Lab.sims[8] = {
       }
 
       setTelemetry([
-        { label: 'Скорость V₁ / Vотр / V₂', value: `${Math.round(V1_gnd*3.6)}/${Math.round(V_otr_air*3.6)}/${Math.round(V2_air*3.6)}`, color: '#38bdf8', sub: 'км/ч (рассчитано для условий)' },
-        { label: 'Длина разбега Lразб', value: `${Math.round(L_razb)} м`, color: L_razb > 2300 ? '#f59e0b' : '#34d399', sub: `Взлётная Lвзл ≈ ${Math.round(L_vzl)} м` },
-        { label: 'Текущая скорость / высота', value: `${Math.round(st.vMs*3.6)} км/ч`, sub: `Пройдено ${Math.round(st.posM)} м | H = ${st.altM.toFixed(1)} м` },
-        { label: 'Статус взлёта', value: st.phase === 'braking' ? 'ПРЕРВАННЫЙ' : (st.scenario === 'cto' ? 'ПРОДОЛЖЕННЫЙ' : 'НОРМАЛЬНЫЙ'), alert: st.phase === 'braking' && st.posM > 3000, color: st.phase === 'braking' ? '#f59e0b' : '#34d399' }
+        { label: 'Скорость V₁ / Vотр / V₂', value: `${Math.round(V1_gnd*3.6)}/${Math.round(V_otr_air*3.6)}/${Math.round(V2_air*3.6)}`, color: '#38bdf8', sub: `Покрытие: ${st.rwySurf} | Закрылки: ${st.flapsDeg}°` },
+        { label: st.scenario === 'rto' ? 'Дистанция прерванного (RTO)' : 'Длина разбега Lразб', value: st.scenario === 'rto' ? `${Math.round(L_rto)} м` : `${Math.round(L_razb)} м`, alert: st.scenario === 'rto' && L_rto > 3000, color: (st.scenario === 'rto' && L_rto > 3000) ? '#ef4444' : '#34d399', sub: st.scenario === 'rto' ? (L_rto > 3000 ? 'ВЫКАТЫВАНИЕ ЗА ВПП!' : 'Остановка в пределах ВПП') : `Взлётная Lвзл ≈ ${Math.round(L_vzl)} м` },
+        { label: 'Ускорение / торможение', value: `${a_avg.toFixed(2)} / ${decelBrake.toFixed(2)}`, sub: `м/с² (уклон ${st.rwySlope > 0 ? '+' : ''}${st.rwySlope.toFixed(1)}%)` },
+        { label: 'Текущая скорость / высота', value: `${Math.round(st.vMs*3.6)} км/ч`, sub: `Пройдено ${Math.round(st.posM)} м | H = ${st.altM.toFixed(1)} м` }
       ]);
     } else if (mode === 1) {
       drawGridBg(ctx, W, H);
