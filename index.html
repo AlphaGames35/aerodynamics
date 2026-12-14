@@ -1935,8 +1935,9 @@ function render3DTurn(ctx, W, H, bankDeg, V_ms, t, cam) {
   const ang = (t * 0.85) % (Math.PI * 2);
   const px = R * Math.cos(ang), pz = R * Math.sin(ang);
   const pScreen = proj3D(px, 0, pz, cx, cy, cam, 1.0);
-  const yawDeg = (-ang * 180 / Math.PI) + 90;
-  drawAirliner3D(ctx, pScreen.sx, pScreen.sy, cam, { scale: 0.55, rollDeg: bankDeg, yawDeg, sweepDeg: 25 });
+  // Tangent vector to (cos a, sin a) is (-sin a, cos a) = (cos(a + 90°), sin(a + 90°))
+  const yawDeg = (ang * 180 / Math.PI) + 90;
+  drawAirliner3D(ctx, pScreen.sx, pScreen.sy, cam, { scale: 0.55 * pScreen.k, rollDeg: bankDeg, yawDeg, sweepDeg: 25 });
 
   // Force vectors from aircraft center
   const gRad = bankDeg * Math.PI / 180;
