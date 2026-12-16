@@ -2212,6 +2212,17 @@
           if (aw) {
             try {
               if (act === 'delete') {
+                const cadetSubs = submissions.filter(s => s.user_id === id);
+                const rx = /\/files\/([a-zA-Z0-9_-]+)\/view/g;
+                for (const s of cadetSubs) {
+                  const blob = (s.attachment_url || '') + ' ' + (typeof s.answers === 'string' ? s.answers : JSON.stringify(s.answers || []));
+                  let m;
+                  while ((m = rx.exec(blob)) !== null) {
+                    try { await aw.storage.deleteFile(aw.cfg.bucketId, m[1]); } catch {}
+                  }
+                  try { await aw.databases.deleteDocument(aw.cfg.databaseId, aw.cfg.collections.submissions, s.id); } catch {}
+                }
+                submissions = submissions.filter(s => s.user_id !== id);
                 await aw.databases.deleteDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, id);
                 profiles = profiles.filter(x => x.id !== id);
               } else if (act === 'approve') {
