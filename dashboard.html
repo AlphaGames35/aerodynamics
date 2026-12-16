@@ -178,6 +178,37 @@
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(29, 78, 216, 0.22);
     }
+    .nav-dot-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      margin-left: 7px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+    }
+    .tab-btn.active .nav-dot-badge {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: none;
+    }
+    .hw-locked-box {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+    }
 
     .panel { display: none; flex-direction: column; gap: 14px; }
     .panel.active { display: flex; animation: panelReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -431,8 +462,8 @@
     <nav class="main-tabs" role="tablist" aria-label="Разделы кабинета курсанта">
       <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="courses">Курсы</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="lectures">Лекции (1–11)</button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Тесты по дисциплинам</button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние задания</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Тесты по дисциплинам <span class="nav-dot-badge" id="badge-tests" style="display:none;">0</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние задания <span class="nav-dot-badge" id="badge-homework" style="display:none;">0</span></button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="grades">Мои оценки</button>
     </nav>
 
@@ -641,6 +672,18 @@
       document.getElementById('stat-lectures').textContent = `${topicProgress.size} / 11`;
       const graded = submissions.filter(s => s.status === 'graded' && s.grade != null);
       const pending = submissions.filter(s => s.status === 'pending_review');
+      const solvedIds = new Set(submissions.map(s => s.assignment_id));
+      const unsolvedTests = assignments.filter(a => a.kind === 'test' && !solvedIds.has(a.id)).length;
+      const unsolvedHw = assignments.filter(a => a.kind === 'homework' && !solvedIds.has(a.id)).length;
+      const totalUnsolved = unsolvedTests + unsolvedHw;
+
+      const badgeTests = document.getElementById('badge-tests');
+      const badgeHw = document.getElementById('badge-homework');
+      badgeTests.textContent = String(unsolvedTests);
+      badgeTests.style.display = unsolvedTests > 0 ? 'inline-flex' : 'none';
+      badgeHw.textContent = String(unsolvedHw);
+      badgeHw.style.display = unsolvedHw > 0 ? 'inline-flex' : 'none';
+
       if (graded.length) {
         const avg = graded.reduce((acc, s) => acc + Number(s.grade), 0) / graded.length;
         document.getElementById('stat-avg').textContent = avg.toFixed(2);
@@ -649,7 +692,7 @@
       }
       document.getElementById('stat-graded-sub').textContent = `Проверенных работ: ${graded.length}`;
       document.getElementById('stat-tasks').textContent = String(assignments.length);
-      document.getElementById('stat-pending-sub').textContent = `На проверке: ${pending.length}`;
+      document.getElementById('stat-pending-sub').textContent = `Не решено: ${totalUnsolved} · На проверке: ${pending.length}`;
     }
 
     // Лекции
@@ -1019,6 +1062,10 @@
             ? `<span class="badge ok">Оценка: ${sub.grade}</span>`
             : `<span class="badge warn">На проверке</span>`;
 
+        const ansObj = Array.isArray(sub?.answers) ? sub.answers[0] : null;
+        const submittedText = ansObj?.text || '';
+        const submittedPhoto = sub?.attachment_url || ansObj?.photo || '';
+
         return `
           <div class="card">
             <div class="badges">
@@ -1030,16 +1077,24 @@
             <div class="card-title">${escapeHtml(hw.title)}</div>
             <div class="card-desc">${escapeHtml(hw.description)}</div>
             ${renderMediaBlock(hw.media_type, hw.media_url)}
-            ${sub?.teacher_comment ? `<div style="font-size:12.5px; color:var(--ok);">Комментарий: ${escapeHtml(sub.teacher_comment)}</div>` : ''}
-            <form class="hw-submit-form" data-id="${escapeHtml(hw.id)}" data-allow-photo="${allowPhoto ? '1' : '0'}" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
-              <textarea name="hw_text" placeholder="${allowPhoto ? 'Ответ или комментарий к выполненному заданию...' : 'Введите текстовый ответ на задание...'}" ${allowPhoto ? '' : 'required'}></textarea>
-              ${allowPhoto ? `
-                <label style="font-size:12px; font-weight:600; color:var(--secondary);">Прикрепить фото выполненного задания:</label>
-                <input type="file" accept="image/*" class="hw-photo-input">
-                <div class="hw-prev"></div>
-              ` : ''}
-              <button type="submit" class="btn-primary">${sub ? 'Отправить повторно' : 'Отправить на проверку'}</button>
-            </form>
+            ${sub ? `
+              <div class="hw-locked-box">
+                <div style="font-weight:700; color:var(--ok);">✓ Задание отправлено (${formatDate(sub.submitted_at)}). Повторное изменение недоступно.</div>
+                ${submittedText ? `<div><b>Ваш ответ:</b> ${escapeHtml(submittedText)}</div>` : ''}
+                ${submittedPhoto ? `<img class="preview-img" src="${escapeHtml(submittedPhoto)}" alt="Отправленное фото">` : ''}
+                ${sub.teacher_comment ? `<div style="color:var(--accent);"><b>Комментарий преподавателя:</b> ${escapeHtml(sub.teacher_comment)}</div>` : ''}
+              </div>
+            ` : `
+              <form class="hw-submit-form" data-id="${escapeHtml(hw.id)}" data-allow-photo="${allowPhoto ? '1' : '0'}" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+                <textarea name="hw_text" placeholder="${allowPhoto ? 'Ответ или комментарий к выполненному заданию...' : 'Введите текстовый ответ на задание...'}" ${allowPhoto ? '' : 'required'}></textarea>
+                ${allowPhoto ? `
+                  <label style="font-size:12px; font-weight:600; color:var(--secondary);">Прикрепить фото выполненного задания:</label>
+                  <input type="file" accept="image/*" class="hw-photo-input">
+                  <div class="hw-prev"></div>
+                ` : ''}
+                <button type="submit" class="btn-primary">Отправить на проверку</button>
+              </form>
+            `}
           </div>`;
       }).join('');
 
