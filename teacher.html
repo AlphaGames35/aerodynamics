@@ -370,6 +370,7 @@
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(29, 78, 216, 0.22);
     }
+
     .nav-dot-badge {
       display: inline-flex;
       align-items: center;
@@ -386,6 +387,7 @@
       line-height: 1;
       box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
     }
+
     .tab-btn.active .nav-dot-badge {
       background: #ffffff;
       color: var(--accent);
@@ -861,10 +863,14 @@
     </section>
 
     <nav class="main-tabs" role="tablist" aria-label="Разделы кабинета преподавателя">
-      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="accounts">Аккаунты <span class="nav-dot-badge" id="badge-pending-acc" style="display:none;">0</span></button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Конструктор тестов</button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние задания</button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="review">Проверка и оценки <span class="nav-dot-badge" id="badge-review" style="display:none;">0</span></button>
+      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="accounts">Аккаунты <span
+          class="nav-dot-badge" id="badge-pending-acc" style="display:none;">0</span></button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Конструктор
+        тестов</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние
+        задания</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="review">Проверка и оценки <span
+          class="nav-dot-badge" id="badge-review" style="display:none;">0</span></button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="stats">Статистика</button>
     </nav>
 
@@ -1208,12 +1214,16 @@
     </div>
   </div>
 
-  <script src="supabase-config.js"></script>
+  <script src="appwrite-config.js"></script>
   <script type="module">
     import {
       initTheme,
       SUBJECTS,
-      getSupabaseClient,
+      getAppwriteClient,
+      normalizeDoc,
+      parseAssignmentDoc,
+      parseSubmissionDoc,
+      uploadMediaToAppwrite,
       getDemoStore,
       saveDemoStore,
       getDemoSessionUser,
@@ -1233,7 +1243,7 @@
     } from './app-core.js';
 
     initTheme(document.getElementById('theme-toggle'));
-    const supabase = getSupabaseClient();
+    const aw = getAppwriteClient();
     let currentUser = null;
     let profiles = [];
     let assignments = [];
@@ -1290,10 +1300,11 @@
         role: document.getElementById('edit-acc-role').value,
         status: document.getElementById('edit-acc-status').value
       };
-      if (supabase) {
-        const { error } = await supabase.from('profiles').update(updates).eq('id', id);
-        if (error) {
-          showToast('Ошибка обновления: ' + error.message, 'error');
+      if (aw) {
+        try {
+          await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, id, updates);
+        } catch (err) {
+          showToast('Ошибка обновления: ' + (err?.message || 'проверьте права'), 'error');
           return;
         }
       } else {
@@ -1339,7 +1350,7 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
-      if (supabase) await supabase.auth.signOut();
+      if (aw) await aw.account.deleteSession('current').catch(() => {});
       else setDemoSessionUser(null);
       window.location.href = 'login.html';
     });
@@ -1360,17 +1371,17 @@
     });
 
     async function loadData() {
-      if (supabase) {
-        const [{ data: p }, { data: a }, { data: s }, { data: tp }] = await Promise.all([
-          supabase.from('profiles').select('id,full_name,course,class_unit,email,role,status,created_at').order('created_at', { ascending: false }),
-          supabase.from('assignments').select('id,kind,subject,title,variant,description,target_type,target_value,due_date,media_type,media_url,questions,created_by,created_at').order('created_at', { ascending: false }),
-          supabase.from('submissions').select('id,assignment_id,user_id,answers,attachment_url,auto_score,auto_total,status,grade,teacher_comment,submitted_at,graded_at').order('submitted_at', { ascending: false }),
-          supabase.from('topic_progress').select('user_id,topic_id,completed')
+      if (aw) {
+        const [pRes, aRes, sRes, tpRes] = await Promise.all([
+          aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.profiles, [aw.Query.orderDesc('$createdAt'), aw.Query.limit(300)]),
+          aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.assignments, [aw.Query.orderDesc('$createdAt'), aw.Query.limit(300)]),
+          aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.submissions, [aw.Query.orderDesc('$createdAt'), aw.Query.limit(500)]),
+          aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.topic_progress, [aw.Query.limit(500)])
         ]);
-        profiles = p || [];
-        assignments = a || [];
-        submissions = s || [];
-        topicProgress = tp || [];
+        profiles = (pRes.documents || []).map(normalizeDoc);
+        assignments = (aRes.documents || []).map(parseAssignmentDoc);
+        submissions = (sRes.documents || []).map(parseSubmissionDoc);
+        topicProgress = (tpRes.documents || []).map(normalizeDoc);
       } else {
         const store = getDemoStore();
         profiles = store.profiles || [];
@@ -1381,24 +1392,25 @@
     }
 
     async function init() {
-      if (supabase) {
-        const { data } = await supabase.auth.getSession();
-        if (!data?.session?.user) {
+      if (aw) {
+        try {
+          const user = await aw.account.get();
+          const prof = normalizeDoc(await aw.databases.getDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, user.$id));
+          if (!prof || prof.status !== 'approved') {
+            await aw.account.deleteSession('current').catch(() => {});
+            window.location.href = 'login.html';
+            return;
+          }
+          if (prof.role !== 'teacher') {
+            window.location.href = 'dashboard.html';
+            return;
+          }
+          currentUser = prof;
+          document.getElementById('mode-label').textContent = 'Appwrite Cloud · Преподаватель';
+        } catch {
           window.location.href = 'login.html';
           return;
         }
-        const { data: prof } = await supabase.from('profiles').select('*').eq('id', data.session.user.id).maybeSingle();
-        if (!prof || prof.status !== 'approved') {
-          await supabase.auth.signOut();
-          window.location.href = 'login.html';
-          return;
-        }
-        if (prof.role !== 'teacher') {
-          window.location.href = 'dashboard.html';
-          return;
-        }
-        currentUser = prof;
-        document.getElementById('mode-label').textContent = 'Supabase Cloud · Преподаватель';
       } else {
         const demo = getDemoSessionUser();
         if (!demo || demo.status !== 'approved') {
@@ -1542,32 +1554,32 @@
 
           if (act === 'delete' && !confirm(`Удалить аккаунт ${target.full_name}?`)) return;
 
-          if (supabase) {
-            let res;
-            if (act === 'delete') {
-              res = await supabase.from('profiles').delete().eq('id', id);
-              if (!res.error) profiles = profiles.filter(x => x.id !== id);
-            } else if (act === 'approve') {
-              res = await supabase.from('profiles').update({ status: 'approved' }).eq('id', id);
-              if (!res.error) target.status = 'approved';
-            } else if (act === 'suspend') {
-              res = await supabase.from('profiles').update({ status: 'suspended' }).eq('id', id);
-              if (!res.error) target.status = 'suspended';
-            } else if (act === 'toggle-role') {
-              const nextRole = target.role === 'cadet' ? 'teacher' : 'cadet';
-              res = await supabase.from('profiles').update({ role: nextRole }).eq('id', id);
-              if (!res.error) target.role = nextRole;
-            }
-            if (res?.error) {
-              showToast('Ошибка: ' + res.error.message, 'error');
+          if (aw) {
+            try {
+              if (act === 'delete') {
+                await aw.databases.deleteDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, id);
+                profiles = profiles.filter(x => x.id !== id);
+              } else if (act === 'approve') {
+                await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, id, { status: 'approved' });
+                target.status = 'approved';
+              } else if (act === 'suspend') {
+                await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, id, { status: 'suspended' });
+                target.status = 'suspended';
+              } else if (act === 'toggle-role') {
+                const nextRole = target.role === 'cadet' ? 'teacher' : 'cadet';
+                await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, id, { role: nextRole });
+                target.role = nextRole;
+              }
+              showToast(
+                act === 'approve' ? 'Аккаунт одобрен' :
+                  act === 'suspend' ? 'Аккаунт приостановлен' :
+                    act === 'delete' ? 'Аккаунт удалён' : 'Роль обновлена',
+                act === 'delete' ? 'warn' : 'ok'
+              );
+            } catch (err) {
+              showToast('Ошибка: ' + (err?.message || 'проверьте права'), 'error');
               return;
             }
-            showToast(
-              act === 'approve' ? 'Аккаунт одобрен' :
-                act === 'suspend' ? 'Аккаунт приостановлен' :
-                  act === 'delete' ? 'Аккаунт удалён' : 'Роль обновлена',
-              act === 'delete' ? 'warn' : 'ok'
-            );
           } else {
             const store = getDemoStore();
             if (act === 'delete') {
@@ -1870,18 +1882,59 @@
     });
 
     async function saveAssignment(payload, editId = null) {
-      if (supabase) {
-        if (editId) {
-          const { data, error } = await supabase.from('assignments').update(payload).eq('id', editId).select().single();
-          if (error) { showToast('Ошибка обновления: ' + error.message, 'error'); return false; }
-          const idx = assignments.findIndex(a => a.id === editId);
-          if (idx >= 0 && data) assignments[idx] = data;
-        } else {
-          const { data, error } = await supabase.from('assignments').insert({ ...payload, created_at: new Date().toISOString() }).select().single();
-          if (error) { showToast('Ошибка сохранения: ' + error.message, 'error'); return false; }
-          if (data) assignments.unshift(data);
+      if (aw) {
+        try {
+          let mediaUrl = payload.media_url || '';
+          if (mediaUrl.startsWith('data:')) {
+            mediaUrl = await uploadMediaToAppwrite(aw, mediaUrl, `assign_${Date.now()}`);
+          }
+          const processedQuestions = await Promise.all((payload.questions || []).map(async (q, i) => {
+            if (!q._meta && !q._hw_meta && q.media_url && q.media_url.startsWith('data:')) {
+              const url = await uploadMediaToAppwrite(aw, q.media_url, `q_${Date.now()}_${i}`);
+              return { ...q, media_url: url };
+            }
+            return q;
+          }));
+
+          const docBody = {
+            kind: payload.kind,
+            subject: payload.subject,
+            title: payload.title,
+            variant: payload.variant || '',
+            description: payload.description || '',
+            target_type: payload.target_type,
+            target_value: payload.target_value || '',
+            due_date: payload.due_date || '',
+            media_type: payload.media_type || 'none',
+            media_url: mediaUrl,
+            questions: JSON.stringify(processedQuestions),
+            created_by: payload.created_by || currentUser.id
+          };
+
+          if (editId) {
+            const doc = await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.assignments, editId, docBody);
+            const parsed = parseAssignmentDoc(doc);
+            const idx = assignments.findIndex(a => a.id === editId);
+            if (idx >= 0) assignments[idx] = parsed;
+          } else {
+            const doc = await aw.databases.createDocument(
+              aw.cfg.databaseId,
+              aw.cfg.collections.assignments,
+              aw.ID.unique(),
+              { ...docBody, created_at: new Date().toISOString() },
+              [
+                aw.Permission.read(aw.Role.users()),
+                aw.Permission.update(aw.Role.team(aw.cfg.teacherTeamId)),
+                aw.Permission.delete(aw.Role.team(aw.cfg.teacherTeamId))
+              ]
+            );
+            assignments.unshift(parseAssignmentDoc(doc));
+          }
+          return true;
+        } catch (err) {
+          showToast('Ошибка сохранения: ' + (err?.message || 'проверьте Appwrite'), 'error');
+          return false;
         }
-        return true;
       } else {
         const store = getDemoStore();
         if (editId) {
@@ -1898,11 +1951,15 @@
 
     async function deleteAssignment(id) {
       if (!confirm('Удалить задание/тест?')) return;
-      if (supabase) {
-        const { error } = await supabase.from('assignments').delete().eq('id', id);
-        if (error) { showToast('Ошибка удаления: ' + error.message, 'error'); return; }
-        assignments = assignments.filter(a => a.id !== id);
-        submissions = submissions.filter(s => s.assignment_id !== id);
+      if (aw) {
+        try {
+          await aw.databases.deleteDocument(aw.cfg.databaseId, aw.cfg.collections.assignments, id);
+          assignments = assignments.filter(a => a.id !== id);
+          submissions = submissions.filter(s => s.assignment_id !== id);
+        } catch (err) {
+          showToast('Ошибка удаления: ' + (err?.message || 'проверьте права'), 'error');
+          return;
+        }
       } else {
         const store = getDemoStore();
         store.assignments = store.assignments.filter(a => a.id !== id);
@@ -2187,14 +2244,18 @@
           const comment = form.querySelector('input[name="comment"]').value.trim();
           const now = new Date().toISOString();
 
-          if (supabase) {
-            const { error } = await supabase.from('submissions').update({
-              status: 'graded',
-              grade,
-              teacher_comment: comment,
-              graded_at: now
-            }).eq('id', id);
-            if (error) { showToast('Ошибка сохранения оценки: ' + error.message, 'error'); return; }
+          if (aw) {
+            try {
+              await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.submissions, id, {
+                status: 'graded',
+                grade,
+                teacher_comment: comment,
+                graded_at: now
+              });
+            } catch (err) {
+              showToast('Ошибка сохранения оценки: ' + (err?.message || 'проверьте права'), 'error');
+              return;
+            }
           } else {
             const store = getDemoStore();
             const rec = store.submissions.find(x => x.id === id);

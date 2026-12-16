@@ -385,12 +385,11 @@
     </div>
   </div>
 
-  <script src="supabase-config.js"></script>
+  <script src="appwrite-config.js"></script>
   <script type="module">
     import {
       initTheme,
-      getSupabaseClient,
-      isSupabaseConfigured,
+      getAppwriteClient,
       getDemoStore,
       saveDemoStore,
       getDemoSessionUser,
@@ -408,7 +407,7 @@
     const demoBox = document.getElementById('demo-box');
 
     let selectedRole = 'cadet';
-    const supabase = getSupabaseClient();
+    const aw = getAppwriteClient();
 
     function showMsg(text, type = 'error') {
       msgBox.textContent = text;
@@ -451,17 +450,15 @@
 
     // Автоматический редирект, если пользователь уже вошёл и одобрен
     async function checkExistingSession() {
-      if (supabase) {
-        const { data } = await supabase.auth.getSession();
-        if (data?.session?.user) {
-          const { data: prof } = await supabase
-            .from('profiles')
-            .select('role, status')
-            .eq('id', data.session.user.id)
-            .maybeSingle();
+      if (aw) {
+        try {
+          const user = await aw.account.get();
+          const prof = await aw.databases.getDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, user.$id);
           if (prof && prof.status === 'approved') {
             redirectByRole(prof.role);
           }
+        } catch {
+          // Не авторизован
         }
       } else {
         demoBox.style.display = 'flex';
@@ -480,7 +477,7 @@
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const password = document.getElementById('login-password').value;
 
-      if (!supabase) {
+      if (!aw) {
         const store = getDemoStore();
         const user = store.profiles.find(p => p.email.toLowerCase() === email && (p.password === password || !p.password));
         if (!user) {
@@ -502,38 +499,29 @@
 
       const btn = document.getElementById('login-submit');
       btn.disabled = true;
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      btn.disabled = false;
+      try {
+        await aw.account.deleteSession('current').catch(() => {});
+        await aw.account.createEmailPasswordSession(email, password);
+        const user = await aw.account.get();
+        const prof = await aw.databases.getDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, user.$id);
 
-      if (error) {
-        showMsg('Ошибка входа: ' + error.message, 'error');
-        return;
+        if (prof.status === 'pending') {
+          await aw.account.deleteSession('current').catch(() => {});
+          showMsg('Ваша заявка на регистрацию ожидает одобрения преподавателем.', 'warn');
+          btn.disabled = false;
+          return;
+        }
+        if (prof.status === 'suspended') {
+          await aw.account.deleteSession('current').catch(() => {});
+          showMsg('Ваш аккаунт временно приостановлен преподавателем.', 'error');
+          btn.disabled = false;
+          return;
+        }
+        redirectByRole(prof.role);
+      } catch (err) {
+        btn.disabled = false;
+        showMsg('Ошибка входа: ' + (err?.message || 'проверьте email, пароль и настройки Appwrite.'), 'error');
       }
-
-      const { data: prof, error: profErr } = await supabase
-        .from('profiles')
-        .select('role, status')
-        .eq('id', data.user.id)
-        .maybeSingle();
-
-      if (profErr || !prof) {
-        showMsg('Профиль не найден в таблице profiles. Обратитесь к преподавателю.', 'error');
-        await supabase.auth.signOut();
-        return;
-      }
-
-      if (prof.status === 'pending') {
-        await supabase.auth.signOut();
-        showMsg('Ваша заявка на регистрацию ожидает одобрения преподавателем.', 'warn');
-        return;
-      }
-      if (prof.status === 'suspended') {
-        await supabase.auth.signOut();
-        showMsg('Ваш аккаунт временно приостановлен преподавателем.', 'error');
-        return;
-      }
-
-      redirectByRole(prof.role);
     });
 
     // Регистрация
@@ -558,7 +546,7 @@
         return;
       }
 
-      if (!supabase) {
+      if (!aw) {
         const store = getDemoStore();
         if (store.profiles.some(p => p.email.toLowerCase() === email)) {
           showMsg('Пользователь с таким email уже существует.', 'error');
@@ -583,46 +571,38 @@
 
       const btn = document.getElementById('reg-submit');
       btn.disabled = true;
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
+      try {
+        await aw.account.deleteSession('current').catch(() => {});
+        const created = await aw.account.create(aw.ID.unique(), email, password, fullName);
+        await aw.account.createEmailPasswordSession(email, password);
+        await aw.databases.createDocument(
+          aw.cfg.databaseId,
+          aw.cfg.collections.profiles,
+          created.$id,
+          {
             full_name: fullName,
             course,
             class_unit: classUnit,
-            role: selectedRole
-          }
-        }
-      });
-
-      if (error) {
+            email,
+            role: selectedRole,
+            status: 'pending',
+            created_at: new Date().toISOString()
+          },
+          [
+            aw.Permission.read(aw.Role.user(created.$id)),
+            aw.Permission.read(aw.Role.team(aw.cfg.teacherTeamId)),
+            aw.Permission.update(aw.Role.team(aw.cfg.teacherTeamId)),
+            aw.Permission.delete(aw.Role.team(aw.cfg.teacherTeamId))
+          ]
+        );
+        await aw.account.deleteSession('current').catch(() => {});
+        regForm.reset();
+        showMsg('Заявка на регистрацию создана! Доступ откроется после одобрения преподавателем.', 'ok');
+      } catch (err) {
+        showMsg('Ошибка регистрации: ' + (err?.message || 'проверьте данные.'), 'error');
+      } finally {
         btn.disabled = false;
-        showMsg('Ошибка регистрации: ' + error.message, 'error');
-        return;
       }
-
-      if (data.user) {
-        const { error: profErr } = await supabase.from('profiles').upsert({
-          id: data.user.id,
-          full_name: fullName,
-          course,
-          class_unit: classUnit,
-          email,
-          role: selectedRole,
-          status: 'pending'
-        });
-        if (profErr) {
-          btn.disabled = false;
-          showMsg('Пользователь создан, но не удалось записать профиль: ' + profErr.message, 'error');
-          return;
-        }
-        await supabase.auth.signOut();
-      }
-
-      btn.disabled = false;
-      regForm.reset();
-      showMsg('Заявка на регистрацию создана! Доступ откроется после одобрения преподавателем.', 'ok');
     });
 
     // Демо-вход

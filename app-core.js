@@ -1,5 +1,5 @@
-// Общее ядро платформы: Supabase + локальный Демо-режим (localStorage)
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// Общее ядро платформы: Appwrite Web SDK + локальный Демо-режим (localStorage)
+import { Client, Account, Databases, Storage, ID, Query, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@16/+esm';
 
 export const SUBJECTS = [
   'Аэродинамика',
@@ -26,20 +26,73 @@ export const LECTURE_TOPICS = [
 const DEMO_STORE_KEY = 'aero_platform_demo_v2';
 const DEMO_SESSION_KEY = 'aero_platform_demo_session_v2';
 
-export function isSupabaseConfigured() {
-  const cfg = window.APP_SUPABASE_CONFIG || {};
-  return Boolean(
-    cfg.url &&
-    cfg.anonKey &&
-    !cfg.url.includes('YOUR_PROJECT_ID') &&
-    !cfg.anonKey.includes('YOUR_SUPABASE_ANON_KEY')
-  );
+export function isAppwriteConfigured() {
+  const cfg = window.APP_APPWRITE_CONFIG || {};
+  return Boolean(cfg.endpoint && cfg.projectId && cfg.databaseId);
 }
 
-export function getSupabaseClient() {
-  if (!isSupabaseConfigured()) return null;
-  const cfg = window.APP_SUPABASE_CONFIG;
-  return createClient(cfg.url, cfg.anonKey);
+export function getAppwriteClient() {
+  if (!isAppwriteConfigured()) return null;
+  const cfg = window.APP_APPWRITE_CONFIG;
+  const client = new Client()
+    .setEndpoint(cfg.endpoint)
+    .setProject(cfg.projectId);
+  return {
+    client,
+    account: new Account(client),
+    databases: new Databases(client),
+    storage: new Storage(client),
+    cfg,
+    ID,
+    Query,
+    Permission,
+    Role
+  };
+}
+
+export function safeJsonParse(val, fallback = []) {
+  if (Array.isArray(val)) return val;
+  if (typeof val === 'string' && val.trim()) {
+    try { return JSON.parse(val); } catch { return fallback; }
+  }
+  return fallback;
+}
+
+export function normalizeDoc(doc) {
+  if (!doc) return null;
+  return { ...doc, id: doc.$id || doc.id };
+}
+
+export function parseAssignmentDoc(doc) {
+  if (!doc) return null;
+  const base = normalizeDoc(doc);
+  return { ...base, questions: safeJsonParse(base.questions, []) };
+}
+
+export function parseSubmissionDoc(doc) {
+  if (!doc) return null;
+  const base = normalizeDoc(doc);
+  return { ...base, answers: safeJsonParse(base.answers, []) };
+}
+
+export async function dataUrlToFile(dataUrl, filename = 'photo.jpg') {
+  const res = await fetch(dataUrl);
+  const blob = await res.blob();
+  return new File([blob], filename, { type: blob.type || 'image/jpeg' });
+}
+
+export async function uploadMediaToAppwrite(aw, fileOrDataUrl, filename = 'media') {
+  if (!aw || !aw.storage || !aw.cfg?.bucketId) return typeof fileOrDataUrl === 'string' ? fileOrDataUrl : '';
+  const file = typeof fileOrDataUrl === 'string'
+    ? await dataUrlToFile(fileOrDataUrl, filename.endsWith('.jpg') ? filename : filename + '.jpg')
+    : fileOrDataUrl;
+  const uploaded = await aw.storage.createFile(
+    aw.cfg.bucketId,
+    aw.ID.unique(),
+    file,
+    [aw.Permission.read(aw.Role.users())]
+  );
+  return aw.storage.getFileView(aw.cfg.bucketId, uploaded.$id).toString();
 }
 
 export function escapeHtml(str) {
