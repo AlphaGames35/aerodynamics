@@ -1139,29 +1139,14 @@
             </div>
           </div>
 
-          <div class="grid-3">
-            <div class="field">
-              <label>Кому назначить</label>
-              <select id="c-target-type">
-                <option value="all">Все курсанты</option>
-                <option value="class_unit">Классное отделение (группа)</option>
-                <option value="cadet">Конкретному курсанту</option>
-              </select>
-            </div>
-            <div class="field" id="c-target-wrap" style="display:none;">
-              <label>Отделение / Курсант</label>
-              <div id="c-target-unit" class="group-picker" style="display:none;"></div>
-              <select id="c-target-cadet" style="display:none;"></select>
-            </div>
-            <div class="field">
-              <label>Медиа-материал</label>
-              <select id="c-media-type">
-                <option value="none">Без вложения</option>
-                <option value="photo">Фото</option>
-                <option value="audio">Аудио</option>
-                <option value="video">Видео</option>
-              </select>
-            </div>
+          <div class="field">
+            <label>Медиа-материал</label>
+            <select id="c-media-type">
+              <option value="none">Без вложения</option>
+              <option value="photo">Фото</option>
+              <option value="audio">Аудио</option>
+              <option value="video">Видео</option>
+            </select>
           </div>
 
           <div id="c-media-inputs" class="grid-2" style="display:none;">
@@ -1745,26 +1730,11 @@
     function populateGroupSelects() {
       renderGroupPicker('t-target-unit', getSelectedGroups('t-target-unit'));
       renderGroupPicker('hw-target-unit', getSelectedGroups('hw-target-unit'));
-      renderGroupPicker('c-target-unit', getSelectedGroups('c-target-unit'));
-
-      const cadets = profiles.filter(p => p.role === 'cadet' && p.status === 'approved');
-      const cOpts = cadets.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.full_name)} (Отд. ${escapeHtml(c.class_unit)})</option>`).join('');
-      document.getElementById('c-target-cadet').innerHTML = cOpts || '<option value="">Нет одобренных курсантов</option>';
     }
 
     // Курсы и лекции (создание и редактирование)
     let editingCourseId = null;
     let courseMediaFileData = '';
-    const cTargetType = document.getElementById('c-target-type');
-    cTargetType.addEventListener('change', () => {
-      const val = cTargetType.value;
-      const wrap = document.getElementById('c-target-wrap');
-      const uSel = document.getElementById('c-target-unit');
-      const cSel = document.getElementById('c-target-cadet');
-      wrap.style.display = val === 'all' ? 'none' : 'flex';
-      uSel.style.display = val === 'class_unit' ? 'flex' : 'none';
-      cSel.style.display = val === 'cadet' ? 'block' : 'none';
-    });
     const cMediaType = document.getElementById('c-media-type');
     cMediaType.addEventListener('change', () => {
       document.getElementById('c-media-inputs').style.display = cMediaType.value === 'none' ? 'none' : 'grid';
@@ -1817,7 +1787,6 @@
       document.getElementById('cancel-edit-course-btn').style.display = 'none';
       courseMediaFileData = '';
       document.getElementById('c-media-inputs').style.display = 'none';
-      document.getElementById('c-target-wrap').style.display = 'none';
     }
     document.getElementById('cancel-edit-course-btn').addEventListener('click', resetCourseForm);
 
@@ -1829,10 +1798,6 @@
       document.getElementById('c-subject').value = c.subject || SUBJECTS[0];
       document.getElementById('c-variant').value = c.variant || 'Лекция';
       document.getElementById('c-title').value = c.title || '';
-      cTargetType.value = c.target_type || 'all';
-      cTargetType.dispatchEvent(new Event('change'));
-      if (c.target_type === 'class_unit') renderGroupPicker('c-target-unit', String(c.target_value || '').split(','));
-      if (c.target_type === 'cadet') document.getElementById('c-target-cadet').value = c.target_value || '';
       cMediaType.value = c.media_type || 'none';
       cMediaType.dispatchEvent(new Event('change'));
       courseMediaFileData = '';
@@ -1843,16 +1808,8 @@
 
     document.getElementById('create-course-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const targetType = cTargetType.value;
-      const targetValue = targetType === 'class_unit'
-        ? getSelectedGroups('c-target-unit').join(', ')
-        : targetType === 'cadet'
-          ? document.getElementById('c-target-cadet').value
-          : '';
-      if (targetType === 'class_unit' && !targetValue) {
-        showToast('Выберите хотя бы одно отделение.', 'warn');
-        return;
-      }
+      const targetType = 'all';
+      const targetValue = '';
       const wasEditing = Boolean(editingCourseId);
       const saved = await saveAssignment({
         kind: 'course',
