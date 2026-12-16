@@ -6,22 +6,48 @@
   <title>Кабинет курсанта — Учебная платформа</title>
   <style>
     :root {
-      --bg: #f5f6f8;
+      --bg: #f3f5f9;
       --surface: #ffffff;
-      --subtle: #f1f3f6;
-      --border: #dfe3e8;
-      --text: #111827;
-      --secondary: #4b5563;
-      --muted: #6b7280;
-      --accent: #1d4ed8;
+      --subtle: #eef1f6;
+      --input-bg: #f8fafc;
+      --border: #d5dce6;
+      --text: #0f172a;
+      --secondary: #475569;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-2: #1d4ed8;
       --accent-soft: #eff6ff;
       --accent-border: #bfdbfe;
+      --accent-glow: rgba(37, 99, 235, 0.28);
+      --focus-ring: rgba(37, 99, 235, 0.16);
       --ok: #047857;
       --ok-soft: #ecfdf5;
       --warn: #b45309;
       --warn-soft: #fffbeb;
       --danger: #b91c1c;
       --danger-soft: #fef2f2;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --subtle: #1e293b;
+      --input-bg: #0f172a;
+      --border: #2d3b4e;
+      --text: #f1f5f9;
+      --secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-border: rgba(59, 130, 246, 0.4);
+      --accent-glow: rgba(59, 130, 246, 0.34);
+      --focus-ring: rgba(59, 130, 246, 0.25);
+      --ok: #6ee7b7;
+      --ok-soft: #064e3b;
+      --warn: #fcd34d;
+      --warn-soft: #451a03;
+      --danger: #fca5a5;
+      --danger-soft: #450a0a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -30,21 +56,25 @@
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
     }
     .topbar {
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
       padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-mark {
-      width: 34px; height: 34px; border-radius: 8px;
-      background: var(--accent); color: #ffffff;
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px var(--accent-glow);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .brand-title { font-size: 15px; font-weight: 700; }
@@ -53,25 +83,27 @@
     .user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .user-pill {
       background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
       font-size: 12.5px;
       color: var(--secondary);
     }
     .user-pill b { color: var(--text); }
     .btn-flat {
-      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
-    }
-    .btn-flat:hover { background: var(--subtle); }
-    .btn-primary {
-      padding: 8px 14px; border-radius: 7px; border: none;
-      background: var(--accent); color: #ffffff; font-size: 13px; font-weight: 600;
+      padding: 7px 13px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn-primary:hover { background: #1e40af; }
+    .btn-flat:hover { background: var(--subtle); border-color: var(--accent); }
+    .btn-primary {
+      padding: 10px 18px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #ffffff; font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
 
     .container {
       max-width: 1120px;
@@ -265,28 +297,39 @@
     .opt-label {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       font-size: 13.5px;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      border-radius: 10px;
       cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
     }
-    .opt-label:hover { background: var(--subtle); }
-    textarea, input[type="text"], input[type="file"] {
-      width: 100%;
+    .opt-label:hover { background: var(--subtle); border-color: var(--accent); }
+    input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); width: 17px; height: 17px; cursor: pointer; }
+    textarea, input[type="text"], input[type="search"], input[type="file"], select {
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 14px;
+      color: var(--text);
     }
-    textarea {
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      min-height: 82px;
-      resize: vertical;
+    textarea, .search-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
       outline: none;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
-    textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 86px; resize: vertical; }
+    .search-input { width: auto; min-width: 240px; }
+    textarea:focus, .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3.5px var(--focus-ring);
+    }
 
     .media-box {
       border: 1px solid var(--border);
@@ -360,6 +403,7 @@
     </div>
 
     <div class="user-bar">
+      <button class="btn-flat" id="theme-toggle" type="button">☾ Тёмная</button>
       <div class="user-pill" id="user-pill">Загрузка...</div>
       <button class="btn-flat" id="logout-btn" type="button">Выйти</button>
     </div>
@@ -463,6 +507,7 @@
   <script src="supabase-config.js"></script>
   <script type="module">
     import {
+      initTheme,
       SUBJECTS,
       LECTURE_TOPICS,
       getSupabaseClient,
@@ -481,6 +526,7 @@
       formatDate
     } from './app-core.js';
 
+    initTheme(document.getElementById('theme-toggle'));
     const supabase = getSupabaseClient();
     let currentUser = null;
     let topicProgress = new Set();

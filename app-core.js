@@ -123,6 +123,38 @@ export function renderMediaBlock(mediaType, mediaUrl) {
   return '';
 }
 
+const THEME_KEY = 'aero_platform_theme_v1';
+
+export function getTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {}
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export function applyTheme(theme, btnEl = null) {
+  const t = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+  if (btnEl) {
+    btnEl.textContent = t === 'dark' ? '☀ Светлая' : '☾ Тёмная';
+    btnEl.setAttribute('aria-label', t === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
+  }
+  return t;
+}
+
+export function initTheme(btnEl = null) {
+  const current = applyTheme(getTheme(), btnEl);
+  if (btnEl) {
+    btnEl.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next, btnEl);
+    });
+  }
+  return current;
+}
+
 export function showToast(message, type = 'ok') {
   let stack = document.getElementById('app-toast-stack');
   if (!stack) {
@@ -133,11 +165,18 @@ export function showToast(message, type = 'ok') {
     document.body.appendChild(stack);
   }
   const el = document.createElement('div');
-  const bg = type === 'error' ? '#fef2f2' : type === 'warn' ? '#fffbeb' : '#ecfdf5';
-  const fg = type === 'error' ? '#b91c1c' : type === 'warn' ? '#b45309' : '#047857';
-  const bd = type === 'error' ? '#fecaca' : type === 'warn' ? '#fde68a' : '#a7f3d0';
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const bg = isDark
+    ? (type === 'error' ? '#450a0a' : type === 'warn' ? '#451a03' : '#064e3b')
+    : (type === 'error' ? '#fef2f2' : type === 'warn' ? '#fffbeb' : '#ecfdf5');
+  const fg = isDark
+    ? (type === 'error' ? '#fca5a5' : type === 'warn' ? '#fcd34d' : '#6ee7b7')
+    : (type === 'error' ? '#b91c1c' : type === 'warn' ? '#b45309' : '#047857');
+  const bd = isDark
+    ? (type === 'error' ? '#7f1d1d' : type === 'warn' ? '#78350f' : '#065f46')
+    : (type === 'error' ? '#fecaca' : type === 'warn' ? '#fde68a' : '#a7f3d0');
   el.textContent = message;
-  el.style.cssText = `background:${bg};color:${fg};border:1px solid ${bd};padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(17,24,39,0.12);pointer-events:auto;opacity:0;transform:translateY(12px) scale(0.98);transition:opacity 0.25s cubic-bezier(0.22,1,0.36,1),transform 0.25s cubic-bezier(0.22,1,0.36,1);`;
+  el.style.cssText = `background:${bg};color:${fg};border:1.5px solid ${bd};padding:11px 15px;border-radius:11px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,0.22);pointer-events:auto;opacity:0;transform:translateY(12px) scale(0.98);transition:opacity 0.25s cubic-bezier(0.22,1,0.36,1),transform 0.25s cubic-bezier(0.22,1,0.36,1);`;
   stack.appendChild(el);
   requestAnimationFrame(() => {
     el.style.opacity = '1';

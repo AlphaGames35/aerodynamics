@@ -6,22 +6,48 @@
   <title>Кабинет преподавателя — Учебная платформа</title>
   <style>
     :root {
-      --bg: #f5f6f8;
+      --bg: #f3f5f9;
       --surface: #ffffff;
-      --subtle: #f1f3f6;
-      --border: #dfe3e8;
-      --text: #111827;
-      --secondary: #4b5563;
-      --muted: #6b7280;
-      --accent: #1d4ed8;
+      --subtle: #eef1f6;
+      --input-bg: #f8fafc;
+      --border: #d5dce6;
+      --text: #0f172a;
+      --secondary: #475569;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-2: #1d4ed8;
       --accent-soft: #eff6ff;
       --accent-border: #bfdbfe;
+      --accent-glow: rgba(37, 99, 235, 0.28);
+      --focus-ring: rgba(37, 99, 235, 0.16);
       --ok: #047857;
       --ok-soft: #ecfdf5;
       --warn: #b45309;
       --warn-soft: #fffbeb;
       --danger: #b91c1c;
       --danger-soft: #fef2f2;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --subtle: #1e293b;
+      --input-bg: #0f172a;
+      --border: #2d3b4e;
+      --text: #f1f5f9;
+      --secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-border: rgba(59, 130, 246, 0.4);
+      --accent-glow: rgba(59, 130, 246, 0.34);
+      --focus-ring: rgba(59, 130, 246, 0.25);
+      --ok: #6ee7b7;
+      --ok-soft: #064e3b;
+      --warn: #fcd34d;
+      --warn-soft: #451a03;
+      --danger: #fca5a5;
+      --danger-soft: #450a0a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -30,21 +56,25 @@
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
     }
     .topbar {
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
       padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-mark {
-      width: 34px; height: 34px; border-radius: 8px;
-      background: var(--accent); color: #ffffff;
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px var(--accent-glow);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .brand-title { font-size: 15px; font-weight: 700; }
@@ -52,37 +82,39 @@
     .user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .user-pill {
       background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
       font-size: 12.5px;
       color: var(--secondary);
     }
     .user-pill b { color: var(--text); }
 
     .btn-flat {
-      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 13px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn-flat:hover { background: var(--subtle); }
+    .btn-flat:hover { background: var(--subtle); border-color: var(--accent); }
     .btn-primary {
-      padding: 8px 14px; border-radius: 7px; border: none;
-      background: var(--accent); color: #ffffff; font-size: 13px; font-weight: 600;
+      padding: 11px 18px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #ffffff; font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em;
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
-    .btn-primary:hover { background: #1e40af; }
+    .btn-primary:hover { filter: brightness(1.07); }
     .btn-ok {
-      padding: 6px 10px; border-radius: 6px; border: 1px solid #a7f3d0;
-      background: var(--ok-soft); color: var(--ok); font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 7px 12px; border-radius: 8px; border: 1.5px solid #34d399;
+      background: var(--ok-soft); color: var(--ok); font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .btn-warn {
-      padding: 6px 10px; border-radius: 6px; border: 1px solid #fde68a;
-      background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 7px 12px; border-radius: 8px; border: 1.5px solid #fbbf24;
+      background: var(--warn-soft); color: var(--warn); font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .btn-danger {
-      padding: 6px 10px; border-radius: 6px; border: 1px solid #fecaca;
-      background: var(--danger-soft); color: var(--danger); font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 7px 12px; border-radius: 8px; border: 1.5px solid #f87171;
+      background: var(--danger-soft); color: var(--danger); font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
 
     .container {
@@ -182,21 +214,66 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
-    .field input, .field select, .field textarea {
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); letter-spacing: 0.01em; }
+    .field input, .field select, .field textarea, #acc-search, #teacher-test-search, #stats-unit-filter {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
       color: var(--text);
       font-size: 13.5px;
       font-family: inherit;
       outline: none;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
-    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
-    .field textarea { min-height: 76px; resize: vertical; }
+    .field input:hover, .field select:hover, .field textarea:hover { border-color: #94a3b8; }
+    .field input:focus, .field select:focus, .field textarea:focus, #acc-search:focus, #teacher-test-search:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3.5px var(--focus-ring);
+    }
+    .field textarea { min-height: 82px; resize: vertical; }
+    input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 17px; height: 17px; cursor: pointer; }
+
+    .builder-step {
+      background: var(--subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     .toolbar { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -239,13 +316,38 @@
     tr:last-child td { border-bottom: none; }
 
     .q-builder-item {
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      border-radius: 9px;
-      padding: 13px;
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: var(--surface);
+      border-radius: 11px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .opt-row {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .opt-row.is-correct {
+      border-color: #34d399;
+      background: var(--ok-soft);
+    }
+    .opt-row input[type="text"] {
+      flex: 1;
+      padding: 6px 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
     }
 
     .bar-bg {
@@ -332,6 +434,7 @@
     </div>
 
     <div class="user-bar">
+      <button class="btn-flat" id="theme-toggle" type="button">☾ Тёмная</button>
       <a class="btn-flat" href="index.html">3D-лаборатория</a>
       <div class="user-pill" id="user-pill">Загрузка...</div>
       <button class="btn-flat" id="logout-btn" type="button">Выйти</button>
@@ -405,81 +508,92 @@
           <div class="card-title" id="test-form-title">Создать новый тест или задание</div>
           <button type="button" id="cancel-edit-test-btn" class="btn-flat" style="display:none;">Отмена редактирования</button>
         </div>
-        <form id="create-test-form" style="display:flex; flex-direction:column; gap:12px;">
-          <div class="grid-3">
-            <div class="field">
-              <label>Дисциплина</label>
-              <select id="t-subject"></select>
+        <form id="create-test-form" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="builder-step">
+            <div class="step-head">
+              <div class="step-title"><span class="step-num">1</span> Основные параметры и дисциплина</div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Дисциплина</label>
+                <select id="t-subject"></select>
+              </div>
+              <div class="field">
+                <label>Название теста</label>
+                <input id="t-title" type="text" placeholder="Например: Контроль по теме 3" required>
+              </div>
+              <div class="field">
+                <label>Вариант</label>
+                <input id="t-variant" type="text" placeholder="Вариант 1">
+              </div>
             </div>
             <div class="field">
-              <label>Название теста</label>
-              <input id="t-title" type="text" placeholder="Например: Контроль по теме 3" required>
-            </div>
-            <div class="field">
-              <label>Вариант</label>
-              <input id="t-variant" type="text" placeholder="Вариант 1">
-            </div>
-          </div>
-
-          <div class="grid-3">
-            <div class="field">
-              <label>Кому назначить</label>
-              <select id="t-target-type">
-                <option value="all">Все курсанты</option>
-                <option value="class_unit">Классное отделение (группа)</option>
-                <option value="cadet">Конкретному курсанту</option>
-              </select>
-            </div>
-            <div class="field" id="t-target-wrap" style="display:none;">
-              <label id="t-target-label">Отделение / Курсант</label>
-              <input id="t-target-unit" type="text" placeholder="Номер отделения, напр. 211" style="display:none;">
-              <select id="t-target-cadet" style="display:none;"></select>
-            </div>
-            <div class="field">
-              <label>Медиа-вложение к тесту</label>
-              <select id="t-media-type">
-                <option value="none">Без вложения</option>
-                <option value="photo">Фото</option>
-                <option value="audio">Аудио</option>
-                <option value="video">Видео</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="t-media-inputs" class="grid-2" style="display:none;">
-            <div class="field">
-              <label>Ссылка на файл (URL)</label>
-              <input id="t-media-url" type="text" placeholder="https://...">
-            </div>
-            <div class="field">
-              <label>Или загрузить с устройства</label>
-              <input id="t-media-file" type="file">
-            </div>
-          </div>
-
-          <div class="grid-3">
-            <div class="field">
-              <label>Описание / инструкция</label>
+              <label>Описание / инструкция для курсанта</label>
               <textarea id="t-desc" placeholder="Краткое описание теста или задания..."></textarea>
             </div>
-            <div class="field">
-              <label>Лимит времени (минут, 0 = без таймера)</label>
-              <input id="t-time-limit" type="number" min="0" max="180" value="0">
+          </div>
+
+          <div class="builder-step">
+            <div class="step-head">
+              <div class="step-title"><span class="step-num">2</span> Назначение, таймер и медиа-материалы</div>
             </div>
-            <div class="field" style="justify-content:center;">
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; padding-top:16px;">
-                <input id="t-shuffle" type="checkbox" style="width:auto;">
-                <span>Перемешивать вопросы у курсантов</span>
-              </label>
+            <div class="grid-3">
+              <div class="field">
+                <label>Кому назначить</label>
+                <select id="t-target-type">
+                  <option value="all">Все курсанты</option>
+                  <option value="class_unit">Классное отделение (группа)</option>
+                  <option value="cadet">Конкретному курсанту</option>
+                </select>
+              </div>
+              <div class="field" id="t-target-wrap" style="display:none;">
+                <label id="t-target-label">Отделение / Курсант</label>
+                <input id="t-target-unit" type="text" placeholder="Номер отделения, напр. 211" style="display:none;">
+                <select id="t-target-cadet" style="display:none;"></select>
+              </div>
+              <div class="field">
+                <label>Медиа-вложение к тесту</label>
+                <select id="t-media-type">
+                  <option value="none">Без вложения</option>
+                  <option value="photo">Фото</option>
+                  <option value="audio">Аудио</option>
+                  <option value="video">Видео</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="t-media-inputs" class="grid-2" style="display:none;">
+              <div class="field">
+                <label>Ссылка на файл (URL)</label>
+                <input id="t-media-url" type="text" placeholder="https://...">
+              </div>
+              <div class="field">
+                <label>Или загрузить с устройства</label>
+                <input id="t-media-file" type="file">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>Лимит времени (минут, 0 = без таймера)</label>
+                <input id="t-time-limit" type="number" min="0" max="180" value="0">
+              </div>
+              <div class="field" style="justify-content:center;">
+                <label style="display:flex; align-items:center; gap:9px; cursor:pointer; padding-top:16px;">
+                  <input id="t-shuffle" type="checkbox" style="width:17px;">
+                  <span>Перемешивать вопросы у курсантов</span>
+                </label>
+              </div>
             </div>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong style="font-size:14px;">Вопросы и задания теста</strong>
-            <button type="button" class="btn-flat" id="add-question-btn">+ Добавить вопрос</button>
+          <div class="builder-step">
+            <div class="step-head">
+              <div class="step-title"><span class="step-num">3</span> Вопросы и задания теста</div>
+              <button type="button" class="btn-flat" id="add-question-btn">+ Добавить вопрос</button>
+            </div>
+            <div id="questions-container" style="display:flex; flex-direction:column; gap:12px;"></div>
           </div>
-
-          <div id="questions-container" style="display:flex; flex-direction:column; gap:10px;"></div>
 
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="submit" id="test-submit-btn" class="btn-primary">Сохранить и опубликовать тест</button>
@@ -641,6 +755,7 @@
   <script src="supabase-config.js"></script>
   <script type="module">
     import {
+      initTheme,
       SUBJECTS,
       getSupabaseClient,
       getDemoStore,
@@ -659,6 +774,7 @@
       formatDate
     } from './app-core.js';
 
+    initTheme(document.getElementById('theme-toggle'));
     const supabase = getSupabaseClient();
     let currentUser = null;
     let profiles = [];
@@ -1019,13 +1135,13 @@
               <input type="text" class="q-text-inp" data-idx="${idx}" value="${escapeHtml(q.text)}" placeholder="Введите формулировку вопроса..." required>
             </div>
             ${showOpts ? `
-              <div style="display:flex; flex-direction:column; gap:6px;">
-                <label style="font-size:12px; font-weight:600;">Варианты ответа (отметьте правильные):</label>
+              <div style="display:flex; flex-direction:column; gap:7px;">
+                <label style="font-size:12px; font-weight:600; color:var(--muted);">Варианты ответа (зелёным отмечен правильный):</label>
                 ${q.options.map((opt, oi) => `
-                  <div style="display:flex; gap:8px; align-items:center;">
+                  <div class="opt-row ${q.correct.includes(oi) ? 'is-correct' : ''}">
                     <input type="${q.type === 'single' ? 'radio' : 'checkbox'}" name="corr_${idx}" class="q-corr-inp" data-idx="${idx}" data-oi="${oi}" ${q.correct.includes(oi) ? 'checked' : ''}>
-                    <input type="text" class="q-opt-inp" data-idx="${idx}" data-oi="${oi}" value="${escapeHtml(opt)}" style="flex:1; padding:6px 9px; border:1px solid var(--border); border-radius:6px;">
-                    ${q.options.length > 2 ? `<button type="button" class="btn-flat del-opt-btn" data-idx="${idx}" data-oi="${oi}">×</button>` : ''}
+                    <input type="text" class="q-opt-inp" data-idx="${idx}" data-oi="${oi}" value="${escapeHtml(opt)}">
+                    ${q.options.length > 2 ? `<button type="button" class="btn-flat del-opt-btn" style="padding:4px 9px;" data-idx="${idx}" data-oi="${oi}">×</button>` : ''}
                   </div>`).join('')}
                 <div><button type="button" class="btn-flat add-opt-btn" data-idx="${idx}">+ Вариант ответа</button></div>
               </div>` : ''}
@@ -1081,6 +1197,12 @@
         } else {
           if (i.checked && !q.correct.includes(oi)) q.correct.push(oi);
           if (!i.checked) q.correct = q.correct.filter(x => x !== oi);
+        }
+        const item = box.querySelector(`.q-builder-item[data-idx="${idx}"]`);
+        if (item) {
+          item.querySelectorAll('.opt-row').forEach((row, rIdx) => {
+            row.classList.toggle('is-correct', q.correct.includes(rIdx));
+          });
         }
       }));
       box.querySelectorAll('.add-opt-btn').forEach(b => b.addEventListener('click', () => {
