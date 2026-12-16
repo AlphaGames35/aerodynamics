@@ -772,6 +772,8 @@
     </div>
 
     <div class="user-bar">
+      <a class="btn-flat" href="index.html">3D-лаборатория</a>
+      <a class="btn-flat" href="Конспект_Аэродинамика_Темы_1-11.pdf" target="_blank">PDF-конспект</a>
       <button class="btn-flat" id="theme-toggle" type="button">☾ Тёмная</button>
       <div class="user-pill" id="user-pill">Загрузка...</div>
       <button class="btn-flat" id="logout-btn" type="button">Выйти</button>
@@ -789,6 +791,7 @@
         <div class="stat-label">Средняя оценка</div>
         <div class="stat-val" id="stat-avg">—</div>
         <div class="stat-sub" id="stat-graded-sub">Проверенных работ: 0</div>
+        <div id="stat-subject-avgs" style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;"></div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Тесты и ДЗ</div>
@@ -1045,6 +1048,21 @@
         document.getElementById('stat-avg').textContent = '—';
       }
       document.getElementById('stat-graded-sub').textContent = `Проверенных работ: ${graded.length}`;
+      const subjBox = document.getElementById('stat-subject-avgs');
+      if (subjBox) {
+        const bySubj = new Map();
+        graded.forEach(s => {
+          const a = assignments.find(x => x.id === s.assignment_id);
+          const subj = a?.subject || 'Другое';
+          if (!bySubj.has(subj)) bySubj.set(subj, []);
+          bySubj.get(subj).push(Number(s.grade));
+        });
+        subjBox.innerHTML = [...bySubj.entries()].map(([subj, arr]) => {
+          const sAvg = (arr.reduce((x, y) => x + y, 0) / arr.length).toFixed(2);
+          const cls = Number(sAvg) >= 4.5 ? 'ok' : Number(sAvg) >= 3.5 ? '' : 'warn';
+          return `<span class="badge ${cls}" style="font-size:11px;">${escapeHtml(subj)}: <b>${sAvg}</b> (${arr.length})</span>`;
+        }).join('');
+      }
       document.getElementById('stat-tasks').textContent = String(assignments.length);
       document.getElementById('stat-pending-sub').textContent = `Не решено: ${totalUnsolved} · На проверке: ${pending.length}`;
     }
