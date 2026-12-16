@@ -332,9 +332,106 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+
+    /* Полноэкранная заставка SLU Education (~3 сек) */
+    .slu-splash {
+      position: fixed;
+      inset: 0;
+      min-height: 100dvh;
+      z-index: 3000;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 18px;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slu-splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    .splash-crest-wrap {
+      position: relative;
+      width: clamp(114px, 28vw, 156px);
+      height: clamp(114px, 28vw, 156px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: crestDrop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .splash-crest {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 12px 36px var(--accent-glow);
+    }
+    .splash-title {
+      font-size: clamp(24px, 5vw, 34px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    }
+    .splash-sub {
+      font-size: clamp(13px, 2.8vw, 15px);
+      color: var(--muted);
+      max-width: 340px;
+      animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+    }
+    @keyframes splashBar {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .splash-bar-bg {
+      width: min(220px, 65vw);
+      height: 5px;
+      border-radius: 999px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+      border-radius: 999px;
+      animation: splashBar 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-skip {
+      margin-top: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 12px;
+    }
+    .splash-skip:hover { color: var(--accent); }
   </style>
 </head>
 <body>
+  <div id="slu-splash" class="slu-splash" role="status" aria-label="Загрузка SLU Education">
+    <div class="splash-crest-wrap">
+      <div class="slu-crest-ring"></div>
+      <img class="splash-crest" src="slu-logo.jpg" alt="Эмблема СЛУ ГА">
+    </div>
+    <div>
+      <div class="splash-title">SLU Education</div>
+      <div class="splash-sub">Сасовское лётное училище гражданской авиации</div>
+    </div>
+    <div class="splash-bar-bg"><div class="splash-bar-fill"></div></div>
+    <button type="button" id="splash-skip-btn" class="splash-skip">Пропустить →</button>
+  </div>
   <div class="theme-corner">
     <button type="button" id="theme-toggle" class="theme-btn">☾ Тёмная</button>
   </div>
@@ -446,6 +543,10 @@
     } from './app-core.js';
 
     initTheme(document.getElementById('theme-toggle'));
+    const splashEl = document.getElementById('slu-splash');
+    const hideSplash = () => splashEl && splashEl.classList.add('hide');
+    document.getElementById('splash-skip-btn')?.addEventListener('click', hideSplash);
+    setTimeout(hideSplash, 2850);
     const msgBox = document.getElementById('status-msg');
     const loginForm = document.getElementById('login-form');
     const regForm = document.getElementById('register-form');
