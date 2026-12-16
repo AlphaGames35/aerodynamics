@@ -2971,26 +2971,119 @@
               </div>
               <span style="font-size:12px; color:var(--muted);">${formatDate(s.submitted_at)}</span>
             </div>
-            <div class="card-title">${escapeHtml(assign.title || 'Работа')}</div>
-            ${s.auto_total ? `<div style="font-size:13px; color:var(--secondary);">Автопроверка тестовой части: <b>${s.auto_score} / ${s.auto_total}</b></div>` : ''}
-            <div style="display:flex; flex-direction:column; gap:8px;">${ansHtml}</div>
-            ${s.attachment_url && !answersArr.some(a => a.photo === s.attachment_url)
-            ? `<img class="thumb-img" tabindex="0" loading="lazy" src="${escapeHtml(s.attachment_url)}" alt="Прикреплённое фото">`
-            : ''}
-            <form class="grade-form" data-id="${escapeHtml(s.id)}" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
-              <select name="grade" style="padding:7px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;">
-                <option value="5" ${s.grade === 5 ? 'selected' : ''}>Оценка: 5 (Отлично)</option>
-                <option value="4" ${s.grade === 4 ? 'selected' : ''}>Оценка: 4 (Хорошо)</option>
-                <option value="3" ${s.grade === 3 ? 'selected' : ''}>Оценка: 3 (Удовл.)</option>
-                <option value="2" ${s.grade === 2 ? 'selected' : ''}>Оценка: 2 (Неуд.)</option>
-              </select>
-              <input name="comment" type="text" value="${escapeHtml(s.teacher_comment || '')}" placeholder="Комментарий курсанту..." style="flex:1; min-width:200px; padding:7px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;">
-              <button type="submit" class="btn-primary">Выставить оценку</button>
-            </form>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:6px;">
+              <div>
+                <div class="card-title" style="margin:0;">${escapeHtml(assign.title || 'Работа')}</div>
+                ${s.auto_total ? `<div style="font-size:12.5px; color:var(--secondary); margin-top:2px;">Автопроверка: <b>${s.auto_score} / ${s.auto_total}</b></div>` : ''}
+              </div>
+              <button type="button" class="btn-flat open-review-btn" data-id="${escapeHtml(s.id)}" style="padding:6px 12px; font-size:13px;">Открыть →</button>
+            </div>
           </div>`;
       }).join('');
 
-      box.querySelectorAll('.thumb-img').forEach(img => {
+      box.querySelectorAll('.open-review-btn').forEach(btn => {
+        btn.addEventListener('click', () => openReviewModal(btn.dataset.id));
+      });
+    }
+
+    function openReviewModal(subId) {
+      const s = submissions.find(x => x.id === subId);
+      if (!s) return;
+      const cadet = profiles.find(p => p.id === s.user_id) || {};
+      const assign = assignments.find(a => a.id === s.assignment_id) || {};
+      const assignQuestions = Array.isArray(assign.questions)
+        ? assign.questions
+        : (typeof assign.questions === 'string' ? (() => { try { return JSON.parse(assign.questions); } catch { return []; } })() : []);
+      const answersArr = Array.isArray(s.answers) ? s.answers : [];
+      const ansHtml = answersArr.map((a, i) => {
+        const q = assignQuestions[i] || assignQuestions.find(x => x.text === a.question) || {};
+        let statusBadge = '';
+        let optionsHtml = '';
+        if (Array.isArray(a.chosen) && Array.isArray(q.options) && q.options.length) {
+          const corrArr = Array.isArray(q.correct) ? q.correct.map(Number) : (q.correct !== undefined && q.correct !== null ? [Number(q.correct)] : []);
+          const chosenSet = new Set(a.chosen.map(Number));
+          const corrSet = new Set(corrArr);
+          const isOk = corrSet.size > 0 && chosenSet.size === corrSet.size && [...chosenSet].every(x => corrSet.has(x));
+          if (corrSet.size > 0) {
+            statusBadge = isOk
+              ? '<span class="badge ok" style="margin-left:8px;">✓ Верно</span>'
+              : '<span class="badge danger" style="margin-left:8px;">✕ Неверно</span>';
+          }
+          optionsHtml = '<div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">' + q.options.map((opt, oi) => {
+            const isChosen = chosenSet.has(oi);
+            const isCorr = corrSet.has(oi);
+            let bg = 'transparent';
+            let border = '1px solid var(--border)';
+            let tag = '';
+            if (isCorr) {
+              bg = 'rgba(34,197,94,0.14)';
+              border = '1px solid rgba(34,197,94,0.55)';
+              tag = isChosen ? ' ✓ (выбрано верно)' : ' ✓ (правильный)';
+            } else if (isChosen) {
+              bg = 'rgba(239,68,68,0.14)';
+              border = '1px solid rgba(239,68,68,0.55)';
+              tag = ' ✕ (выбрано)';
+            }
+            return `<div style="padding:5px 8px; border-radius:6px; background:${bg}; border:${border}; font-size:12.5px;">${oi + 1}. ${escapeHtml(opt)}<span style="opacity:0.85; font-weight:600;">${tag}</span></div>`;
+          }).join('') + '</div>';
+        } else if (a.chosen) {
+          optionsHtml = `<div style="margin-top:4px; color:var(--secondary);">Выбранные варианты: ${a.chosen.map(x => x + 1).join(', ')}</div>`;
+        }
+        const expectedHtml = (a.text && q.expected)
+          ? `<div style="margin-top:4px; font-size:12px; color:#22c55e;">Эталонный ответ: <b>${escapeHtml(q.expected)}</b></div>`
+          : '';
+        return `
+          <div style="padding:8px 10px; background:var(--subtle); border-radius:7px; font-size:13px;">
+            ${a.question ? `<div><b>${i + 1}. ${escapeHtml(a.question)}</b>${statusBadge}</div>` : ''}
+            ${a.text ? `<div style="margin-top:4px;">Ответ: ${escapeHtml(a.text)}</div>` : ''}
+            ${expectedHtml}
+            ${optionsHtml}
+            ${a.photo ? `<div style="margin-top:6px;"><img class="thumb-img" tabindex="0" loading="lazy" src="${escapeHtml(a.photo)}" alt="Фото ответа"></div>` : ''}
+          </div>`;
+      }).join('');
+
+      let modal = document.getElementById('review-detail-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'review-detail-modal';
+        modal.style.cssText = 'position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,0.68); backdrop-filter:blur(4px); display:flex; align-items:flex-start; justify-content:center; padding:20px 16px; overflow-y:auto;';
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.style.display = 'none';
+        });
+        document.body.appendChild(modal);
+      }
+      modal.innerHTML = `
+        <div class="card" style="max-width:860px; width:100%; margin:0 auto; padding:22px;">
+          <div class="toolbar" style="margin-bottom:10px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span class="badge">${escapeHtml(assign.subject || 'Предмет')}</span>
+              <span class="badge muted">${escapeHtml(cadet.full_name || 'Курсант')} (Отд. ${escapeHtml(cadet.class_unit || '—')})</span>
+              ${s.status === 'graded' ? `<span class="badge ok">Оценка: ${s.grade}</span>` : '<span class="badge warn">На проверке</span>'}
+            </div>
+            <button type="button" class="btn-flat" id="close-review-modal" style="padding:5px 10px;">✕ Закрыть</button>
+          </div>
+          <div class="card-title" style="margin-bottom:6px;">${escapeHtml(assign.title || 'Работа')}</div>
+          ${s.auto_total ? `<div style="font-size:13px; color:var(--secondary); margin-bottom:10px;">Автопроверка тестовой части: <b>${s.auto_score} / ${s.auto_total}</b></div>` : ''}
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">${ansHtml}</div>
+          ${s.attachment_url && !answersArr.some(a => a.photo === s.attachment_url)
+            ? `<img class="thumb-img" tabindex="0" loading="lazy" src="${escapeHtml(s.attachment_url)}" alt="Прикреплённое фото" style="margin-bottom:12px;">`
+            : ''}
+          <form class="grade-form" data-id="${escapeHtml(s.id)}" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding-top:10px; border-top:1px solid var(--border);">
+            <select name="grade" style="padding:7px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;">
+              <option value="5" ${s.grade === 5 ? 'selected' : ''}>Оценка: 5 (Отлично)</option>
+              <option value="4" ${s.grade === 4 ? 'selected' : ''}>Оценка: 4 (Хорошо)</option>
+              <option value="3" ${s.grade === 3 ? 'selected' : ''}>Оценка: 3 (Удовл.)</option>
+              <option value="2" ${s.grade === 2 ? 'selected' : ''}>Оценка: 2 (Неуд.)</option>
+            </select>
+            <input name="comment" type="text" value="${escapeHtml(s.teacher_comment || '')}" placeholder="Комментарий курсанту..." style="flex:1; min-width:200px; padding:7px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;">
+            <button type="submit" class="btn-primary">Выставить оценку</button>
+          </form>
+        </div>
+      `;
+      modal.style.display = 'flex';
+      modal.querySelector('#close-review-modal').addEventListener('click', () => { modal.style.display = 'none'; });
+
+      modal.querySelectorAll('.thumb-img').forEach(img => {
         img.addEventListener('click', () => openPhotoModal(img.src));
         img.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -3000,13 +3093,14 @@
         });
       });
 
-      box.querySelectorAll('.grade-form').forEach(form => {
+      modal.querySelectorAll('.grade-form').forEach(form => {
         form.addEventListener('submit', async (e) => {
           e.preventDefault();
           const id = form.dataset.id;
           const grade = Number(form.querySelector('select[name="grade"]').value);
           const comment = form.querySelector('input[name="comment"]').value.trim();
           const now = new Date().toISOString();
+          modal.style.display = 'none';
 
           if (aw) {
             try {
