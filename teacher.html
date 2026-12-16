@@ -2792,14 +2792,56 @@
       box.innerHTML = list.map(s => {
         const cadet = profiles.find(p => p.id === s.user_id) || {};
         const assign = assignments.find(a => a.id === s.assignment_id) || {};
+        const assignQuestions = Array.isArray(assign.questions)
+          ? assign.questions
+          : (typeof assign.questions === 'string' ? (() => { try { return JSON.parse(assign.questions); } catch { return []; } })() : []);
         const answersArr = Array.isArray(s.answers) ? s.answers : [];
-        const ansHtml = answersArr.map((a, i) => `
-          <div style="padding:8px 10px; background:var(--subtle); border-radius:7px; font-size:13px;">
-            ${a.question ? `<div><b>${i + 1}. ${escapeHtml(a.question)}</b></div>` : ''}
-            ${a.text ? `<div style="margin-top:4px;">Ответ: ${escapeHtml(a.text)}</div>` : ''}
-            ${a.chosen ? `<div style="margin-top:4px; color:var(--secondary);">Выбранные варианты: ${a.chosen.map(x => x + 1).join(', ')}</div>` : ''}
-            ${a.photo ? `<div style="margin-top:6px;"><img class="thumb-img" tabindex="0" loading="lazy" src="${escapeHtml(a.photo)}" alt="Фото ответа"></div>` : ''}
-          </div>`).join('');
+        const ansHtml = answersArr.map((a, i) => {
+          const q = assignQuestions[i] || assignQuestions.find(x => x.text === a.question) || {};
+          let statusBadge = '';
+          let optionsHtml = '';
+          if (Array.isArray(a.chosen) && Array.isArray(q.options) && q.options.length) {
+            const corrArr = Array.isArray(q.correct) ? q.correct.map(Number) : (q.correct !== undefined && q.correct !== null ? [Number(q.correct)] : []);
+            const chosenSet = new Set(a.chosen.map(Number));
+            const corrSet = new Set(corrArr);
+            const isOk = corrSet.size > 0 && chosenSet.size === corrSet.size && [...chosenSet].every(x => corrSet.has(x));
+            if (corrSet.size > 0) {
+              statusBadge = isOk
+                ? '<span class="badge ok" style="margin-left:8px;">✓ Верно</span>'
+                : '<span class="badge danger" style="margin-left:8px;">✕ Неверно</span>';
+            }
+            optionsHtml = '<div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">' + q.options.map((opt, oi) => {
+              const isChosen = chosenSet.has(oi);
+              const isCorr = corrSet.has(oi);
+              let bg = 'transparent';
+              let border = '1px solid var(--border)';
+              let tag = '';
+              if (isCorr) {
+                bg = 'rgba(34,197,94,0.14)';
+                border = '1px solid rgba(34,197,94,0.55)';
+                tag = isChosen ? ' ✓ (выбрано верно)' : ' ✓ (правильный)';
+              } else if (isChosen) {
+                bg = 'rgba(239,68,68,0.14)';
+                border = '1px solid rgba(239,68,68,0.55)';
+                tag = ' ✕ (выбрано)';
+              }
+              return `<div style="padding:5px 8px; border-radius:6px; background:${bg}; border:${border}; font-size:12.5px;">${oi + 1}. ${escapeHtml(opt)}<span style="opacity:0.85; font-weight:600;">${tag}</span></div>`;
+            }).join('') + '</div>';
+          } else if (a.chosen) {
+            optionsHtml = `<div style="margin-top:4px; color:var(--secondary);">Выбранные варианты: ${a.chosen.map(x => x + 1).join(', ')}</div>`;
+          }
+          const expectedHtml = (a.text && q.expected)
+            ? `<div style="margin-top:4px; font-size:12px; color:#22c55e;">Эталонный ответ: <b>${escapeHtml(q.expected)}</b></div>`
+            : '';
+          return `
+            <div style="padding:8px 10px; background:var(--subtle); border-radius:7px; font-size:13px;">
+              ${a.question ? `<div><b>${i + 1}. ${escapeHtml(a.question)}</b>${statusBadge}</div>` : ''}
+              ${a.text ? `<div style="margin-top:4px;">Ответ: ${escapeHtml(a.text)}</div>` : ''}
+              ${expectedHtml}
+              ${optionsHtml}
+              ${a.photo ? `<div style="margin-top:6px;"><img class="thumb-img" tabindex="0" loading="lazy" src="${escapeHtml(a.photo)}" alt="Фото ответа"></div>` : ''}
+            </div>`;
+        }).join('');
 
         return `
           <div class="card">
