@@ -1114,7 +1114,7 @@
     function renderSubjectChipBar(containerId, activeVal, onSelect) {
       const box = document.getElementById(containerId);
       if (!box) return;
-      const allSubjects = ['Все', ...new Set([...SUBJECTS, ...assignments.map(a => a.subject).filter(Boolean)])];
+      const allSubjects = ['Все', ...getUnlockedSubjects()];
       box.innerHTML = allSubjects.map(sub => `
         <button type="button" class="chip-btn ${activeVal === sub ? 'active' : ''}" data-sub="${escapeHtml(sub)}">
           ${escapeHtml(sub)}
@@ -1354,7 +1354,7 @@
 
     // Фильтр дисциплин
     function renderSubjectFilters() {
-      const allSubjects = ['Все', ...new Set([...SUBJECTS, ...assignments.filter(a => a.kind === 'test').map(a => a.subject)])];
+      const allSubjects = ['Все', ...getUnlockedSubjects()];
       const box = document.getElementById('subject-filters');
       box.innerHTML = allSubjects.map(sub => `
         <button type="button" class="chip-btn ${selectedSubject === sub ? 'active' : ''}" data-sub="${escapeHtml(sub)}">
