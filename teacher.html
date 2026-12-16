@@ -2378,7 +2378,44 @@
       }
     });
 
+    let _testCardPlaceholder = null;
+    function setTestBuilderModal(open) {
+      const card = document.getElementById('test-form-title')?.closest('.card');
+      if (!card) return;
+      let modal = document.getElementById('test-edit-modal');
+      if (open) {
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'test-edit-modal';
+          modal.style.cssText = 'position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,0.68); backdrop-filter:blur(4px); display:flex; align-items:flex-start; justify-content:center; padding:20px 16px; overflow-y:auto;';
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) resetTestForm();
+          });
+          document.body.appendChild(modal);
+        }
+        if (!_testCardPlaceholder) {
+          _testCardPlaceholder = document.createComment('test-card-placeholder');
+          card.parentNode.insertBefore(_testCardPlaceholder, card);
+        }
+        card.style.maxWidth = '960px';
+        card.style.width = '100%';
+        card.style.margin = '0 auto';
+        modal.appendChild(card);
+        modal.style.display = 'flex';
+        modal.scrollTop = 0;
+      } else {
+        if (_testCardPlaceholder && _testCardPlaceholder.parentNode) {
+          card.style.maxWidth = '';
+          card.style.width = '';
+          card.style.margin = '';
+          _testCardPlaceholder.parentNode.insertBefore(card, _testCardPlaceholder);
+        }
+        if (modal) modal.style.display = 'none';
+      }
+    }
+
     function resetTestForm() {
+      setTestBuilderModal(false);
       editingTestId = null;
       document.getElementById('create-test-form').reset();
       document.getElementById('test-form-title').textContent = 'Создать новый тест или задание';
@@ -2398,6 +2435,7 @@
     document.getElementById('cancel-edit-test-btn').addEventListener('click', resetTestForm);
 
     function startEditTest(test, asDuplicate = false) {
+      setTestBuilderModal(true);
       editingTestId = asDuplicate ? null : test.id;
       document.getElementById('test-form-title').textContent = asDuplicate
         ? 'Создание нового варианта на основе теста'
