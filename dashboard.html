@@ -427,7 +427,10 @@
 
     <!-- 3. Тесты по дисциплинам -->
     <section id="tab-tests" class="panel">
-      <div class="filter-row" id="subject-filters"></div>
+      <div class="toolbar">
+        <div class="filter-row" id="subject-filters"></div>
+        <input id="test-search" class="search-input" type="search" placeholder="Поиск теста...">
+      </div>
       <div id="test-list-view" class="grid-2"></div>
       <div id="test-runner-view" style="display:none; flex-direction:column; gap:12px;"></div>
     </section>
@@ -469,6 +472,8 @@
       setDemoSessionUser,
       assignmentMatchesCadet,
       compressImageFile,
+      getTestQuestions,
+      getTestSettings,
       renderMediaBlock,
       showToast,
       debounce,
@@ -482,6 +487,7 @@
     let assignments = [];
     let submissions = [];
     let selectedSubject = 'Все';
+    let activeTestTimer = null;
 
     // Навигация по вкладкам (с поддержкой клавиатуры)
     const allTabs = [...document.querySelectorAll('.tab-btn')];
@@ -667,13 +673,24 @@
       });
     }
 
+    document.getElementById('test-search').addEventListener('input', debounce(renderTestsList, 120));
+
     function renderTestsList() {
+      if (activeTestTimer) {
+        clearInterval(activeTestTimer);
+        activeTestTimer = null;
+      }
       const listView = document.getElementById('test-list-view');
       const runnerView = document.getElementById('test-runner-view');
       runnerView.style.display = 'none';
       listView.style.display = 'grid';
 
-      const tests = assignments.filter(a => a.kind === 'test' && (selectedSubject === 'Все' || a.subject === selectedSubject));
+      const q = document.getElementById('test-search').value.trim().toLowerCase();
+      const tests = assignments.filter(a =>
+        a.kind === 'test' &&
+        (selectedSubject === 'Все' || a.subject === selectedSubject) &&
+        (!q || (a.title || '').toLowerCase().includes(q) || (a.subject || '').toLowerCase().includes(q))
+      );
       if (!tests.length) {
         listView.innerHTML = `<div class="card"><div class="card-desc">По выбранной дисциплине пока нет доступных тестов.</div></div>`;
         return;
@@ -692,6 +709,8 @@
           : t.target_type === 'class_unit'
             ? `<span class="badge">Отделение ${escapeHtml(t.target_value)}</span>`
             : `<span class="badge muted">Общий</span>`;
+        const qCount = getTestQuestions(t).length;
+        const settings = getTestSettings(t);
 
         return `
           <div class="card">
@@ -699,10 +718,11 @@
               <span class="badge">${escapeHtml(t.subject)}</span>
               ${t.variant ? `<span class="badge muted">${escapeHtml(t.variant)}</span>` : ''}
               ${targetBadge}
+              ${settings.time_limit > 0 ? `<span class="badge muted">⏱ ${settings.time_limit} мин</span>` : ''}
               ${statusBadge}
             </div>
             <div class="card-title">${escapeHtml(t.title)}</div>
-            <div class="card-desc">${escapeHtml(t.description || 'Вопросов: ' + (t.questions?.length || 0))}</div>
+            <div class="card-desc">${escapeHtml(t.description || 'Вопросов: ' + qCount)}</div>
             <div>
               <button type="button" class="btn-primary open-test-btn" data-id="${escapeHtml(t.id)}">
                 ${sub ? 'Пройти повторно' : 'Открыть тест →'}
@@ -720,12 +740,24 @@
       const test = assignments.find(a => a.id === testId);
       if (!test) return;
 
+      if (activeTestTimer) {
+        clearInterval(activeTestTimer);
+        activeTestTimer = null;
+      }
+
       const listView = document.getElementById('test-list-view');
       const runnerView = document.getElementById('test-runner-view');
       listView.style.display = 'none';
       runnerView.style.display = 'flex';
 
-      const questions = test.questions || [];
+      const settings = getTestSettings(test);
+      const questions = [...getTestQuestions(test)];
+      if (settings.shuffle && questions.length > 1) {
+        for (let i = questions.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [questions[i], questions[j]] = [questions[j], questions[i]];
+        }
+      }
       const photoMap = {};
 
       runnerView.innerHTML = `
@@ -735,12 +767,22 @@
               <div class="badges" style="margin-bottom:6px;">
                 <span class="badge">${escapeHtml(test.subject)}</span>
                 ${test.variant ? `<span class="badge muted">${escapeHtml(test.variant)}</span>` : ''}
+                ${settings.time_limit > 0 ? `<span class="badge warn" id="test-timer-badge">⏱ ${settings.time_limit}:00</span>` : ''}
               </div>
               <div class="card-title">${escapeHtml(test.title)}</div>
             </div>
             <button type="button" class="btn-flat" id="back-to-tests">← Назад к списку</button>
           </div>
           ${test.description ? `<div class="card-desc">${escapeHtml(test.description)}</div>` : ''}
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+              <span>Прогресс выполнения</span>
+              <span id="test-prog-label">Отвечено: 0 из ${questions.length}</span>
+            </div>
+            <div style="height:6px; background:var(--subtle); border-radius:999px; overflow:hidden; border:1px solid var(--border);">
+              <div id="test-prog-bar" style="height:100%; width:0%; background:var(--accent); transition:width 0.35s cubic-bezier(0.22,1,0.36,1);"></div>
+            </div>
+          </div>
           ${renderMediaBlock(test.media_type, test.media_url)}
         </div>
         <form id="run-test-form" style="display:flex; flex-direction:column; gap:12px;">
@@ -781,6 +823,26 @@
 
       document.getElementById('back-to-tests').addEventListener('click', renderTestsList);
 
+      function updateTestProgress() {
+        let answered = 0;
+        questions.forEach((q, idx) => {
+          if (q.type === 'single' || q.type === 'multi') {
+            if (runnerView.querySelector(`input[name="q_${idx}"]:checked`)) answered++;
+          } else if (q.type === 'text') {
+            if (runnerView.querySelector(`textarea[name="q_text_${idx}"]`)?.value.trim()) answered++;
+          } else if (q.type === 'photo') {
+            if (photoMap[idx]) answered++;
+          }
+        });
+        const lbl = document.getElementById('test-prog-label');
+        const bar = document.getElementById('test-prog-bar');
+        if (lbl) lbl.textContent = `Отвечено: ${answered} из ${questions.length}`;
+        if (bar) bar.style.width = questions.length ? `${Math.round((answered / questions.length) * 100)}%` : '0%';
+      }
+
+      runnerView.addEventListener('input', updateTestProgress);
+      runnerView.addEventListener('change', updateTestProgress);
+
       runnerView.querySelectorAll('.photo-input').forEach(inp => {
         inp.addEventListener('change', async () => {
           const file = inp.files?.[0];
@@ -789,11 +851,37 @@
           const dataUrl = await compressImageFile(file);
           photoMap[qidx] = dataUrl;
           document.getElementById(`photo-prev-${qidx}`).innerHTML = `<img class="preview-img" src="${dataUrl}" alt="Предпросмотр">`;
+          updateTestProgress();
         });
       });
 
-      document.getElementById('run-test-form').addEventListener('submit', async (e) => {
+      const testForm = document.getElementById('run-test-form');
+      if (settings.time_limit > 0) {
+        let secondsLeft = settings.time_limit * 60;
+        activeTestTimer = setInterval(() => {
+          secondsLeft--;
+          const badge = document.getElementById('test-timer-badge');
+          if (badge) {
+            const mm = String(Math.max(0, Math.floor(secondsLeft / 60))).padStart(2, '0');
+            const ss = String(Math.max(0, secondsLeft % 60)).padStart(2, '0');
+            badge.textContent = `⏱ ${mm}:${ss}`;
+            if (secondsLeft <= 60) badge.className = 'badge danger';
+          }
+          if (secondsLeft <= 0) {
+            clearInterval(activeTestTimer);
+            activeTestTimer = null;
+            showToast('Время вышло! Ответы отправляются автоматически.', 'warn');
+            testForm.requestSubmit();
+          }
+        }, 1000);
+      }
+
+      testForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (activeTestTimer) {
+          clearInterval(activeTestTimer);
+          activeTestTimer = null;
+        }
         let autoScore = 0;
         let autoTotal = 0;
         let needsReview = false;

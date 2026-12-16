@@ -436,3 +436,41 @@ export function assignmentMatchesCadet(assignment, profile) {
   }
   return false;
 }
+
+export function getTestQuestions(assignment) {
+  const raw = Array.isArray(assignment?.questions) ? assignment.questions : [];
+  return raw.filter(q => !q._meta);
+}
+
+export function getTestSettings(assignment) {
+  const raw = Array.isArray(assignment?.questions) ? assignment.questions : [];
+  const meta = raw.find(q => q._meta);
+  return {
+    time_limit: Number(meta?.time_limit || 0),
+    shuffle: Boolean(meta?.shuffle)
+  };
+}
+
+export function packTestQuestions(questions, settings = {}) {
+  const clean = (questions || []).filter(q => !q._meta);
+  const timeLimit = Number(settings.time_limit || 0);
+  const shuffle = Boolean(settings.shuffle);
+  if (timeLimit > 0 || shuffle) {
+    return [{ _meta: true, time_limit: timeLimit, shuffle }, ...clean];
+  }
+  return clean;
+}
+
+export function downloadCsv(filename, rows) {
+  const escapeCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '\uFEFF' + rows.map(r => r.map(escapeCell).join(';')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}

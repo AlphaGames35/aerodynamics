@@ -401,7 +401,10 @@
     <!-- 2. Конструктор тестов -->
     <section id="tab-tests" class="panel">
       <div class="card">
-        <div class="card-title">Создать новый тест или задание</div>
+        <div class="toolbar">
+          <div class="card-title" id="test-form-title">Создать новый тест или задание</div>
+          <button type="button" id="cancel-edit-test-btn" class="btn-flat" style="display:none;">Отмена редактирования</button>
+        </div>
         <form id="create-test-form" style="display:flex; flex-direction:column; gap:12px;">
           <div class="grid-3">
             <div class="field">
@@ -454,9 +457,21 @@
             </div>
           </div>
 
-          <div class="field">
-            <label>Описание / инструкция</label>
-            <textarea id="t-desc" placeholder="Краткое описание теста или задания..."></textarea>
+          <div class="grid-3">
+            <div class="field">
+              <label>Описание / инструкция</label>
+              <textarea id="t-desc" placeholder="Краткое описание теста или задания..."></textarea>
+            </div>
+            <div class="field">
+              <label>Лимит времени (минут, 0 = без таймера)</label>
+              <input id="t-time-limit" type="number" min="0" max="180" value="0">
+            </div>
+            <div class="field" style="justify-content:center;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; padding-top:16px;">
+                <input id="t-shuffle" type="checkbox" style="width:auto;">
+                <span>Перемешивать вопросы у курсантов</span>
+              </label>
+            </div>
           </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -466,8 +481,8 @@
 
           <div id="questions-container" style="display:flex; flex-direction:column; gap:10px;"></div>
 
-          <div>
-            <button type="submit" class="btn-primary">Сохранить и опубликовать тест</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" id="test-submit-btn" class="btn-primary">Сохранить и опубликовать тест</button>
           </div>
         </form>
       </div>
@@ -475,8 +490,9 @@
       <div class="card">
         <div class="toolbar">
           <div class="card-title">Список доступных тестов по дисциплинам</div>
-          <div class="filter-row" id="teacher-subject-filters"></div>
+          <input id="teacher-test-search" type="search" placeholder="Поиск теста..." style="padding:7px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px; min-width:200px;">
         </div>
+        <div class="filter-row" id="teacher-subject-filters"></div>
         <div id="teacher-tests-list" class="grid-2"></div>
       </div>
     </section>
@@ -484,7 +500,10 @@
     <!-- 3. Домашние задания -->
     <section id="tab-homework" class="panel">
       <div class="card">
-        <div class="card-title">Выдать домашнее задание на группу или курсанта</div>
+        <div class="toolbar">
+          <div class="card-title" id="hw-form-title">Выдать домашнее задание на группу или курсанта</div>
+          <button type="button" id="cancel-edit-hw-btn" class="btn-flat" style="display:none;">Отмена редактирования</button>
+        </div>
         <form id="create-hw-form" style="display:flex; flex-direction:column; gap:12px;">
           <div class="grid-3">
             <div class="field">
@@ -543,7 +562,7 @@
           </div>
 
           <div>
-            <button type="submit" class="btn-primary">Выдать домашнее задание</button>
+            <button type="submit" id="hw-submit-btn" class="btn-primary">Выдать домашнее задание</button>
           </div>
         </form>
       </div>
@@ -588,9 +607,12 @@
       <div class="card">
         <div class="toolbar">
           <div class="card-title">Статистика по курсантам</div>
-          <select id="stats-unit-filter" style="padding:7px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
-            <option value="all">Все отделения</option>
-          </select>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="stats-unit-filter" style="padding:7px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
+              <option value="all">Все отделения</option>
+            </select>
+            <button type="button" id="export-csv-btn" class="btn-flat">Скачать ведомость (CSV)</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -627,6 +649,10 @@
       setDemoSessionUser,
       compressImageFile,
       readFileAsDataUrl,
+      getTestQuestions,
+      getTestSettings,
+      packTestQuestions,
+      downloadCsv,
       showToast,
       debounce,
       escapeHtml,
@@ -644,6 +670,8 @@
     let reviewFilterStatus = 'pending_review';
     let teacherSubjectFilter = 'Все';
     let draftQuestions = [];
+    let editingTestId = null;
+    let editingHwId = null;
 
     // Модальное окно для фото (клик по фону, крестик или Escape)
     const imgModal = document.getElementById('img-modal');
@@ -949,7 +977,11 @@
           <div class="q-builder-item" data-idx="${idx}">
             <div class="toolbar">
               <strong style="font-size:13.5px;">Вопрос №${idx + 1}</strong>
-              <button type="button" class="btn-danger remove-q-btn" data-idx="${idx}">Удалить вопрос</button>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${idx > 0 ? `<button type="button" class="btn-flat move-q-btn" data-idx="${idx}" data-dir="-1" title="Переместить вверх">↑</button>` : ''}
+                ${idx < draftQuestions.length - 1 ? `<button type="button" class="btn-flat move-q-btn" data-idx="${idx}" data-dir="1" title="Переместить вниз">↓</button>` : ''}
+                <button type="button" class="btn-danger remove-q-btn" data-idx="${idx}">Удалить вопрос</button>
+              </div>
             </div>
             <div class="grid-2">
               <div class="field">
@@ -1000,6 +1032,13 @@
           </div>`;
       }).join('');
 
+      box.querySelectorAll('.move-q-btn').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.idx);
+        const j = i + Number(b.dataset.dir);
+        if (j < 0 || j >= draftQuestions.length) return;
+        [draftQuestions[i], draftQuestions[j]] = [draftQuestions[j], draftQuestions[i]];
+        renderDraftQuestions();
+      }));
       box.querySelectorAll('.remove-q-btn').forEach(b => b.addEventListener('click', () => {
         draftQuestions.splice(Number(b.dataset.idx), 1);
         renderDraftQuestions();
@@ -1069,6 +1108,62 @@
       }
     });
 
+    function resetTestForm() {
+      editingTestId = null;
+      document.getElementById('create-test-form').reset();
+      document.getElementById('test-form-title').textContent = 'Создать новый тест или задание';
+      document.getElementById('test-submit-btn').textContent = 'Сохранить и опубликовать тест';
+      document.getElementById('cancel-edit-test-btn').style.display = 'none';
+      testMediaFileData = '';
+      document.getElementById('t-media-inputs').style.display = 'none';
+      document.getElementById('t-target-wrap').style.display = 'none';
+      document.getElementById('t-target-unit').required = false;
+      document.getElementById('t-time-limit').value = '0';
+      document.getElementById('t-shuffle').checked = false;
+      draftQuestions = [];
+      addDraftQuestion();
+    }
+
+    document.getElementById('cancel-edit-test-btn').addEventListener('click', resetTestForm);
+
+    function startEditTest(test, asDuplicate = false) {
+      editingTestId = asDuplicate ? null : test.id;
+      document.getElementById('test-form-title').textContent = asDuplicate
+        ? 'Создание нового варианта на основе теста'
+        : 'Редактирование теста';
+      document.getElementById('test-submit-btn').textContent = editingTestId
+        ? 'Сохранить изменения'
+        : 'Сохранить и опубликовать тест';
+      document.getElementById('cancel-edit-test-btn').style.display = 'inline-flex';
+
+      document.getElementById('t-subject').value = test.subject || SUBJECTS[0];
+      document.getElementById('t-title').value = test.title || '';
+      document.getElementById('t-variant').value = asDuplicate
+        ? ((test.variant || 'Вариант 1') + ' (копия)')
+        : (test.variant || 'Вариант 1');
+      document.getElementById('t-desc').value = test.description || '';
+
+      tTargetType.value = test.target_type || 'all';
+      tTargetType.dispatchEvent(new Event('change'));
+      if (test.target_type === 'class_unit') document.getElementById('t-target-unit').value = test.target_value || '';
+      if (test.target_type === 'cadet') document.getElementById('t-target-cadet').value = test.target_value || '';
+
+      tMediaType.value = test.media_type || 'none';
+      tMediaType.dispatchEvent(new Event('change'));
+      testMediaFileData = '';
+      document.getElementById('t-media-url').value = test.media_url || '';
+
+      const settings = getTestSettings(test);
+      document.getElementById('t-time-limit').value = String(settings.time_limit || 0);
+      document.getElementById('t-shuffle').checked = Boolean(settings.shuffle);
+
+      draftQuestions = JSON.parse(JSON.stringify(getTestQuestions(test)));
+      if (!draftQuestions.length) addDraftQuestion();
+      else renderDraftQuestions();
+
+      document.getElementById('tab-tests').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     document.getElementById('create-test-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!draftQuestions.length) {
@@ -1082,6 +1177,11 @@
           ? document.getElementById('t-target-cadet').value
           : '';
 
+      const packedQuestions = packTestQuestions(draftQuestions, {
+        time_limit: Number(document.getElementById('t-time-limit').value || 0),
+        shuffle: document.getElementById('t-shuffle').checked
+      });
+
       const payload = {
         kind: 'test',
         subject: document.getElementById('t-subject').value,
@@ -1093,29 +1193,35 @@
         due_date: null,
         media_type: tMediaType.value,
         media_url: testMediaFileData || document.getElementById('t-media-url').value.trim(),
-        questions: draftQuestions,
-        created_by: currentUser.id,
-        created_at: new Date().toISOString()
+        questions: packedQuestions,
+        created_by: currentUser.id
       };
 
-      await saveAssignment(payload);
-      e.target.reset();
-      testMediaFileData = '';
-      document.getElementById('t-media-inputs').style.display = 'none';
-      document.getElementById('t-target-wrap').style.display = 'none';
-      draftQuestions = [];
-      addDraftQuestion();
+      const wasEditing = Boolean(editingTestId);
+      await saveAssignment(payload, editingTestId);
+      resetTestForm();
       await loadData();
       renderAll();
-      showToast('Тест опубликован', 'ok');
+      showToast(wasEditing ? 'Изменения в тесте сохранены' : 'Тест опубликован', 'ok');
     });
 
-    async function saveAssignment(payload) {
+    async function saveAssignment(payload, editId = null) {
       if (supabase) {
-        await supabase.from('assignments').insert(payload);
+        if (editId) {
+          const { error } = await supabase.from('assignments').update(payload).eq('id', editId);
+          if (error) showToast('Ошибка обновления: ' + error.message, 'error');
+        } else {
+          const { error } = await supabase.from('assignments').insert({ ...payload, created_at: new Date().toISOString() });
+          if (error) showToast('Ошибка сохранения: ' + error.message, 'error');
+        }
       } else {
         const store = getDemoStore();
-        store.assignments.unshift({ id: 'assign-' + Date.now(), ...payload });
+        if (editId) {
+          const idx = store.assignments.findIndex(a => a.id === editId);
+          if (idx >= 0) store.assignments[idx] = { ...store.assignments[idx], ...payload };
+        } else {
+          store.assignments.unshift({ id: 'assign-' + Date.now(), created_at: new Date().toISOString(), ...payload });
+        }
         saveDemoStore(store);
       }
     }
@@ -1133,6 +1239,8 @@
       renderAll();
     }
 
+    document.getElementById('teacher-test-search').addEventListener('input', debounce(renderTeacherTests, 120));
+
     function renderTeacherTests() {
       const fBox = document.getElementById('teacher-subject-filters');
       const subs = ['Все', ...SUBJECTS];
@@ -1142,10 +1250,15 @@
         renderTeacherTests();
       }));
 
-      const list = assignments.filter(a => a.kind === 'test' && (teacherSubjectFilter === 'Все' || a.subject === teacherSubjectFilter));
+      const q = document.getElementById('teacher-test-search').value.trim().toLowerCase();
+      const list = assignments.filter(a =>
+        a.kind === 'test' &&
+        (teacherSubjectFilter === 'Все' || a.subject === teacherSubjectFilter) &&
+        (!q || (a.title || '').toLowerCase().includes(q) || (a.subject || '').toLowerCase().includes(q) || (a.variant || '').toLowerCase().includes(q))
+      );
       const box = document.getElementById('teacher-tests-list');
       if (!list.length) {
-        box.innerHTML = '<div style="color:var(--muted); font-size:13.5px;">Тестов по этой дисциплине пока нет.</div>';
+        box.innerHTML = '<div style="color:var(--muted); font-size:13.5px;">Тестов по этому фильтру пока нет.</div>';
         return;
       }
       box.innerHTML = list.map(t => {
@@ -1154,20 +1267,36 @@
           : t.target_type === 'class_unit'
             ? 'Отделение ' + escapeHtml(t.target_value)
             : 'Курсант: ' + escapeHtml(profiles.find(p => p.id === t.target_value)?.full_name || '—');
+        const qCount = getTestQuestions(t).length;
+        const settings = getTestSettings(t);
         return `
           <div class="card">
-            <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <span class="badge">${escapeHtml(t.subject)}</span>
                 <span class="badge muted">${escapeHtml(t.variant || '')}</span>
                 <span class="badge warn">${targetText}</span>
+                ${settings.time_limit > 0 ? `<span class="badge muted">⏱ ${settings.time_limit} мин</span>` : ''}
+                ${settings.shuffle ? `<span class="badge muted">Перемешивание</span>` : ''}
               </div>
-              <button type="button" class="btn-danger del-assign-btn" data-id="${escapeHtml(t.id)}">Удалить</button>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-flat edit-assign-btn" data-id="${escapeHtml(t.id)}">Редактировать</button>
+                <button type="button" class="btn-flat dup-assign-btn" data-id="${escapeHtml(t.id)}">Дублировать</button>
+                <button type="button" class="btn-danger del-assign-btn" data-id="${escapeHtml(t.id)}">Удалить</button>
+              </div>
             </div>
             <div class="card-title">${escapeHtml(t.title)}</div>
-            <div style="font-size:13px; color:var(--secondary);">Вопросов: ${(t.questions || []).length} · ${escapeHtml(t.description || '')}</div>
+            <div style="font-size:13px; color:var(--secondary);">Вопросов: ${qCount} · ${escapeHtml(t.description || '')}</div>
           </div>`;
       }).join('');
+      box.querySelectorAll('.edit-assign-btn').forEach(b => b.addEventListener('click', () => {
+        const test = assignments.find(x => x.id === b.dataset.id);
+        if (test) startEditTest(test, false);
+      }));
+      box.querySelectorAll('.dup-assign-btn').forEach(b => b.addEventListener('click', () => {
+        const test = assignments.find(x => x.id === b.dataset.id);
+        if (test) startEditTest(test, true);
+      }));
       box.querySelectorAll('.del-assign-btn').forEach(b => b.addEventListener('click', () => deleteAssignment(b.dataset.id)));
     }
 
@@ -1200,6 +1329,40 @@
       }
     });
 
+    function resetHwForm() {
+      editingHwId = null;
+      document.getElementById('create-hw-form').reset();
+      document.getElementById('hw-form-title').textContent = 'Выдать домашнее задание на группу или курсанта';
+      document.getElementById('hw-submit-btn').textContent = 'Выдать домашнее задание';
+      document.getElementById('cancel-edit-hw-btn').style.display = 'none';
+      hwMediaFileData = '';
+      document.getElementById('hw-media-inputs').style.display = 'none';
+      hwTargetType.value = 'class_unit';
+      hwTargetType.dispatchEvent(new Event('change'));
+    }
+
+    document.getElementById('cancel-edit-hw-btn').addEventListener('click', resetHwForm);
+
+    function startEditHw(hw) {
+      editingHwId = hw.id;
+      document.getElementById('hw-form-title').textContent = 'Редактирование домашнего задания';
+      document.getElementById('hw-submit-btn').textContent = 'Сохранить изменения ДЗ';
+      document.getElementById('cancel-edit-hw-btn').style.display = 'inline-flex';
+      document.getElementById('hw-subject').value = hw.subject || SUBJECTS[0];
+      hwTargetType.value = hw.target_type || 'class_unit';
+      hwTargetType.dispatchEvent(new Event('change'));
+      if (hw.target_type === 'class_unit') document.getElementById('hw-target-unit').value = hw.target_value || '';
+      if (hw.target_type === 'cadet') document.getElementById('hw-target-cadet').value = hw.target_value || '';
+      document.getElementById('hw-title').value = hw.title || '';
+      document.getElementById('hw-due').value = hw.due_date || '';
+      hwMediaType.value = hw.media_type || 'none';
+      hwMediaType.dispatchEvent(new Event('change'));
+      hwMediaFileData = '';
+      document.getElementById('hw-media-url').value = hw.media_url || '';
+      document.getElementById('hw-desc').value = hw.description || '';
+      document.getElementById('tab-homework').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     document.getElementById('create-hw-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const targetType = hwTargetType.value;
@@ -1209,11 +1372,12 @@
           ? document.getElementById('hw-target-cadet').value
           : '';
 
+      const wasEditing = Boolean(editingHwId);
       await saveAssignment({
         kind: 'homework',
         subject: document.getElementById('hw-subject').value,
         title: document.getElementById('hw-title').value.trim(),
-        variant: targetType === 'class_unit' ? `Группа ${targetValue}` : 'Индивидуальное',
+        variant: targetType === 'class_unit' ? `Группа ${targetValue}` : targetType === 'all' ? 'Для всех' : 'Индивидуальное',
         description: document.getElementById('hw-desc').value.trim(),
         target_type: targetType,
         target_value: targetValue,
@@ -1221,16 +1385,13 @@
         media_type: hwMediaType.value,
         media_url: hwMediaFileData || document.getElementById('hw-media-url').value.trim(),
         questions: [],
-        created_by: currentUser.id,
-        created_at: new Date().toISOString()
-      });
+        created_by: currentUser.id
+      }, editingHwId);
 
-      e.target.reset();
-      hwMediaFileData = '';
-      document.getElementById('hw-media-inputs').style.display = 'none';
+      resetHwForm();
       await loadData();
       renderAll();
-      showToast('Домашнее задание выдано', 'ok');
+      showToast(wasEditing ? 'Домашнее задание обновлено' : 'Домашнее задание выдано', 'ok');
     });
 
     function renderTeacherHomework() {
@@ -1244,19 +1405,26 @@
         const count = submissions.filter(s => s.assignment_id === hw.id).length;
         return `
           <div class="card">
-            <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <span class="badge">${escapeHtml(hw.subject)}</span>
                 <span class="badge muted">${escapeHtml(hw.variant || '')}</span>
                 ${hw.due_date ? `<span class="badge warn">Срок: ${formatDate(hw.due_date)}</span>` : ''}
                 <span class="badge ok">Сдали: ${count}</span>
               </div>
-              <button type="button" class="btn-danger del-hw-btn" data-id="${escapeHtml(hw.id)}">Удалить</button>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-flat edit-hw-btn" data-id="${escapeHtml(hw.id)}">Редактировать</button>
+                <button type="button" class="btn-danger del-hw-btn" data-id="${escapeHtml(hw.id)}">Удалить</button>
+              </div>
             </div>
             <div class="card-title">${escapeHtml(hw.title)}</div>
             <div style="font-size:13px; color:var(--secondary);">${escapeHtml(hw.description)}</div>
           </div>`;
       }).join('');
+      box.querySelectorAll('.edit-hw-btn').forEach(b => b.addEventListener('click', () => {
+        const hw = assignments.find(x => x.id === b.dataset.id);
+        if (hw) startEditHw(hw);
+      }));
       box.querySelectorAll('.del-hw-btn').forEach(b => b.addEventListener('click', () => deleteAssignment(b.dataset.id)));
     }
 
@@ -1430,6 +1598,25 @@
         }).join('');
       }
     }
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const cadets = profiles.filter(p => p.role === 'cadet' && p.status === 'approved');
+      const unitFilter = document.getElementById('stats-unit-filter').value;
+      const filtered = cadets.filter(c => unitFilter === 'all' || c.class_unit === unitFilter);
+      const rows = [
+        ['ФИО', 'Курс', 'Классное отделение', 'Изучено лекций', 'Сдано работ', 'На проверке', 'Средний балл']
+      ];
+      filtered.forEach(c => {
+        const cSubs = submissions.filter(s => s.user_id === c.id);
+        const graded = cSubs.filter(s => s.status === 'graded' && s.grade != null);
+        const pending = cSubs.filter(s => s.status === 'pending_review').length;
+        const avg = graded.length ? (graded.reduce((a, s) => a + Number(s.grade), 0) / graded.length).toFixed(2) : '—';
+        const lec = topicProgress.filter(t => t.user_id === c.id && t.completed).length;
+        rows.push([c.full_name, c.course, c.class_unit, `${lec}/11`, cSubs.length, pending, avg]);
+      });
+      downloadCsv(`vedomost_${unitFilter}.csv`, rows);
+      showToast('Ведомость выгружена в CSV', 'ok');
+    });
 
     init();
   </script>
