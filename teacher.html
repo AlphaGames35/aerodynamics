@@ -1171,7 +1171,7 @@
                 <th>Курс / Отделение</th>
                 <th>Лекций</th>
                 <th>Выполнено</th>
-                <th>Все работы и оценки</th>
+                <th>Оценки</th>
                 <th>Средний балл</th>
                 <th>Детали</th>
               </tr>
@@ -2502,16 +2502,16 @@
           const lec = topicProgress.filter(t => t.user_id === c.id && t.completed).length;
 
           const worksHtml = cSubs.length
-            ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">` + cSubs.slice(0, 6).map(s => {
+            ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">` + cSubs.map(s => {
                 const a = assignments.find(x => x.id === s.assignment_id) || {};
-                const label = escapeHtml((a.title || 'Работа').slice(0, 22)) + ((a.title || '').length > 22 ? '…' : '');
+                const titleHint = escapeHtml(`${a.subject || ''}: ${a.title || 'Работа'}`);
                 if (s.status === 'graded') {
                   const cls = s.grade >= 5 ? 'ok' : s.grade === 4 ? '' : s.grade === 3 ? 'warn' : 'danger';
-                  return `<span class="badge ${cls}">${label}: <b>${s.grade ?? `${s.auto_score}/${s.auto_total}`}</b></span>`;
+                  return `<button type="button" class="badge ${cls} grade-chip-btn" data-sub-id="${escapeHtml(s.id)}" title="${titleHint}" style="cursor:pointer; font-size:13px; padding:3px 9px;"><b>${s.grade ?? `${s.auto_score}/${s.auto_total}`}</b></button>`;
                 }
-                return `<span class="badge warn">${label}: на проверке</span>`;
-              }).join('') + (cSubs.length > 6 ? `<span class="badge muted">+${cSubs.length - 6}</span>` : '') + `</div>`
-            : `<span style="color:var(--muted); font-size:12.5px;">Нет сданных работ</span>`;
+                return `<button type="button" class="badge warn grade-chip-btn" data-sub-id="${escapeHtml(s.id)}" title="${titleHint} (на проверке)" style="cursor:pointer; font-size:12px; padding:3px 8px;">⏳</button>`;
+              }).join('') + `</div>`
+            : `<span style="color:var(--muted); font-size:12.5px;">—</span>`;
 
           return `
             <tr>
@@ -2534,7 +2534,45 @@
         cadetsTbody.querySelectorAll('.cadet-details-btn').forEach(btn => {
           btn.addEventListener('click', () => openCadetDetails(btn.dataset.id));
         });
+        cadetsTbody.querySelectorAll('.grade-chip-btn').forEach(btn => {
+          btn.addEventListener('click', () => openSubmissionDetail(btn.dataset.subId));
+        });
       }
+    }
+
+    function openSubmissionDetail(subId) {
+      const s = submissions.find(x => x.id === subId);
+      if (!s) return;
+      const c = profiles.find(p => p.id === s.user_id) || {};
+      const a = assignments.find(x => x.id === s.assignment_id) || {};
+      const cls = s.status === 'graded' ? (s.grade >= 5 ? 'ok' : s.grade === 3 ? 'warn' : s.grade === 2 ? 'danger' : '') : 'warn';
+      const modal = document.createElement('div');
+      modal.className = 'modal-backdrop open';
+      modal.innerHTML = `
+        <div class="card" style="width:100%; max-width:440px; animation:modalPop 0.22s cubic-bezier(0.22,1,0.36,1) both;">
+          <div class="toolbar">
+            <div class="card-title">${escapeHtml(a.title || 'Работа')}</div>
+            <button type="button" class="btn-flat close-sub-det">Закрыть</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="badge">${escapeHtml(a.subject || 'Предмет')}</span>
+            <span class="badge muted">${escapeHtml(c.full_name || 'Курсант')} (Отд. ${escapeHtml(c.class_unit || '—')})</span>
+            <span class="badge ${cls}" style="font-size:14px; padding:4px 11px;">
+              ${s.status === 'graded' ? `Оценка: <b>${s.grade ?? '—'}</b>` : 'На проверке'}
+            </span>
+          </div>
+          <div style="font-size:13px; color:var(--secondary); display:flex; flex-direction:column; gap:5px;">
+            <div><b>Тип:</b> ${a.kind === 'homework' ? 'Домашнее задание' : 'Тест'}</div>
+            <div><b>Сдано:</b> ${formatDate(s.submitted_at)}</div>
+            ${s.graded_at ? `<div><b>Проверено:</b> ${formatDate(s.graded_at)}</div>` : ''}
+            ${s.auto_total ? `<div><b>Автобалл:</b> ${s.auto_score} из ${s.auto_total}</div>` : ''}
+            ${s.teacher_comment ? `<div><b>Комментарий:</b> ${escapeHtml(s.teacher_comment)}</div>` : ''}
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+      const close = () => modal.remove();
+      modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+      modal.querySelector('.close-sub-det').addEventListener('click', close);
     }
 
     function openCadetDetails(cadetId) {
