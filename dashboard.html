@@ -1122,9 +1122,13 @@
     function renderCoursesSummary() {
       const box = document.getElementById('courses-summary-grid');
       if (!box) return;
-      const allSubjects = [...new Set([...SUBJECTS, ...assignments.map(a => a.subject).filter(Boolean)])];
-      const solvedIds = new Set(submissions.map(s => s.assignment_id));
       const unlocked = getUnlockedSubjects();
+      const allSubjects = [...unlocked];
+      if (!allSubjects.length) {
+        box.innerHTML = `<div class="card"><div class="card-desc">Преподаватель ещё не назначил вам ни одного курса.</div></div>`;
+        return;
+      }
+      const solvedIds = new Set(submissions.map(s => s.assignment_id));
 
       box.innerHTML = allSubjects.map(subj => {
         const isUnlocked = unlocked.has(subj);
