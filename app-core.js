@@ -58,7 +58,7 @@ export function formatDate(iso) {
   return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-export function compressImageFile(file, maxWidth = 960, quality = 0.76) {
+export function compressImageFile(file, maxWidth = 820, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Не удалось прочитать файл'));

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,6 +28,7 @@
       --danger: #b91c1c;
       --danger-soft: #fef2f2;
     }
+
     [data-theme="dark"] {
       --bg: #0b1120;
       --surface: #111827;
@@ -49,7 +51,13 @@
       --danger: #fca5a5;
       --danger-soft: #450a0a;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
       background: var(--bg);
@@ -58,6 +66,7 @@
       line-height: 1.5;
       transition: background 0.25s ease, color 0.25s ease;
     }
+
     .topbar {
       background: var(--surface);
       border-bottom: 1.5px solid var(--border);
@@ -69,17 +78,43 @@
       flex-wrap: wrap;
       transition: background 0.25s ease, border-color 0.25s ease;
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
     .brand-mark {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
       color: #ffffff;
       box-shadow: 0 3px 10px var(--accent-glow);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .brand-title { font-size: 15px; font-weight: 700; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .user-pill {
       background: var(--subtle);
       border: 1.5px solid var(--border);
@@ -88,33 +123,82 @@
       font-size: 12.5px;
       color: var(--secondary);
     }
-    .user-pill b { color: var(--text); }
+
+    .user-pill b {
+      color: var(--text);
+    }
 
     .btn-flat {
-      padding: 7px 13px; border-radius: 9px; border: 1.5px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn-flat:hover { background: var(--subtle); border-color: var(--accent); }
+
+    .btn-flat:hover {
+      background: var(--subtle);
+      border-color: var(--accent);
+    }
+
     .btn-primary {
-      padding: 11px 18px; border-radius: 10px; border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
       background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-      color: #ffffff; font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       box-shadow: 0 4px 14px var(--accent-glow);
     }
-    .btn-primary:hover { filter: brightness(1.07); }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
     .btn-ok {
-      padding: 7px 12px; border-radius: 8px; border: 1.5px solid #34d399;
-      background: var(--ok-soft); color: var(--ok); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #34d399;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
+
     .btn-warn {
-      padding: 7px 12px; border-radius: 8px; border: 1.5px solid #fbbf24;
-      background: var(--warn-soft); color: var(--warn); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #fbbf24;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
+
     .btn-danger {
-      padding: 7px 12px; border-radius: 8px; border: 1.5px solid #f87171;
-      background: var(--danger-soft); color: var(--danger); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #f87171;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .container {
@@ -127,30 +211,86 @@
     }
 
     @keyframes panelReveal {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     @keyframes cardRise {
-      from { opacity: 0; transform: translateY(10px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
+
     @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .btn-flat, .btn-primary, .btn-ok, .btn-warn, .btn-danger, .tab-btn, .chip-btn {
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-flat,
+    .btn-primary,
+    .btn-ok,
+    .btn-warn,
+    .btn-danger,
+    .tab-btn,
+    .chip-btn {
       transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
     }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2); }
-    .btn-flat:hover, .btn-ok:hover, .btn-warn:hover, .btn-danger:hover, .chip-btn:hover, .tab-btn:not(.active):hover { transform: translateY(-1px); }
-    .btn-primary:active, .btn-flat:active, .btn-ok:active, .btn-warn:active, .btn-danger:active, .tab-btn:active, .chip-btn:active { transform: scale(0.98); }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2);
+    }
+
+    .btn-flat:hover,
+    .btn-ok:hover,
+    .btn-warn:hover,
+    .btn-danger:hover,
+    .chip-btn:hover,
+    .tab-btn:not(.active):hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active,
+    .btn-flat:active,
+    .btn-ok:active,
+    .btn-warn:active,
+    .btn-danger:active,
+    .tab-btn:active,
+    .chip-btn:active {
+      transform: scale(0.98);
+    }
 
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
     }
+
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -159,13 +299,44 @@
       animation: cardRise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .stat-card:nth-child(2) { animation-delay: 0.04s; }
-    .stat-card:nth-child(3) { animation-delay: 0.08s; }
-    .stat-card:nth-child(4) { animation-delay: 0.12s; }
-    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05); }
-    .stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
-    .stat-val { font-size: 20px; font-weight: 700; margin-top: 3px; color: var(--text); }
-    .stat-sub { font-size: 12px; color: var(--secondary); margin-top: 2px; }
+
+    .stat-card:nth-child(2) {
+      animation-delay: 0.04s;
+    }
+
+    .stat-card:nth-child(3) {
+      animation-delay: 0.08s;
+    }
+
+    .stat-card:nth-child(4) {
+      animation-delay: 0.12s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
 
     .main-tabs {
       display: flex;
@@ -175,7 +346,11 @@
       flex-wrap: wrap;
       scrollbar-width: none;
     }
-    .main-tabs::-webkit-scrollbar { display: none; }
+
+    .main-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
     .tab-btn {
       padding: 8px 15px;
       border-radius: 8px;
@@ -188,6 +363,7 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+
     .tab-btn.active {
       background: var(--accent);
       border-color: var(--accent);
@@ -216,8 +392,16 @@
       box-shadow: none;
     }
 
-    .panel { display: none; flex-direction: column; gap: 14px; }
-    .panel.active { display: flex; animation: panelReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel.active {
+      display: flex;
+      animation: panelReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
 
     .card {
       background: var(--surface);
@@ -230,14 +414,49 @@
       animation: cardRise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .card:hover { box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05); border-color: #cbd5e1; }
-    .card-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); letter-spacing: 0.01em; }
-    .field input, .field select, .field textarea, #acc-search, #teacher-test-search, #stats-unit-filter {
+    .card:hover {
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05);
+      border-color: #cbd5e1;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    .field input,
+    .field select,
+    .field textarea,
+    #acc-search,
+    #teacher-test-search,
+    #stats-unit-filter {
       width: 100%;
       padding: 10px 13px;
       border-radius: 10px;
@@ -250,14 +469,35 @@
       box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
       transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
-    .field input:hover, .field select:hover, .field textarea:hover { border-color: #94a3b8; }
-    .field input:focus, .field select:focus, .field textarea:focus, #acc-search:focus, #teacher-test-search:focus {
+
+    .field input:hover,
+    .field select:hover,
+    .field textarea:hover {
+      border-color: #94a3b8;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus,
+    #acc-search:focus,
+    #teacher-test-search:focus {
       border-color: var(--accent);
       background: var(--surface);
       box-shadow: 0 0 0 3.5px var(--focus-ring);
     }
-    .field textarea { min-height: 82px; resize: vertical; }
-    input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 17px; height: 17px; cursor: pointer; }
+
+    .field textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
 
     .builder-step {
       background: var(--subtle);
@@ -268,6 +508,7 @@
       flex-direction: column;
       gap: 12px;
     }
+
     .step-head {
       display: flex;
       align-items: center;
@@ -275,6 +516,7 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+
     .step-title {
       display: flex;
       align-items: center;
@@ -283,6 +525,7 @@
       font-weight: 700;
       color: var(--text);
     }
+
     .step-num {
       width: 24px;
       height: 24px;
@@ -296,8 +539,21 @@
       justify-content: center;
     }
 
-    .toolbar { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
     .chip-btn {
       padding: 6px 12px;
       border-radius: 999px;
@@ -308,7 +564,12 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .chip-btn.active { background: var(--text); color: #ffffff; border-color: var(--text); }
+
+    .chip-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
 
     .badge {
       display: inline-block;
@@ -320,10 +581,30 @@
       color: var(--accent);
       border: 1px solid var(--accent-border);
     }
-    .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: #a7f3d0; }
-    .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
-    .badge.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-    .badge.muted { background: var(--subtle); color: var(--secondary); border-color: var(--border); }
+
+    .badge.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: #a7f3d0;
+    }
+
+    .badge.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #fde68a;
+    }
+
+    .badge.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .badge.muted {
+      background: var(--subtle);
+      color: var(--secondary);
+      border-color: var(--border);
+    }
 
     .table-wrap {
       background: var(--surface);
@@ -331,10 +612,32 @@
       border-radius: 10px;
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { background: var(--subtle); font-size: 12px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-    tr:last-child td { border-bottom: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--subtle);
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
 
     .q-builder-item {
       border: 1.5px solid var(--border);
@@ -347,6 +650,7 @@
       gap: 11px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
+
     .opt-row {
       display: flex;
       gap: 9px;
@@ -357,10 +661,12 @@
       background: var(--input-bg);
       transition: border-color 0.16s ease, background 0.16s ease;
     }
+
     .opt-row.is-correct {
       border-color: #34d399;
       background: var(--ok-soft);
     }
+
     .opt-row input[type="text"] {
       flex: 1;
       padding: 6px 8px;
@@ -379,7 +685,13 @@
       overflow: hidden;
       border: 1px solid var(--border);
     }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .thumb-img {
       max-width: 240px;
@@ -390,7 +702,11 @@
       display: block;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .thumb-img:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+
+    .thumb-img:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
 
     .modal-backdrop {
       display: none;
@@ -402,8 +718,20 @@
       justify-content: center;
       padding: 20px;
     }
-    .modal-backdrop.open { display: flex; animation: panelReveal 0.2s ease both; }
-    .modal-backdrop img { max-width: 95vw; max-height: 88vh; border-radius: 10px; background: #fff; animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: panelReveal 0.2s ease both;
+    }
+
+    .modal-backdrop img {
+      max-width: 95vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      background: #fff;
+      animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     .modal-close {
       position: fixed;
       top: 16px;
@@ -424,28 +752,73 @@
     }
 
     @media (max-width: 860px) {
-      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
     }
+
     @media (max-width: 640px) {
-      .topbar { padding: 12px 14px; }
-      .container { padding: 14px 12px 32px; }
-      .stats-row { grid-template-columns: 1fr; }
-      .main-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
-      .field input, .field select, .field textarea, #acc-search { font-size: 16px; min-height: 44px; }
-      .btn-primary, .btn-flat, .btn-ok, .btn-warn, .btn-danger, .tab-btn, .chip-btn { min-height: 40px; }
+      .topbar {
+        padding: 12px 14px;
+      }
+
+      .container {
+        padding: 14px 12px 32px;
+      }
+
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+
+      .main-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
+      }
+
+      .field input,
+      .field select,
+      .field textarea,
+      #acc-search {
+        font-size: 16px;
+        min-height: 44px;
+      }
+
+      .btn-primary,
+      .btn-flat,
+      .btn-ok,
+      .btn-warn,
+      .btn-danger,
+      .tab-btn,
+      .chip-btn {
+        min-height: 40px;
+      }
     }
+
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
+
 <body>
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-          <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/>
+          <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z" />
         </svg>
       </div>
       <div>
@@ -456,6 +829,7 @@
 
     <div class="user-bar">
       <button class="btn-flat" id="theme-toggle" type="button">☾ Тёмная</button>
+      <button class="btn-flat" id="refresh-btn" type="button" title="Обновить данные">↻ Обновить</button>
       <a class="btn-flat" href="index.html">3D-лаборатория</a>
       <div class="user-pill" id="user-pill">Загрузка...</div>
       <button class="btn-flat" id="logout-btn" type="button">Выйти</button>
@@ -503,7 +877,8 @@
           <button type="button" class="chip-btn" data-status="approved">Одобренные</button>
           <button type="button" class="chip-btn" data-status="suspended">Приостановленные</button>
         </div>
-        <input id="acc-search" type="search" placeholder="Поиск по ФИО, почте или отделению..." style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; min-width:250px;">
+        <input id="acc-search" type="search" placeholder="Поиск по ФИО, почте или отделению..."
+          style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; min-width:250px;">
       </div>
 
       <div class="table-wrap">
@@ -527,7 +902,8 @@
       <div class="card">
         <div class="toolbar">
           <div class="card-title" id="test-form-title">Создать новый тест или задание</div>
-          <button type="button" id="cancel-edit-test-btn" class="btn-flat" style="display:none;">Отмена редактирования</button>
+          <button type="button" id="cancel-edit-test-btn" class="btn-flat" style="display:none;">Отмена
+            редактирования</button>
         </div>
         <form id="create-test-form" style="display:flex; flex-direction:column; gap:14px;">
           <div class="builder-step">
@@ -625,7 +1001,8 @@
       <div class="card">
         <div class="toolbar">
           <div class="card-title">Список доступных тестов по дисциплинам</div>
-          <input id="teacher-test-search" type="search" placeholder="Поиск теста..." style="padding:7px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px; min-width:200px;">
+          <input id="teacher-test-search" type="search" placeholder="Поиск теста..."
+            style="padding:7px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px; min-width:200px;">
         </div>
         <div class="filter-row" id="teacher-subject-filters"></div>
         <div id="teacher-tests-list" class="grid-2"></div>
@@ -637,7 +1014,8 @@
       <div class="card">
         <div class="toolbar">
           <div class="card-title" id="hw-form-title">Выдать домашнее задание на группу или курсанта</div>
-          <button type="button" id="cancel-edit-hw-btn" class="btn-flat" style="display:none;">Отмена редактирования</button>
+          <button type="button" id="cancel-edit-hw-btn" class="btn-flat" style="display:none;">Отмена
+            редактирования</button>
         </div>
         <form id="create-hw-form" style="display:flex; flex-direction:column; gap:12px;">
           <div class="grid-3">
@@ -693,7 +1071,9 @@
 
           <div class="field">
             <label>Текст задания</label>
-            <textarea id="hw-desc" placeholder="Опишите задание, требования к оформлению и что прикрепить (например, фото тетради)..." required></textarea>
+            <textarea id="hw-desc"
+              placeholder="Опишите задание, требования к оформлению и что прикрепить (например, фото тетради)..."
+              required></textarea>
           </div>
 
           <div class="field">
@@ -750,7 +1130,8 @@
         <div class="toolbar">
           <div class="card-title">Статистика по курсантам</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <select id="stats-unit-filter" style="padding:7px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
+            <select id="stats-unit-filter"
+              style="padding:7px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
               <option value="all">Все отделения</option>
             </select>
             <button type="button" id="export-csv-btn" class="btn-flat">Скачать ведомость (CSV)</button>
@@ -921,8 +1302,9 @@
         if (rec) Object.assign(rec, updates);
         saveDemoStore(store);
       }
+      const localRec = profiles.find(x => x.id === id);
+      if (localRec) Object.assign(localRec, updates);
       closeAccEditModal();
-      await loadData();
       renderAll();
       showToast('Данные аккаунта обновлены', 'ok');
     });
@@ -968,13 +1350,22 @@
     fillSubjectSelect(document.getElementById('t-subject'));
     fillSubjectSelect(document.getElementById('hw-subject'));
 
+    document.getElementById('refresh-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('refresh-btn');
+      btn.disabled = true;
+      await loadData();
+      renderAll();
+      btn.disabled = false;
+      showToast('Данные обновлены', 'ok');
+    });
+
     async function loadData() {
       if (supabase) {
         const [{ data: p }, { data: a }, { data: s }, { data: tp }] = await Promise.all([
-          supabase.from('profiles').select('*').order('created_at', { ascending: false }),
-          supabase.from('assignments').select('*').order('created_at', { ascending: false }),
-          supabase.from('submissions').select('*').order('submitted_at', { ascending: false }),
-          supabase.from('topic_progress').select('*')
+          supabase.from('profiles').select('id,full_name,course,class_unit,email,role,status,created_at').order('created_at', { ascending: false }),
+          supabase.from('assignments').select('id,kind,subject,title,variant,description,target_type,target_value,due_date,media_type,media_url,questions,created_by,created_at').order('created_at', { ascending: false }),
+          supabase.from('submissions').select('id,assignment_id,user_id,answers,attachment_url,auto_score,auto_total,status,grade,teacher_comment,submitted_at,graded_at').order('submitted_at', { ascending: false }),
+          supabase.from('topic_progress').select('user_id,topic_id,completed')
         ]);
         profiles = p || [];
         assignments = a || [];
@@ -1152,26 +1543,36 @@
           if (act === 'delete' && !confirm(`Удалить аккаунт ${target.full_name}?`)) return;
 
           if (supabase) {
+            let res;
             if (act === 'delete') {
-              await supabase.from('profiles').delete().eq('id', id);
+              res = await supabase.from('profiles').delete().eq('id', id);
+              if (!res.error) profiles = profiles.filter(x => x.id !== id);
             } else if (act === 'approve') {
-              await supabase.from('profiles').update({ status: 'approved' }).eq('id', id);
+              res = await supabase.from('profiles').update({ status: 'approved' }).eq('id', id);
+              if (!res.error) target.status = 'approved';
             } else if (act === 'suspend') {
-              await supabase.from('profiles').update({ status: 'suspended' }).eq('id', id);
+              res = await supabase.from('profiles').update({ status: 'suspended' }).eq('id', id);
+              if (!res.error) target.status = 'suspended';
             } else if (act === 'toggle-role') {
-              await supabase.from('profiles').update({ role: target.role === 'cadet' ? 'teacher' : 'cadet' }).eq('id', id);
+              const nextRole = target.role === 'cadet' ? 'teacher' : 'cadet';
+              res = await supabase.from('profiles').update({ role: nextRole }).eq('id', id);
+              if (!res.error) target.role = nextRole;
             }
-            await loadData();
+            if (res?.error) {
+              showToast('Ошибка: ' + res.error.message, 'error');
+              return;
+            }
             showToast(
               act === 'approve' ? 'Аккаунт одобрен' :
-              act === 'suspend' ? 'Аккаунт приостановлен' :
-              act === 'delete' ? 'Аккаунт удалён' : 'Роль обновлена',
+                act === 'suspend' ? 'Аккаунт приостановлен' :
+                  act === 'delete' ? 'Аккаунт удалён' : 'Роль обновлена',
               act === 'delete' ? 'warn' : 'ok'
             );
           } else {
             const store = getDemoStore();
             if (act === 'delete') {
               store.profiles = store.profiles.filter(x => x.id !== id);
+              profiles = store.profiles;
             } else {
               const rec = store.profiles.find(x => x.id === id);
               if (rec) {
@@ -1179,13 +1580,13 @@
                 if (act === 'suspend') rec.status = 'suspended';
                 if (act === 'toggle-role') rec.role = rec.role === 'cadet' ? 'teacher' : 'cadet';
               }
+              profiles = store.profiles;
             }
             saveDemoStore(store);
-            await loadData();
             showToast(
               act === 'approve' ? 'Аккаунт одобрен' :
-              act === 'suspend' ? 'Аккаунт приостановлен' :
-              act === 'delete' ? 'Аккаунт удалён' : 'Роль обновлена',
+                act === 'suspend' ? 'Аккаунт приостановлен' :
+                  act === 'delete' ? 'Аккаунт удалён' : 'Роль обновлена',
               act === 'delete' ? 'warn' : 'ok'
             );
           }
@@ -1461,9 +1862,9 @@
       };
 
       const wasEditing = Boolean(editingTestId);
-      await saveAssignment(payload, editingTestId);
+      const saved = await saveAssignment(payload, editingTestId);
+      if (!saved) return;
       resetTestForm();
-      await loadData();
       renderAll();
       showToast(wasEditing ? 'Изменения в тесте сохранены' : 'Тест опубликован', 'ok');
     });
@@ -1471,12 +1872,16 @@
     async function saveAssignment(payload, editId = null) {
       if (supabase) {
         if (editId) {
-          const { error } = await supabase.from('assignments').update(payload).eq('id', editId);
-          if (error) showToast('Ошибка обновления: ' + error.message, 'error');
+          const { data, error } = await supabase.from('assignments').update(payload).eq('id', editId).select().single();
+          if (error) { showToast('Ошибка обновления: ' + error.message, 'error'); return false; }
+          const idx = assignments.findIndex(a => a.id === editId);
+          if (idx >= 0 && data) assignments[idx] = data;
         } else {
-          const { error } = await supabase.from('assignments').insert({ ...payload, created_at: new Date().toISOString() });
-          if (error) showToast('Ошибка сохранения: ' + error.message, 'error');
+          const { data, error } = await supabase.from('assignments').insert({ ...payload, created_at: new Date().toISOString() }).select().single();
+          if (error) { showToast('Ошибка сохранения: ' + error.message, 'error'); return false; }
+          if (data) assignments.unshift(data);
         }
+        return true;
       } else {
         const store = getDemoStore();
         if (editId) {
@@ -1486,20 +1891,28 @@
           store.assignments.unshift({ id: 'assign-' + Date.now(), created_at: new Date().toISOString(), ...payload });
         }
         saveDemoStore(store);
+        assignments = store.assignments;
+        return true;
       }
     }
 
     async function deleteAssignment(id) {
       if (!confirm('Удалить задание/тест?')) return;
       if (supabase) {
-        await supabase.from('assignments').delete().eq('id', id);
+        const { error } = await supabase.from('assignments').delete().eq('id', id);
+        if (error) { showToast('Ошибка удаления: ' + error.message, 'error'); return; }
+        assignments = assignments.filter(a => a.id !== id);
+        submissions = submissions.filter(s => s.assignment_id !== id);
       } else {
         const store = getDemoStore();
         store.assignments = store.assignments.filter(a => a.id !== id);
+        store.submissions = store.submissions.filter(s => s.assignment_id !== id);
         saveDemoStore(store);
+        assignments = store.assignments;
+        submissions = store.submissions;
       }
-      await loadData();
       renderAll();
+      showToast('Удалено', 'warn');
     }
 
     document.getElementById('teacher-test-search').addEventListener('input', debounce(renderTeacherTests, 120));
@@ -1638,7 +2051,7 @@
           : '';
 
       const wasEditing = Boolean(editingHwId);
-      await saveAssignment({
+      const saved = await saveAssignment({
         kind: 'homework',
         subject: document.getElementById('hw-subject').value,
         title: document.getElementById('hw-title').value.trim(),
@@ -1653,8 +2066,8 @@
         created_by: currentUser.id
       }, editingHwId);
 
+      if (!saved) return;
       resetHwForm();
-      await loadData();
       renderAll();
       showToast(wasEditing ? 'Домашнее задание обновлено' : 'Домашнее задание выдано', 'ok');
     });
@@ -1732,8 +2145,8 @@
                 <span class="badge">${escapeHtml(assign.subject || 'Предмет')}</span>
                 <span class="badge muted">${escapeHtml(cadet.full_name || 'Курсант')} (Отд. ${escapeHtml(cadet.class_unit || '—')})</span>
                 ${s.status === 'graded'
-                  ? `<span class="badge ok">Оценка: ${s.grade}</span>`
-                  : '<span class="badge warn">На проверке</span>'}
+            ? `<span class="badge ok">Оценка: ${s.grade}</span>`
+            : '<span class="badge warn">На проверке</span>'}
               </div>
               <span style="font-size:12px; color:var(--muted);">${formatDate(s.submitted_at)}</span>
             </div>
@@ -1741,8 +2154,8 @@
             ${s.auto_total ? `<div style="font-size:13px; color:var(--secondary);">Автопроверка тестовой части: <b>${s.auto_score} / ${s.auto_total}</b></div>` : ''}
             <div style="display:flex; flex-direction:column; gap:8px;">${ansHtml}</div>
             ${s.attachment_url && !answersArr.some(a => a.photo === s.attachment_url)
-              ? `<img class="thumb-img" tabindex="0" loading="lazy" src="${escapeHtml(s.attachment_url)}" alt="Прикреплённое фото">`
-              : ''}
+            ? `<img class="thumb-img" tabindex="0" loading="lazy" src="${escapeHtml(s.attachment_url)}" alt="Прикреплённое фото">`
+            : ''}
             <form class="grade-form" data-id="${escapeHtml(s.id)}" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
               <select name="grade" style="padding:7px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;">
                 <option value="5" ${s.grade === 5 ? 'selected' : ''}>Оценка: 5 (Отлично)</option>
@@ -1775,12 +2188,13 @@
           const now = new Date().toISOString();
 
           if (supabase) {
-            await supabase.from('submissions').update({
+            const { error } = await supabase.from('submissions').update({
               status: 'graded',
               grade,
               teacher_comment: comment,
               graded_at: now
             }).eq('id', id);
+            if (error) { showToast('Ошибка сохранения оценки: ' + error.message, 'error'); return; }
           } else {
             const store = getDemoStore();
             const rec = store.submissions.find(x => x.id === id);
@@ -1792,7 +2206,13 @@
             }
             saveDemoStore(store);
           }
-          await loadData();
+          const localSub = submissions.find(x => x.id === id);
+          if (localSub) {
+            localSub.status = 'graded';
+            localSub.grade = grade;
+            localSub.teacher_comment = comment;
+            localSub.graded_at = now;
+          }
           renderAll();
           showToast(`Оценка ${grade} выставлена`, 'ok');
         });
@@ -1888,4 +2308,5 @@
     init();
   </script>
 </body>
+
 </html>

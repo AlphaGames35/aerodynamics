@@ -611,7 +611,7 @@
         }
         const { data: prof } = await supabase
           .from('profiles')
-          .select('*')
+          .select('id,full_name,course,class_unit,role,status')
           .eq('id', data.session.user.id)
           .maybeSingle();
 
@@ -628,9 +628,9 @@
         document.getElementById('mode-label').textContent = 'Supabase Cloud';
 
         const [{ data: prog }, { data: assign }, { data: subs }] = await Promise.all([
-          supabase.from('topic_progress').select('*').eq('user_id', currentUser.id),
-          supabase.from('assignments').select('*').order('created_at', { ascending: false }),
-          supabase.from('submissions').select('*').eq('user_id', currentUser.id).order('submitted_at', { ascending: false })
+          supabase.from('topic_progress').select('topic_id,completed').eq('user_id', currentUser.id),
+          supabase.from('assignments').select('id,kind,subject,title,variant,description,target_type,target_value,due_date,media_type,media_url,questions,created_at').order('created_at', { ascending: false }),
+          supabase.from('submissions').select('id,assignment_id,answers,attachment_url,auto_score,auto_total,status,grade,teacher_comment,submitted_at').eq('user_id', currentUser.id).order('submitted_at', { ascending: false })
         ]);
         topicProgress = new Set((prog || []).filter(r => r.completed).map(r => r.topic_id));
         assignments = (assign || []).filter(a => assignmentMatchesCadet(a, currentUser));
