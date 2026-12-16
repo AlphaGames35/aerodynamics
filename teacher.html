@@ -2240,6 +2240,8 @@
       const box = document.getElementById('questions-container');
       box.innerHTML = draftQuestions.map((q, idx) => {
         const showOpts = q.type === 'single' || q.type === 'multi';
+        const corrArr = Array.isArray(q.correct) ? q.correct.map(Number) : (q.correct !== undefined && q.correct !== null ? [Number(q.correct)] : []);
+        const optsArr = Array.isArray(q.options) ? q.options : [];
         return `
           <div class="q-builder-item" data-idx="${idx}">
             <div class="toolbar">
@@ -2270,7 +2272,7 @@
                 </select>
               </div>
             </div>
-            ${q.media_type !== 'none' ? `
+            ${q.media_type && q.media_type !== 'none' ? `
               <div class="grid-2">
                 <div class="field">
                   <label>Ссылка (URL)</label>
@@ -2288,11 +2290,11 @@
             ${showOpts ? `
               <div style="display:flex; flex-direction:column; gap:7px;">
                 <label style="font-size:12px; font-weight:600; color:var(--muted);">Варианты ответа (зелёным отмечен правильный):</label>
-                ${q.options.map((opt, oi) => `
-                  <div class="opt-row ${q.correct.includes(oi) ? 'is-correct' : ''}">
-                    <input type="${q.type === 'single' ? 'radio' : 'checkbox'}" name="corr_${idx}" class="q-corr-inp" data-idx="${idx}" data-oi="${oi}" ${q.correct.includes(oi) ? 'checked' : ''}>
+                ${optsArr.map((opt, oi) => `
+                  <div class="opt-row ${corrArr.includes(oi) ? 'is-correct' : ''}">
+                    <input type="${q.type === 'single' ? 'radio' : 'checkbox'}" name="corr_${idx}" class="q-corr-inp" data-idx="${idx}" data-oi="${oi}" ${corrArr.includes(oi) ? 'checked' : ''}>
                     <input type="text" class="q-opt-inp" data-idx="${idx}" data-oi="${oi}" value="${escapeHtml(opt)}">
-                    ${q.options.length > 2 ? `<button type="button" class="btn-flat del-opt-btn" style="padding:4px 9px;" data-idx="${idx}" data-oi="${oi}">×</button>` : ''}
+                    ${optsArr.length > 2 ? `<button type="button" class="btn-flat del-opt-btn" style="padding:4px 9px;" data-idx="${idx}" data-oi="${oi}">×</button>` : ''}
                   </div>`).join('')}
                 <div><button type="button" class="btn-flat add-opt-btn" data-idx="${idx}">+ Вариант ответа</button></div>
               </div>` : ''}
