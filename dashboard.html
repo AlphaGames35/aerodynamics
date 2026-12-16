@@ -397,6 +397,12 @@
       color: var(--text);
     }
 
+    .lecture-article { font-size: 14px; line-height: 1.65; color: var(--secondary); }
+    .lecture-article img { max-width: 100%; border-radius: 9px; margin: 8px 0; display: block; }
+    .lecture-article h2, .lecture-article h3 { color: var(--text); margin: 10px 0 6px; }
+    .lecture-article ul, .lecture-article ol { padding-left: 22px; margin: 6px 0; }
+    .lecture-article blockquote { border-left: 3px solid var(--accent); padding-left: 12px; margin: 8px 0; }
+    .lecture-article a { color: var(--accent); }
     .card-desc {
       font-size: 13.5px;
       color: var(--secondary);
@@ -1219,7 +1225,7 @@
               </button>
             </div>
             <div class="card-title">${escapeHtml(c.title)}</div>
-            <div class="card-desc" style="white-space:pre-line;">${escapeHtml(c.description || '')}</div>
+            <div class="lecture-article">${String(c.description || '').replace(/<script[\s\S]*?<\/script>/gi, '')}</div>
             ${renderMediaBlock(c.media_type, c.media_url)}
           </div>`;
       }).join('');
