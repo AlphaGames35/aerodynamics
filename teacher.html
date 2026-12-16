@@ -2207,14 +2207,8 @@
     // 2. Конструктор тестов
     const tTargetType = document.getElementById('t-target-type');
     tTargetType.addEventListener('change', () => {
-      const val = tTargetType.value;
       const wrap = document.getElementById('t-target-wrap');
-      const inp = document.getElementById('t-target-unit');
-      const sel = document.getElementById('t-target-cadet');
-      wrap.style.display = val === 'all' ? 'none' : 'flex';
-      inp.style.display = val === 'class_unit' ? 'flex' : 'none';
-      inp.required = val === 'class_unit';
-      sel.style.display = val === 'cadet' ? 'block' : 'none';
+      if (wrap) wrap.style.display = 'none';
     });
 
     const tMediaType = document.getElementById('t-media-type');
@@ -2490,16 +2484,24 @@
         showToast('Добавьте хотя бы один вопрос.', 'warn');
         return;
       }
-      const targetType = tTargetType.value;
-      const targetValue = targetType === 'class_unit'
-        ? getSelectedGroups('t-target-unit').join(', ')
-        : targetType === 'cadet'
-          ? document.getElementById('t-target-cadet').value
-          : '';
-      if (targetType === 'class_unit' && !targetValue) {
-        showToast('Выберите хотя бы одно отделение.', 'warn');
+      const titleVal = document.getElementById('t-title').value.trim();
+      if (!titleVal) {
+        showToast('Введите название теста.', 'warn');
         return;
       }
+      if (draftQuestions.some(q => !String(q.text || '').trim())) {
+        const qc = document.getElementById('questions-container');
+        const ab = document.getElementById('add-question-btn');
+        const tb = document.getElementById('toggle-questions-btn');
+        if (qc) qc.style.display = 'flex';
+        if (ab) ab.style.display = 'inline-flex';
+        if (tb) tb.textContent = 'Скрыть вопросы';
+        showToast('Заполните текст всех вопросов.', 'warn');
+        return;
+      }
+      const existingTest = editingTestId ? assignments.find(x => x.id === editingTestId) : null;
+      const targetType = existingTest ? (existingTest.target_type || 'class_unit') : 'class_unit';
+      const targetValue = existingTest ? (existingTest.target_value || '') : '';
 
       const packedQuestions = packTestQuestions(draftQuestions, {
         time_limit: Number(document.getElementById('t-time-limit').value || 0),
