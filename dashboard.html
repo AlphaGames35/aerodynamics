@@ -437,6 +437,7 @@
       color: var(--secondary);
       border-color: var(--border);
     }
+
     .grade-badge {
       display: inline-flex;
       align-items: center;
@@ -447,14 +448,54 @@
       border: 2px solid transparent;
       letter-spacing: 0.01em;
     }
-    .grade-5 { background: #dcfce7; color: #15803d; border-color: #22c55e; }
-    .grade-4 { background: #dbeafe; color: #1d4ed8; border-color: #3b82f6; }
-    .grade-3 { background: #fef3c7; color: #b45309; border-color: #f59e0b; }
-    .grade-2 { background: #fee2e2; color: #b91c1c; border-color: #ef4444; }
-    [data-theme="dark"] .grade-5 { background: #052e16; color: #4ade80; border-color: #16a34a; }
-    [data-theme="dark"] .grade-4 { background: #172554; color: #60a5fa; border-color: #2563eb; }
-    [data-theme="dark"] .grade-3 { background: #451a03; color: #fbbf24; border-color: #d97706; }
-    [data-theme="dark"] .grade-2 { background: #450a0a; color: #f87171; border-color: #dc2626; }
+
+    .grade-5 {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #22c55e;
+    }
+
+    .grade-4 {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-color: #3b82f6;
+    }
+
+    .grade-3 {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #f59e0b;
+    }
+
+    .grade-2 {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #ef4444;
+    }
+
+    [data-theme="dark"] .grade-5 {
+      background: #052e16;
+      color: #4ade80;
+      border-color: #16a34a;
+    }
+
+    [data-theme="dark"] .grade-4 {
+      background: #172554;
+      color: #60a5fa;
+      border-color: #2563eb;
+    }
+
+    [data-theme="dark"] .grade-3 {
+      background: #451a03;
+      color: #fbbf24;
+      border-color: #d97706;
+    }
+
+    [data-theme="dark"] .grade-2 {
+      background: #450a0a;
+      color: #f87171;
+      border-color: #dc2626;
+    }
 
     .filter-row {
       display: flex;
@@ -479,6 +520,7 @@
       color: #ffffff;
       border-color: var(--text);
     }
+
     [data-theme="dark"] .chip-btn.active {
       background: #e4e4e7;
       color: #18181b;
@@ -772,8 +814,6 @@
     </div>
 
     <div class="user-bar">
-      <a class="btn-flat" href="index.html">3D-лаборатория</a>
-      <a class="btn-flat" href="Конспект_Аэродинамика_Темы_1-11.pdf" target="_blank">PDF-конспект</a>
       <button class="btn-flat" id="theme-toggle" type="button">☾ Тёмная</button>
       <div class="user-pill" id="user-pill">Загрузка...</div>
       <button class="btn-flat" id="logout-btn" type="button">Выйти</button>
@@ -802,7 +842,8 @@
 
     <nav class="main-tabs" role="tablist" aria-label="Разделы кабинета курсанта">
       <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="courses">Курсы</button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="lectures">Лекции и материалы</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="lectures">Лекции и
+        материалы</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Тесты по дисциплинам <span
           class="nav-dot-badge" id="badge-tests" style="display:none;">0</span></button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние задания <span
@@ -1222,8 +1263,8 @@
             <div class="card-desc">${escapeHtml(t.description || 'Вопросов: ' + qCount)}</div>
             <div>
               ${canTake
-                ? `<button type="button" class="btn-primary open-test-btn" data-id="${escapeHtml(t.id)}">${attemptsUsed > 0 ? `Пройти ещё раз (${attemptsUsed}/${maxAtt === 0 ? '∞' : maxAtt}) →` : 'Открыть тест →'}</button>`
-                : `<div class="hw-locked-box" style="padding:9px 12px; font-weight:600; color:var(--ok);">✓ Тест пройден (${formatDate(sub.submitted_at)}). Попытки исчерпаны.</div>`}
+            ? `<button type="button" class="btn-primary open-test-btn" data-id="${escapeHtml(t.id)}">${attemptsUsed > 0 ? `Пройти ещё раз (${attemptsUsed}/${maxAtt === 0 ? '∞' : maxAtt}) →` : 'Открыть тест →'}</button>`
+            : `<div class="hw-locked-box" style="padding:9px 12px; font-weight:600; color:var(--ok);">✓ Тест пройден (${formatDate(sub.submitted_at)}). Попытки исчерпаны.</div>`}
             </div>
           </div>`;
       }).join('');
