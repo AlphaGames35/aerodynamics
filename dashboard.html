@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Личный кабинет — Аэродинамика и динамика полёта</title>
+  <title>Кабинет курсанта — Учебная платформа</title>
   <style>
     :root {
       --bg: #f5f6f8;
@@ -18,6 +18,8 @@
       --accent-border: #bfdbfe;
       --ok: #047857;
       --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
       --danger: #b91c1c;
       --danger-soft: #fef2f2;
     }
@@ -74,7 +76,7 @@
     .container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 20px 20px 40px;
+      padding: 20px 20px 44px;
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -103,7 +105,7 @@
       flex-wrap: wrap;
     }
     .tab-btn {
-      padding: 8px 16px;
+      padding: 8px 15px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -121,12 +123,8 @@
     .panel { display: none; flex-direction: column; gap: 14px; }
     .panel.active { display: flex; }
 
-    .courses-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 14px;
-    }
-    .course-card {
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -135,91 +133,179 @@
       flex-direction: column;
       gap: 10px;
     }
-    .course-tag {
-      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-      color: var(--accent);
-    }
-    .course-title { font-size: 16.5px; font-weight: 700; }
-    .course-desc { font-size: 13px; color: var(--secondary); flex: 1; }
-    .course-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .card-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
+    .card-desc { font-size: 13.5px; color: var(--secondary); }
 
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: #a7f3d0; }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+    .badge.muted { background: var(--subtle); color: var(--secondary); border-color: var(--border); }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
     .search-input {
-      width: 100%;
-      max-width: 360px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       font-size: 13.5px;
+      min-width: 240px;
       outline: none;
     }
     .search-input:focus { border-color: var(--accent); }
 
-    .lectures-list {
+    .lecture-list { display: flex; flex-direction: column; gap: 8px; }
+    .lecture-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .lecture-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .lecture-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .check-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .check-btn.done {
+      background: var(--ok-soft);
+      border-color: #a7f3d0;
+      color: var(--ok);
+    }
+
+    .q-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .lecture-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
+    .q-title { font-size: 14px; font-weight: 600; }
+    .opt-label {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13.5px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
     }
-    .lecture-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 240px; }
-    .lecture-num {
-      width: 28px; height: 28px; border-radius: 7px;
-      background: var(--accent-soft); color: var(--accent);
-      font-size: 13px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    .opt-label:hover { background: var(--subtle); }
+    textarea, input[type="text"], input[type="file"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
     }
-    .lecture-title { font-size: 14.5px; font-weight: 700; }
-    .lecture-sub { font-size: 12.5px; color: var(--secondary); margin-top: 2px; }
-    .lecture-actions { display: flex; align-items: center; gap: 8px; }
-    .done-btn {
-      padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--subtle); color: var(--secondary); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    textarea {
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      min-height: 82px;
+      resize: vertical;
+      outline: none;
     }
-    .done-btn.is-done {
-      background: var(--ok-soft); border-color: #a7f3d0; color: var(--ok);
+    textarea:focus { border-color: var(--accent); }
+
+    .media-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: var(--subtle);
+    }
+    .media-box img, .media-box video {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 6px;
+      display: block;
+    }
+    .media-box audio { width: 100%; }
+
+    .preview-img {
+      max-width: 240px;
+      max-height: 180px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      display: block;
     }
 
-    /* Quiz / Tests */
-    .quiz-card {
+    .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      overflow-x: auto;
     }
-    .quiz-q { font-size: 14.5px; font-weight: 700; }
-    .quiz-opts { display: flex; flex-direction: column; gap: 7px; }
-    .quiz-opt {
-      display: flex; align-items: center; gap: 9px;
-      padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--subtle); cursor: pointer; font-size: 13.5px;
-    }
-    .quiz-opt.correct { background: var(--ok-soft); border-color: #6ee7b7; color: var(--ok); }
-    .quiz-opt.wrong { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
-    .quiz-result {
-      padding: 14px 16px; border-radius: 10px;
-      background: var(--accent-soft); border: 1px solid var(--accent-border);
-      font-size: 14px; font-weight: 600;
-      display: none;
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--subtle); font-size: 12px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    .notice {
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid #a7f3d0;
     }
 
-    @media (max-width: 720px) {
-      .topbar { padding: 10px 14px; }
+    @media (max-width: 760px) {
+      .topbar { padding: 12px 14px; }
       .container { padding: 14px 12px 32px; }
-      .stats-row { grid-template-columns: 1fr; }
-      .lecture-item { flex-direction: column; align-items: stretch; }
+      .stats-row, .grid-2 { grid-template-columns: 1fr; }
+      .search-input { width: 100%; min-width: 0; }
     }
   </style>
 </head>
@@ -227,280 +313,617 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-1.2 2.5 5.8 3.3-2.5 2.5-2.8-.6-1.4 1.4 3.4 2.1 2.1 3.4 1.4-1.4-.6-2.8 2.5-2.5 3.3 5.8 2.5-1.2c.5-.2.8-.6.7-1.1z"/>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/>
         </svg>
       </div>
       <div>
-        <div class="brand-title">Учебный кабинет</div>
-        <div class="brand-sub">Аэродинамика и динамика полёта</div>
+        <div class="brand-title">Кабинет курсанта</div>
+        <div class="brand-sub" id="mode-label">Учебная платформа</div>
       </div>
     </div>
+
     <div class="user-bar">
-      <div class="user-pill" id="userBadge">Загрузка профиля...</div>
-      <button class="btn-flat" id="logoutBtn" type="button">Выйти</button>
+      <div class="user-pill" id="user-pill">Загрузка...</div>
+      <button class="btn-flat" id="logout-btn" type="button">Выйти</button>
     </div>
   </header>
 
   <main class="container">
     <section class="stats-row">
       <div class="stat-card">
-        <div class="stat-label">Изучено тем</div>
-        <div class="stat-val" id="statTopics">0 / 11</div>
-        <div class="stat-sub">Отмечайте пройденные лекции</div>
+        <div class="stat-label">Изучено лекций</div>
+        <div class="stat-val" id="stat-lectures">0 / 11</div>
+        <div class="stat-sub">Темы по аэродинамике</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Лучший результат теста</div>
-        <div class="stat-val" id="statTest">—</div>
-        <div class="stat-sub" id="statTestSub">Пройдите тест во вкладке «Тесты»</div>
+        <div class="stat-label">Средняя оценка</div>
+        <div class="stat-val" id="stat-avg">—</div>
+        <div class="stat-sub" id="stat-graded-sub">Проверенных работ: 0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Синхронизация</div>
-        <div class="stat-val" id="statSync" style="font-size:15px;">Supabase</div>
-        <div class="stat-sub" id="statSyncSub">Облачное хранение прогресса</div>
+        <div class="stat-label">Тесты и ДЗ</div>
+        <div class="stat-val" id="stat-tasks">0</div>
+        <div class="stat-sub" id="stat-pending-sub">На проверке: 0</div>
       </div>
     </section>
 
-    <div class="main-tabs">
-      <button class="tab-btn active" data-tab="courses">Курсы</button>
-      <button class="tab-btn" data-tab="lectures">Лекции (1–11)</button>
-      <button class="tab-btn" data-tab="tests">Тесты</button>
-    </div>
+    <nav class="main-tabs">
+      <button class="tab-btn active" type="button" data-tab="courses">Курсы</button>
+      <button class="tab-btn" type="button" data-tab="lectures">Лекции (1–11)</button>
+      <button class="tab-btn" type="button" data-tab="tests">Тесты по дисциплинам</button>
+      <button class="tab-btn" type="button" data-tab="homework">Домашние задания</button>
+      <button class="tab-btn" type="button" data-tab="grades">Мои оценки</button>
+    </nav>
 
-    <!-- COURSES -->
-    <section class="panel active" id="panel-courses">
-      <div class="courses-grid">
-        <div class="course-card">
-          <div class="course-tag">МДК 01.02 · Основной курс</div>
-          <div class="course-title">Аэродинамика и динамика полёта воздушных судов</div>
-          <div class="course-desc">
-            Интерактивная 2D/3D-лаборатория по 11 темам: сжимаемость, скачки уплотнения, волновой кризис, кривые Жуковского, устойчивость, взлёт, посадка, отказ двигателя и критические режимы.
+    <!-- 1. Курсы -->
+    <section id="tab-courses" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="badges"><span class="badge">Аэродинамика</span></div>
+          <div class="card-title">Интерактивная 3D-лаборатория аэродинамики</div>
+          <div class="card-desc">
+            Виртуальная аэродинамическая труба и тренажёры по всем 11 темам курса:
+            конус Маха, стреловидное крыло, кривые Жуковского, фокусировка ЦТ, взлёт, посадка и 3D-вираж.
           </div>
-          <div class="course-actions">
-            <a class="btn-primary" href="index.html">Открыть 3D-лабораторию →</a>
-            <a class="btn-flat" href="Конспект_Аэродинамика_Темы_1-11.pdf" target="_blank">Скачать конспект (PDF)</a>
-          </div>
+          <div><a class="btn-primary" href="index.html">Открыть 3D-лабораторию →</a></div>
         </div>
-        <div class="course-card">
-          <div class="course-tag">Практикум</div>
-          <div class="course-title">Самоконтроль и разбор расчётных задач</div>
-          <div class="course-desc">
-            Быстрая проверка знаний по формулам, ограничениям НЛГ (АП-25), особенностям эксплуатации Boeing 737-800 и Concorde с автоматическим сохранением оценок.
+
+        <div class="card">
+          <div class="badges"><span class="badge ok">Конспект PDF</span></div>
+          <div class="card-title">Конспект лекций и формул (Темы 1–11)</div>
+          <div class="card-desc">
+            Полный учебный конспект с выводами формул, графиками, схемами сил и примерами для самолётов B737-800 и Concorde.
           </div>
-          <div class="course-actions">
-            <button class="btn-primary" type="button" onclick="switchTab('tests')">Перейти к тестам →</button>
-            <button class="btn-flat" type="button" onclick="switchTab('lectures')">Список лекций</button>
-          </div>
+          <div><a class="btn-flat" href="Конспект_Аэродинамика_Темы_1-11.pdf" target="_blank">Открыть PDF-конспект →</a></div>
         </div>
       </div>
     </section>
 
-    <!-- LECTURES -->
-    <section class="panel" id="panel-lectures">
-      <input class="search-input" id="lectureSearch" type="search" placeholder="Поиск по темам лекций...">
-      <div class="lectures-list" id="lecturesList"></div>
+    <!-- 2. Лекции -->
+    <section id="tab-lectures" class="panel">
+      <div class="toolbar">
+        <input id="lecture-search" class="search-input" type="search" placeholder="Поиск по темам лекций...">
+        <span style="font-size:12.5px; color:var(--muted);" id="lecture-count-info">Показано 11 тем</span>
+      </div>
+      <div class="lecture-list" id="lecture-list"></div>
     </section>
 
-    <!-- TESTS -->
-    <section class="panel" id="panel-tests">
-      <div class="quiz-result" id="quizResult"></div>
-      <div id="quizContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
-      <div>
-        <button class="btn-primary" id="submitQuizBtn" type="button">Проверить ответы и сохранить результат</button>
+    <!-- 3. Тесты по дисциплинам -->
+    <section id="tab-tests" class="panel">
+      <div class="filter-row" id="subject-filters"></div>
+      <div id="test-list-view" class="grid-2"></div>
+      <div id="test-runner-view" style="display:none; flex-direction:column; gap:12px;"></div>
+    </section>
+
+    <!-- 4. Домашние задания -->
+    <section id="tab-homework" class="panel">
+      <div id="homework-list" class="grid-2"></div>
+    </section>
+
+    <!-- 5. Мои оценки -->
+    <section id="tab-grades" class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Дисциплина</th>
+              <th>Работа / Вариант</th>
+              <th>Статус</th>
+              <th>Оценка / Балл</th>
+              <th>Комментарий преподавателя</th>
+              <th>Дата</th>
+            </tr>
+          </thead>
+          <tbody id="grades-tbody"></tbody>
+        </table>
       </div>
     </section>
   </main>
 
   <script src="supabase-config.js"></script>
   <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    import {
+      SUBJECTS,
+      LECTURE_TOPICS,
+      getSupabaseClient,
+      getDemoStore,
+      saveDemoStore,
+      getDemoSessionUser,
+      setDemoSessionUser,
+      assignmentMatchesCadet,
+      compressImageFile,
+      escapeHtml,
+      formatDate
+    } from './app-core.js';
 
-    const TOPICS = [
-      { id: 1, title: 'Уравнения аэродинамики больших скоростей', sub: 'Сжимаемость, число Маха, Бернулли, поправка УС, закон неразрывности' },
-      { id: 2, title: 'Особенности сверхзвукового потока', sub: 'Конус и угол Маха, скачки уплотнения, дробление СУ, волновой кризис' },
-      { id: 3, title: 'Крыло при больших скоростях и стреловидность', sub: 'Mкр, распределение давления, эффект скольжения, концевой срыв' },
-      { id: 4, title: 'Аэродинамические характеристики магистральных ВС', sub: 'Интерференция, правило площадей, формы скоростных и сверхзвуковых ВС' },
-      { id: 5, title: 'Лётные характеристики магистральных самолётов', sub: 'Горизонтальный полёт, кривые Жуковского, влияние H, M и массы' },
-      { id: 6, title: 'Продольное равновесие, устойчивость и управляемость', sub: 'Колебания, фокус, балансировочные кривые, реверс элеронов, компенсация' },
-      { id: 7, title: 'Боковая устойчивость и управляемость самолётов', sub: 'Путевая/поперечная устойчивость, голландский шаг, спираль, АП-25' },
-      { id: 8, title: 'Взлётные характеристики магистральных самолётов', sub: 'Виды и стадии взлёта, набор высоты, поляра скоростей, потолок, MTOW' },
-      { id: 9, title: 'Посадочные характеристики и правильный вираж', sub: '5 стадий посадки, ошибки, скоростное снижение, перегрузка и радиус виража' },
-      { id: 10, title: 'Полёт самолёта с неполной и несимметричной тягой', sub: 'Отказ бокового двигателя, 2 способа балансировки, Vmca, Driftdown' },
-      { id: 11, title: 'Критические режимы и особые условия полёта', sub: 'Сваливание, обледенение («клевок»), вихревой след, бафтинг и флаттер' },
-    ];
-
-    const QUIZ = [
-      { q: '1. Как изменяется показание указателя скорости (УС) на больших числах Маха без учёта поправки ΔVсж?', opts: ['Завышает приборную скорость (Vи = Vпр − ΔVсж)', 'Занижает приборную скорость (Vи = Vпр + ΔVсж)', 'Показания не зависят от сжимаемости'], ans: 0 },
-      { q: '2. Чему равен угол полураствора конуса Маха μ при сверхзвуковом полёте?', opts: ['cos μ = 1 / M', 'sin μ = 1 / M', 'tg μ = M'], ans: 1 },
-      { q: '3. Как стреловидность крыла χ влияет на критическое число Маха Mкр?', opts: ['Понижает Mкр', 'Повышает Mкр за счёт нормальной составляющей Vn = V·cos χ', 'Не влияет на Mкр'], ans: 1 },
-      { q: '4. В чём суть правила площадей для трансзвуковых и сверхзвуковых самолётов?', opts: ['Увеличение размаха крыла до максимума', 'Плавное изменение суммарной площади сечений Sсум(x) («осиная талия»)', 'Смещение центра масс назад'], ans: 1 },
-      { q: '5. Какая характерная скорость соответствует минимуму потребной тяги Pп min на кривых Жуковского?', opts: ['Экономическая Vэк', 'Наивыгоднейшая Vнв (максимум качества Kmax)', 'Минимальная Vmin'], ans: 1 },
-      { q: '6. Какое условие обеспечивает продольную статическую устойчивость самолёта по углу атаки?', opts: ['Центр масс расположен впереди фокуса (xц.т < xF)', 'Центр масс расположен позади фокуса (xц.т > xF)', 'Центр масс совпадает с фокусом'], ans: 0 },
-      { q: '7. При каком соотношении развивается неустойчивость типа «голландский шаг»?', opts: ['Путевая устойчивость избыточна, поперечная мала', 'Поперечная устойчивость избыточна, путевая недостаточна', 'При симметричной тяге у земли'], ans: 1 },
-      { q: '8. Как определяется практический потолок самолёта?', opts: ['Высота, где Vy max = 0 м/с', 'Высота, где Vy max = 0,5 м/с', 'Высота, где Vy max = 5,0 м/с'], ans: 1 },
-      { q: '9. Чему равна нормальная перегрузка ny в правильном горизонтальном вираже с креном γ = 60°?', opts: ['1,15 g', '1,41 g', '2,00 g'], ans: 2 },
-      { q: '10. Какой способ балансировки при отказе бокового двигателя является основным (дает мин. сопротивление)?', opts: ['Полёт без скольжения с креном 2–3° на работающий двигатель', 'Полёт строго без крена со скольжением на работающий двигатель', 'Полёт с нейтральным рулём направления'], ans: 0 },
-      { q: '11. Что необходимо сделать в первую очередь при «клевке» из-за обледенения стабилизатора после выпуска закрылков?', opts: ['Выпустить закрылки ещё больше', 'Немедленно убрать закрылки на меньший угол и вывести самолёт', 'Отклонить элероны до упора'], ans: 1 },
-    ];
-
-    const cfg = window.APP_SUPABASE_CONFIG || {};
-    const isConfigured = cfg.url && cfg.anonKey && !cfg.url.includes('YOUR_PROJECT_ID') && !cfg.anonKey.includes('YOUR_SUPABASE_ANON_KEY');
-    const supabase = isConfigured ? createClient(cfg.url, cfg.anonKey) : null;
-
+    const supabase = getSupabaseClient();
     let currentUser = null;
-    let isDemo = false;
-    let studiedMap = {};
-    let bestScore = null;
+    let topicProgress = new Set();
+    let assignments = [];
+    let submissions = [];
+    let selectedSubject = 'Все';
 
-    if (supabase) {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        window.location.href = 'login.html';
-        throw new Error('Redirecting to login');
-      }
-      currentUser = session.user;
-      const meta = currentUser.user_metadata || {};
-      const { data: prof } = await supabase.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
-      const fio = (prof && prof.full_name) || meta.full_name || currentUser.email;
-      const course = (prof && prof.course) || meta.course || '—';
-      const unit = (prof && prof.class_unit) || meta.class_unit || '—';
-      document.getElementById('userBadge').innerHTML = `<b>${fio}</b> · ${course} · ${unit}`;
-
-      const { data: prog } = await supabase.from('topic_progress').select('topic_id, completed').eq('user_id', currentUser.id);
-      if (prog) prog.forEach(r => { if (r.completed) studiedMap[r.topic_id] = true; });
-
-      const { data: tres } = await supabase.from('test_results').select('score, total').eq('user_id', currentUser.id).order('score', { ascending: false }).limit(1);
-      if (tres && tres.length) bestScore = `${tres[0].score} / ${tres[0].total} (${Math.round((tres[0].score / tres[0].total) * 100)}%)`;
-    } else {
-      const rawDemo = localStorage.getItem('aero_demo_user');
-      if (!rawDemo) {
-        window.location.href = 'login.html';
-        throw new Error('Redirecting to login');
-      }
-      isDemo = true;
-      const d = JSON.parse(rawDemo);
-      document.getElementById('userBadge').innerHTML = `<b>${d.full_name}</b> · ${d.course} · ${d.class_unit}`;
-      document.getElementById('statSync').textContent = 'Локально (Демо)';
-      document.getElementById('statSyncSub').textContent = 'Подключите supabase-config.js для облака';
-      try { studiedMap = JSON.parse(localStorage.getItem('aero_demo_studied') || '{}'); } catch (e) {}
-      bestScore = localStorage.getItem('aero_demo_best_test') || null;
-    }
-
-    const updateStats = () => {
-      const cnt = TOPICS.filter(t => studiedMap[t.id]).length;
-      document.getElementById('statTopics').textContent = `${cnt} / ${TOPICS.length}`;
-      if (bestScore) {
-        document.getElementById('statTest').textContent = bestScore;
-        document.getElementById('statTestSub').textContent = 'Сохранено в профиле';
-      }
-    };
-    updateStats();
-
-    window.switchTab = (name) => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${name}`));
-    };
+    // Навигация по вкладкам
     document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
+    document.getElementById('logout-btn').addEventListener('click', async () => {
       if (supabase) await supabase.auth.signOut();
-      localStorage.removeItem('aero_demo_user');
+      else setDemoSessionUser(null);
       window.location.href = 'login.html';
     });
 
-    const renderLectures = (q = '') => {
-      const list = document.getElementById('lecturesList');
-      const filt = q.trim().toLowerCase();
-      list.innerHTML = TOPICS.filter(t => !filt || (t.title + ' ' + t.sub).toLowerCase().includes(filt)).map(t => {
-        const done = !!studiedMap[t.id];
+    async function init() {
+      if (supabase) {
+        const { data } = await supabase.auth.getSession();
+        if (!data?.session?.user) {
+          window.location.href = 'login.html';
+          return;
+        }
+        const { data: prof } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', data.session.user.id)
+          .maybeSingle();
+
+        if (!prof || prof.status !== 'approved') {
+          await supabase.auth.signOut();
+          window.location.href = 'login.html';
+          return;
+        }
+        if (prof.role === 'teacher') {
+          window.location.href = 'teacher.html';
+          return;
+        }
+        currentUser = prof;
+        document.getElementById('mode-label').textContent = 'Supabase Cloud';
+
+        const [{ data: prog }, { data: assign }, { data: subs }] = await Promise.all([
+          supabase.from('topic_progress').select('*').eq('user_id', currentUser.id),
+          supabase.from('assignments').select('*').order('created_at', { ascending: false }),
+          supabase.from('submissions').select('*').eq('user_id', currentUser.id).order('submitted_at', { ascending: false })
+        ]);
+        topicProgress = new Set((prog || []).filter(r => r.completed).map(r => r.topic_id));
+        assignments = (assign || []).filter(a => assignmentMatchesCadet(a, currentUser));
+        submissions = subs || [];
+      } else {
+        const demo = getDemoSessionUser();
+        if (!demo || demo.status !== 'approved') {
+          window.location.href = 'login.html';
+          return;
+        }
+        if (demo.role === 'teacher') {
+          window.location.href = 'teacher.html';
+          return;
+        }
+        currentUser = demo;
+        document.getElementById('mode-label').textContent = 'Демо-режим (локально)';
+        const store = getDemoStore();
+        topicProgress = new Set(store.topic_progress.filter(r => r.user_id === currentUser.id && r.completed).map(r => r.topic_id));
+        assignments = store.assignments.filter(a => assignmentMatchesCadet(a, currentUser));
+        submissions = store.submissions.filter(s => s.user_id === currentUser.id);
+      }
+
+      document.getElementById('user-pill').innerHTML =
+        `<b>${escapeHtml(currentUser.full_name)}</b> · ${escapeHtml(currentUser.course)} · Отд. ${escapeHtml(currentUser.class_unit)}`;
+
+      renderAll();
+    }
+
+    function renderAll() {
+      renderStats();
+      renderLectures();
+      renderSubjectFilters();
+      renderTestsList();
+      renderHomework();
+      renderGrades();
+    }
+
+    function renderStats() {
+      document.getElementById('stat-lectures').textContent = `${topicProgress.size} / 11`;
+      const graded = submissions.filter(s => s.status === 'graded' && s.grade != null);
+      const pending = submissions.filter(s => s.status === 'pending_review');
+      if (graded.length) {
+        const avg = graded.reduce((acc, s) => acc + Number(s.grade), 0) / graded.length;
+        document.getElementById('stat-avg').textContent = avg.toFixed(2);
+      } else {
+        document.getElementById('stat-avg').textContent = '—';
+      }
+      document.getElementById('stat-graded-sub').textContent = `Проверенных работ: ${graded.length}`;
+      document.getElementById('stat-tasks').textContent = String(assignments.length);
+      document.getElementById('stat-pending-sub').textContent = `На проверке: ${pending.length}`;
+    }
+
+    // Лекции
+    function renderLectures() {
+      const q = document.getElementById('lecture-search').value.trim().toLowerCase();
+      const filtered = LECTURE_TOPICS.filter(t =>
+        !q || t.title.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q)
+      );
+      document.getElementById('lecture-count-info').textContent = `Показано ${filtered.length} из 11`;
+      const list = document.getElementById('lecture-list');
+      list.innerHTML = filtered.map(t => {
+        const done = topicProgress.has(t.id);
         return `
           <div class="lecture-item">
-            <div class="lecture-left">
-              <div class="lecture-num">${t.id}</div>
-              <div>
-                <div class="lecture-title">${t.title}</div>
-                <div class="lecture-sub">${t.sub}</div>
-              </div>
+            <div>
+              <div class="lecture-title">${escapeHtml(t.title)}</div>
+              <div class="lecture-sub">${escapeHtml(t.sub)}</div>
             </div>
-            <div class="lecture-actions">
-              <button class="done-btn ${done ? 'is-done' : ''}" data-tid="${t.id}">${done ? '✓ Изучено' : 'Отметить'}</button>
-              <a class="btn-flat" href="index.html">Открыть стенд →</a>
-            </div>
-          </div>
-        `;
+            <button class="check-btn ${done ? 'done' : ''}" data-topic="${t.id}" type="button">
+              ${done ? '✓ Изучено' : 'Отметить'}
+            </button>
+          </div>`;
       }).join('');
 
-      list.querySelectorAll('.done-btn').forEach(btn => {
+      list.querySelectorAll('.check-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
-          const tid = +btn.dataset.tid;
-          studiedMap[tid] = !studiedMap[tid];
-          btn.classList.toggle('is-done', !!studiedMap[tid]);
-          btn.textContent = studiedMap[tid] ? '✓ Изучено' : 'Отметить';
-          updateStats();
-          if (supabase && currentUser) {
+          const topicId = Number(btn.dataset.topic);
+          const next = !topicProgress.has(topicId);
+          if (next) topicProgress.add(topicId);
+          else topicProgress.delete(topicId);
+
+          if (supabase) {
             await supabase.from('topic_progress').upsert({
               user_id: currentUser.id,
-              topic_id: tid,
-              completed: !!studiedMap[tid],
+              topic_id: topicId,
+              completed: next,
               updated_at: new Date().toISOString()
             });
           } else {
-            localStorage.setItem('aero_demo_studied', JSON.stringify(studiedMap));
+            const store = getDemoStore();
+            const idx = store.topic_progress.findIndex(r => r.user_id === currentUser.id && r.topic_id === topicId);
+            if (idx >= 0) store.topic_progress[idx].completed = next;
+            else store.topic_progress.push({ user_id: currentUser.id, topic_id: topicId, completed: next, updated_at: new Date().toISOString() });
+            saveDemoStore(store);
+          }
+          renderStats();
+          renderLectures();
+        });
+      });
+    }
+    document.getElementById('lecture-search').addEventListener('input', renderLectures);
+
+    // Фильтр дисциплин
+    function renderSubjectFilters() {
+      const allSubjects = ['Все', ...new Set([...SUBJECTS, ...assignments.filter(a => a.kind === 'test').map(a => a.subject)])];
+      const box = document.getElementById('subject-filters');
+      box.innerHTML = allSubjects.map(sub => `
+        <button type="button" class="chip-btn ${selectedSubject === sub ? 'active' : ''}" data-sub="${escapeHtml(sub)}">
+          ${escapeHtml(sub)}
+        </button>
+      `).join('');
+      box.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSubject = btn.dataset.sub;
+          renderSubjectFilters();
+          renderTestsList();
+        });
+      });
+    }
+
+    function renderMediaBlock(mediaType, mediaUrl) {
+      if (!mediaUrl || mediaType === 'none') return '';
+      const safe = escapeHtml(mediaUrl);
+      if (mediaType === 'photo') return `<div class="media-box"><img src="${safe}" alt="Материал к заданию"></div>`;
+      if (mediaType === 'audio') return `<div class="media-box"><audio controls src="${safe}"></audio></div>`;
+      if (mediaType === 'video') return `<div class="media-box"><video controls src="${safe}"></video></div>`;
+      return '';
+    }
+
+    function renderTestsList() {
+      const listView = document.getElementById('test-list-view');
+      const runnerView = document.getElementById('test-runner-view');
+      runnerView.style.display = 'none';
+      listView.style.display = 'grid';
+
+      const tests = assignments.filter(a => a.kind === 'test' && (selectedSubject === 'Все' || a.subject === selectedSubject));
+      if (!tests.length) {
+        listView.innerHTML = `<div class="card"><div class="card-desc">По выбранной дисциплине пока нет доступных тестов.</div></div>`;
+        return;
+      }
+
+      listView.innerHTML = tests.map(t => {
+        const sub = submissions.find(s => s.assignment_id === t.id);
+        let statusBadge = `<span class="badge muted">Не пройден</span>`;
+        if (sub) {
+          statusBadge = sub.status === 'graded'
+            ? `<span class="badge ok">Оценка: ${sub.grade ?? `${sub.auto_score}/${sub.auto_total}`}</span>`
+            : `<span class="badge warn">На проверке</span>`;
+        }
+        const targetBadge = t.target_type === 'cadet'
+          ? `<span class="badge warn">Индивидуально</span>`
+          : t.target_type === 'class_unit'
+            ? `<span class="badge">Отделение ${escapeHtml(t.target_value)}</span>`
+            : `<span class="badge muted">Общий</span>`;
+
+        return `
+          <div class="card">
+            <div class="badges">
+              <span class="badge">${escapeHtml(t.subject)}</span>
+              ${t.variant ? `<span class="badge muted">${escapeHtml(t.variant)}</span>` : ''}
+              ${targetBadge}
+              ${statusBadge}
+            </div>
+            <div class="card-title">${escapeHtml(t.title)}</div>
+            <div class="card-desc">${escapeHtml(t.description || 'Вопросов: ' + (t.questions?.length || 0))}</div>
+            <div>
+              <button type="button" class="btn-primary open-test-btn" data-id="${escapeHtml(t.id)}">
+                ${sub ? 'Пройти повторно' : 'Открыть тест →'}
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+
+      listView.querySelectorAll('.open-test-btn').forEach(btn => {
+        btn.addEventListener('click', () => openTestRunner(btn.dataset.id));
+      });
+    }
+
+    function openTestRunner(testId) {
+      const test = assignments.find(a => a.id === testId);
+      if (!test) return;
+
+      const listView = document.getElementById('test-list-view');
+      const runnerView = document.getElementById('test-runner-view');
+      listView.style.display = 'none';
+      runnerView.style.display = 'flex';
+
+      const questions = test.questions || [];
+      const photoMap = {};
+
+      runnerView.innerHTML = `
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <div class="badges" style="margin-bottom:6px;">
+                <span class="badge">${escapeHtml(test.subject)}</span>
+                ${test.variant ? `<span class="badge muted">${escapeHtml(test.variant)}</span>` : ''}
+              </div>
+              <div class="card-title">${escapeHtml(test.title)}</div>
+            </div>
+            <button type="button" class="btn-flat" id="back-to-tests">← Назад к списку</button>
+          </div>
+          ${test.description ? `<div class="card-desc">${escapeHtml(test.description)}</div>` : ''}
+          ${renderMediaBlock(test.media_type, test.media_url)}
+        </div>
+        <form id="run-test-form" style="display:flex; flex-direction:column; gap:12px;">
+          ${questions.map((q, idx) => {
+            let inputHtml = '';
+            if (q.type === 'single') {
+              inputHtml = (q.options || []).map((opt, oi) => `
+                <label class="opt-label">
+                  <input type="radio" name="q_${idx}" value="${oi}" required>
+                  <span>${escapeHtml(opt)}</span>
+                </label>`).join('');
+            } else if (q.type === 'multi') {
+              inputHtml = (q.options || []).map((opt, oi) => `
+                <label class="opt-label">
+                  <input type="checkbox" name="q_${idx}" value="${oi}">
+                  <span>${escapeHtml(opt)}</span>
+                </label>`).join('');
+            } else if (q.type === 'text') {
+              inputHtml = `<textarea name="q_text_${idx}" placeholder="Введите развёрнутый ответ..." required></textarea>`;
+            } else if (q.type === 'photo') {
+              inputHtml = `
+                <textarea name="q_text_${idx}" placeholder="Комментарий к решению (необязательно)..."></textarea>
+                <input type="file" accept="image/*" class="photo-input" data-qidx="${idx}" required>
+                <div id="photo-prev-${idx}"></div>`;
+            }
+            return `
+              <div class="q-block">
+                <div class="q-title">${idx + 1}. ${escapeHtml(q.text)}</div>
+                ${renderMediaBlock(q.media_type, q.media_url)}
+                ${inputHtml}
+              </div>`;
+          }).join('')}
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button type="submit" class="btn-primary">Отправить ответы</button>
+          </div>
+        </form>
+      `;
+
+      document.getElementById('back-to-tests').addEventListener('click', renderTestsList);
+
+      runnerView.querySelectorAll('.photo-input').forEach(inp => {
+        inp.addEventListener('change', async () => {
+          const file = inp.files?.[0];
+          const qidx = inp.dataset.qidx;
+          if (!file) return;
+          const dataUrl = await compressImageFile(file);
+          photoMap[qidx] = dataUrl;
+          document.getElementById(`photo-prev-${qidx}`).innerHTML = `<img class="preview-img" src="${dataUrl}" alt="Предпросмотр">`;
+        });
+      });
+
+      document.getElementById('run-test-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        let autoScore = 0;
+        let autoTotal = 0;
+        let needsReview = false;
+        const answersPayload = [];
+
+        questions.forEach((q, idx) => {
+          if (q.type === 'single') {
+            autoTotal++;
+            const sel = runnerView.querySelector(`input[name="q_${idx}"]:checked`);
+            const chosen = sel ? [Number(sel.value)] : [];
+            const corr = q.correct || [];
+            if (chosen.length === corr.length && chosen[0] === corr[0]) autoScore++;
+            answersPayload.push({ question: q.text, type: 'single', chosen });
+          } else if (q.type === 'multi') {
+            autoTotal++;
+            const chosen = [...runnerView.querySelectorAll(`input[name="q_${idx}"]:checked`)].map(el => Number(el.value)).sort();
+            const corr = [...(q.correct || [])].sort();
+            if (chosen.length === corr.length && chosen.every((v, i) => v === corr[i])) autoScore++;
+            answersPayload.push({ question: q.text, type: 'multi', chosen });
+          } else if (q.type === 'text') {
+            needsReview = true;
+            const text = runnerView.querySelector(`textarea[name="q_text_${idx}"]`).value.trim();
+            answersPayload.push({ question: q.text, type: 'text', text });
+          } else if (q.type === 'photo') {
+            needsReview = true;
+            const text = runnerView.querySelector(`textarea[name="q_text_${idx}"]`).value.trim();
+            answersPayload.push({ question: q.text, type: 'photo', text, photo: photoMap[idx] || '' });
           }
         });
-      });
-    };
-    renderLectures();
-    document.getElementById('lectureSearch').addEventListener('input', (e) => renderLectures(e.target.value));
 
-    // Render Quiz
-    const qWrap = document.getElementById('quizContainer');
-    qWrap.innerHTML = QUIZ.map((item, qi) => `
-      <div class="quiz-card" id="qcard-${qi}">
-        <div class="quiz-q">${item.q}</div>
-        <div class="quiz-opts">
-          ${item.opts.map((opt, oi) => `
-            <label class="quiz-opt" data-qi="${qi}" data-oi="${oi}">
-              <input type="radio" name="q${qi}" value="${oi}">
-              <span>${opt}</span>
-            </label>
-          `).join('')}
-        </div>
-      </div>
-    `).join('');
+        let computedGrade = null;
+        if (!needsReview && autoTotal > 0) {
+          const pct = autoScore / autoTotal;
+          computedGrade = pct >= 0.85 ? 5 : pct >= 0.7 ? 4 : pct >= 0.5 ? 3 : 2;
+        }
 
-    document.getElementById('submitQuizBtn').addEventListener('click', async () => {
-      let score = 0;
-      QUIZ.forEach((item, qi) => {
-        const chosen = document.querySelector(`input[name="q${qi}"]:checked`);
-        const val = chosen ? +chosen.value : -1;
-        document.querySelectorAll(`#qcard-${qi} .quiz-opt`).forEach((lbl, oi) => {
-          lbl.classList.remove('correct', 'wrong');
-          if (oi === item.ans) lbl.classList.add('correct');
-          else if (oi === val && val !== item.ans) lbl.classList.add('wrong');
-        });
-        if (val === item.ans) score++;
-      });
-      const pct = Math.round((score / QUIZ.length) * 100);
-      const resEl = document.getElementById('quizResult');
-      resEl.style.display = 'block';
-      resEl.textContent = `Результат теста: ${score} из ${QUIZ.length} (${pct}%).`;
-      bestScore = `${score} / ${QUIZ.length} (${pct}%)`;
-      updateStats();
-
-      if (supabase && currentUser) {
-        await supabase.from('test_results').insert({
+        const firstPhoto = answersPayload.find(a => a.photo)?.photo || '';
+        const newSub = {
+          assignment_id: test.id,
           user_id: currentUser.id,
-          score,
-          total: QUIZ.length
-        });
-      } else {
-        localStorage.setItem('aero_demo_best_test', bestScore);
+          answers: answersPayload,
+          attachment_url: firstPhoto,
+          auto_score: autoScore,
+          auto_total: autoTotal,
+          status: needsReview ? 'pending_review' : 'graded',
+          grade: computedGrade,
+          teacher_comment: needsReview ? '' : `Автопроверка: ${autoScore} из ${autoTotal}`,
+          submitted_at: new Date().toISOString(),
+          graded_at: needsReview ? null : new Date().toISOString()
+        };
+
+        await saveSubmission(newSub);
+        renderAll();
+        runnerView.innerHTML = `
+          <div class="notice">
+            ${needsReview
+              ? 'Работа отправлена преподавателю и находится в статусе «На проверке».'
+              : `Тест завершён! Правильных ответов: ${autoScore} из ${autoTotal}. Оценка: ${computedGrade}.`}
+          </div>
+          <div><button type="button" class="btn-primary" id="done-back">Вернуться к тестам</button></div>
+        `;
+        document.getElementById('done-back').addEventListener('click', renderTestsList);
+      });
+    }
+
+    // Домашние задания
+    function renderHomework() {
+      const box = document.getElementById('homework-list');
+      const hws = assignments.filter(a => a.kind === 'homework');
+      if (!hws.length) {
+        box.innerHTML = `<div class="card"><div class="card-desc">Для вашего отделения пока нет домашних заданий.</div></div>`;
+        return;
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+
+      box.innerHTML = hws.map(hw => {
+        const sub = submissions.find(s => s.assignment_id === hw.id);
+        const statusHtml = !sub
+          ? `<span class="badge warn">Не сдано</span>`
+          : sub.status === 'graded'
+            ? `<span class="badge ok">Оценка: ${sub.grade}</span>`
+            : `<span class="badge warn">На проверке</span>`;
+
+        return `
+          <div class="card">
+            <div class="badges">
+              <span class="badge">${escapeHtml(hw.subject)}</span>
+              ${hw.due_date ? `<span class="badge muted">Срок: ${formatDate(hw.due_date)}</span>` : ''}
+              ${statusHtml}
+            </div>
+            <div class="card-title">${escapeHtml(hw.title)}</div>
+            <div class="card-desc">${escapeHtml(hw.description)}</div>
+            ${renderMediaBlock(hw.media_type, hw.media_url)}
+            ${sub?.teacher_comment ? `<div style="font-size:12.5px; color:var(--ok);">Комментарий: ${escapeHtml(sub.teacher_comment)}</div>` : ''}
+            <form class="hw-submit-form" data-id="${escapeHtml(hw.id)}" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+              <textarea name="hw_text" placeholder="Ответ или комментарий к выполненному заданию..."></textarea>
+              <label style="font-size:12px; font-weight:600; color:var(--secondary);">Прикрепить фото выполненного задания:</label>
+              <input type="file" accept="image/*" class="hw-photo-input">
+              <div class="hw-prev"></div>
+              <button type="submit" class="btn-primary">${sub ? 'Отправить повторно' : 'Отправить на проверку'}</button>
+            </form>
+          </div>`;
+      }).join('');
+
+      box.querySelectorAll('.hw-submit-form').forEach(form => {
+        let photoData = '';
+        const fileInp = form.querySelector('.hw-photo-input');
+        const prev = form.querySelector('.hw-prev');
+        fileInp.addEventListener('change', async () => {
+          const f = fileInp.files?.[0];
+          if (!f) return;
+          photoData = await compressImageFile(f);
+          prev.innerHTML = `<img class="preview-img" src="${photoData}" alt="Фото ДЗ">`;
+        });
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const text = form.querySelector('textarea[name="hw_text"]').value.trim();
+          if (!text && !photoData) {
+            alert('Добавьте текст ответа или прикрепите фото работы.');
+            return;
+          }
+          await saveSubmission({
+            assignment_id: form.dataset.id,
+            user_id: currentUser.id,
+            answers: [{ type: 'homework', text, photo: photoData }],
+            attachment_url: photoData,
+            auto_score: 0,
+            auto_total: 0,
+            status: 'pending_review',
+            grade: null,
+            teacher_comment: '',
+            submitted_at: new Date().toISOString(),
+            graded_at: null
+          });
+          renderAll();
+        });
+      });
+    }
+
+    async function saveSubmission(payload) {
+      if (supabase) {
+        const { data } = await supabase.from('submissions').insert(payload).select().single();
+        if (data) submissions.unshift(data);
+      } else {
+        const store = getDemoStore();
+        const rec = { id: 'sub-' + Date.now(), ...payload };
+        store.submissions.unshift(rec);
+        saveDemoStore(store);
+        submissions.unshift(rec);
+      }
+    }
+
+    // Оценки
+    function renderGrades() {
+      const tbody = document.getElementById('grades-tbody');
+      if (!submissions.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Вы ещё не отправляли тесты или домашние задания.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = submissions.map(s => {
+        const a = assignments.find(x => x.id === s.assignment_id) || {};
+        const statusBadge = s.status === 'graded'
+          ? `<span class="badge ok">Проверено</span>`
+          : `<span class="badge warn">На проверке</span>`;
+        const gradeStr = s.grade != null
+          ? `<b>${s.grade}</b>${s.auto_total ? ` (${s.auto_score}/${s.auto_total})` : ''}`
+          : '—';
+        return `
+          <tr>
+            <td>${escapeHtml(a.subject || '—')}</td>
+            <td>${escapeHtml(a.title || 'Задание')}${a.variant ? ` (${escapeHtml(a.variant)})` : ''}</td>
+            <td>${statusBadge}</td>
+            <td>${gradeStr}</td>
+            <td>${escapeHtml(s.teacher_comment || '—')}</td>
+            <td>${formatDate(s.submitted_at)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    init();
   </script>
 </body>
 </html>

@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кабинет преподавателя — Учебная платформа</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --subtle: #f1f3f6;
+      --border: #dfe3e8;
+      --text: #111827;
+      --secondary: #4b5563;
+      --muted: #6b7280;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--accent); color: #ffffff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .user-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .user-pill {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      color: var(--secondary);
+    }
+    .user-pill b { color: var(--text); }
+
+    .btn-flat {
+      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-flat:hover { background: var(--subtle); }
+    .btn-primary {
+      padding: 8px 14px; border-radius: 7px; border: none;
+      background: var(--accent); color: #ffffff; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-ok {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid #a7f3d0;
+      background: var(--ok-soft); color: var(--ok); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-warn {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid #fde68a;
+      background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-danger {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid #fecaca;
+      background: var(--danger-soft); color: var(--danger); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 20px; font-weight: 700; margin-top: 3px; color: var(--text); }
+    .stat-sub { font-size: 12px; color: var(--secondary); margin-top: 2px; }
+
+    .main-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .field textarea { min-height: 76px; resize: vertical; }
+
+    .toolbar { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active { background: var(--text); color: #ffffff; border-color: var(--text); }
+
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: #a7f3d0; }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .badge.muted { background: var(--subtle); color: var(--secondary); border-color: var(--border); }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: var(--subtle); font-size: 12px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    .q-builder-item {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      border-radius: 9px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .thumb-img {
+      max-width: 240px;
+      max-height: 180px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      display: block;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.72);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop img { max-width: 95vw; max-height: 90vh; border-radius: 10px; background: #fff; }
+
+    @media (max-width: 860px) {
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .topbar { padding: 12px 14px; }
+      .container { padding: 14px 12px 32px; }
+      .stats-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Кабинет преподавателя</div>
+        <div class="brand-sub" id="mode-label">Управление курсами, тестами и курсантами</div>
+      </div>
+    </div>
+
+    <div class="user-bar">
+      <a class="btn-flat" href="index.html">3D-лаборатория</a>
+      <div class="user-pill" id="user-pill">Загрузка...</div>
+      <button class="btn-flat" id="logout-btn" type="button">Выйти</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Ожидают одобрения</div>
+        <div class="stat-val" id="stat-pending-acc">0</div>
+        <div class="stat-sub">Новые заявки на регистрацию</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Работ на проверке</div>
+        <div class="stat-val" id="stat-review">0</div>
+        <div class="stat-sub">Тесты с фото/текстом и ДЗ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Активных курсантов</div>
+        <div class="stat-val" id="stat-cadets">0</div>
+        <div class="stat-sub" id="stat-units-sub">Отделений: 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Средний балл</div>
+        <div class="stat-val" id="stat-avg">—</div>
+        <div class="stat-sub">По всем проверенным работам</div>
+      </div>
+    </section>
+
+    <nav class="main-tabs">
+      <button class="tab-btn active" type="button" data-tab="accounts">Аккаунты</button>
+      <button class="tab-btn" type="button" data-tab="tests">Конструктор тестов</button>
+      <button class="tab-btn" type="button" data-tab="homework">Домашние задания</button>
+      <button class="tab-btn" type="button" data-tab="review">Проверка и оценки</button>
+      <button class="tab-btn" type="button" data-tab="stats">Статистика</button>
+    </nav>
+
+    <!-- 1. Аккаунты -->
+    <section id="tab-accounts" class="panel active">
+      <div class="toolbar">
+        <div class="filter-row" id="acc-filters">
+          <button type="button" class="chip-btn active" data-status="all">Все</button>
+          <button type="button" class="chip-btn" data-status="pending">Ожидают одобрения</button>
+          <button type="button" class="chip-btn" data-status="approved">Одобренные</button>
+          <button type="button" class="chip-btn" data-status="suspended">Приостановленные</button>
+        </div>
+        <input id="acc-search" type="search" placeholder="Поиск по ФИО, почте или отделению..." style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; min-width:250px;">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ФИО / Email</th>
+              <th>Роль</th>
+              <th>Курс / Отделение</th>
+              <th>Статус</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody id="acc-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. Конструктор тестов -->
+    <section id="tab-tests" class="panel">
+      <div class="card">
+        <div class="card-title">Создать новый тест или задание</div>
+        <form id="create-test-form" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="grid-3">
+            <div class="field">
+              <label>Дисциплина</label>
+              <select id="t-subject"></select>
+            </div>
+            <div class="field">
+              <label>Название теста</label>
+              <input id="t-title" type="text" placeholder="Например: Контроль по теме 3" required>
+            </div>
+            <div class="field">
+              <label>Вариант</label>
+              <input id="t-variant" type="text" placeholder="Вариант 1">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label>Кому назначить</label>
+              <select id="t-target-type">
+                <option value="all">Все курсанты</option>
+                <option value="class_unit">Классное отделение (группа)</option>
+                <option value="cadet">Конкретному курсанту</option>
+              </select>
+            </div>
+            <div class="field" id="t-target-wrap" style="display:none;">
+              <label id="t-target-label">Отделение / Курсант</label>
+              <input id="t-target-unit" type="text" placeholder="Номер отделения, напр. 211" style="display:none;">
+              <select id="t-target-cadet" style="display:none;"></select>
+            </div>
+            <div class="field">
+              <label>Медиа-вложение к тесту</label>
+              <select id="t-media-type">
+                <option value="none">Без вложения</option>
+                <option value="photo">Фото</option>
+                <option value="audio">Аудио</option>
+                <option value="video">Видео</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="t-media-inputs" class="grid-2" style="display:none;">
+            <div class="field">
+              <label>Ссылка на файл (URL)</label>
+              <input id="t-media-url" type="text" placeholder="https://...">
+            </div>
+            <div class="field">
+              <label>Или загрузить с устройства</label>
+              <input id="t-media-file" type="file">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Описание / инструкция</label>
+            <textarea id="t-desc" placeholder="Краткое описание теста или задания..."></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="font-size:14px;">Вопросы и задания теста</strong>
+            <button type="button" class="btn-flat" id="add-question-btn">+ Добавить вопрос</button>
+          </div>
+
+          <div id="questions-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+          <div>
+            <button type="submit" class="btn-primary">Сохранить и опубликовать тест</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="card-title">Список доступных тестов по дисциплинам</div>
+          <div class="filter-row" id="teacher-subject-filters"></div>
+        </div>
+        <div id="teacher-tests-list" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- 3. Домашние задания -->
+    <section id="tab-homework" class="panel">
+      <div class="card">
+        <div class="card-title">Выдать домашнее задание на группу или курсанта</div>
+        <form id="create-hw-form" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="grid-3">
+            <div class="field">
+              <label>Дисциплина</label>
+              <select id="hw-subject"></select>
+            </div>
+            <div class="field">
+              <label>Кому назначить</label>
+              <select id="hw-target-type">
+                <option value="class_unit">На классное отделение (группу)</option>
+                <option value="cadet">Конкретному курсанту</option>
+                <option value="all">Всем курсантам</option>
+              </select>
+            </div>
+            <div class="field" id="hw-target-wrap">
+              <label id="hw-target-label">Номер отделения</label>
+              <input id="hw-target-unit" type="text" placeholder="Например: 211" required>
+              <select id="hw-target-cadet" style="display:none;"></select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label>Заголовок ДЗ</label>
+              <input id="hw-title" type="text" placeholder="Например: Расчёт кривых Жуковского" required>
+            </div>
+            <div class="field">
+              <label>Срок сдачи</label>
+              <input id="hw-due" type="date">
+            </div>
+            <div class="field">
+              <label>Медиа-материал</label>
+              <select id="hw-media-type">
+                <option value="none">Без вложения</option>
+                <option value="photo">Фото</option>
+                <option value="audio">Аудио</option>
+                <option value="video">Видео</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="hw-media-inputs" class="grid-2" style="display:none;">
+            <div class="field">
+              <label>Ссылка на материал (URL)</label>
+              <input id="hw-media-url" type="text" placeholder="https://...">
+            </div>
+            <div class="field">
+              <label>Или загрузить файл</label>
+              <input id="hw-media-file" type="file">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Текст задания</label>
+            <textarea id="hw-desc" placeholder="Опишите задание, требования к оформлению и что прикрепить (например, фото тетради)..." required></textarea>
+          </div>
+
+          <div>
+            <button type="submit" class="btn-primary">Выдать домашнее задание</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Выданные домашние задания</div>
+        <div id="teacher-hw-list" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- 4. Проверка и оценки -->
+    <section id="tab-review" class="panel">
+      <div class="filter-row" id="review-filters">
+        <button type="button" class="chip-btn active" data-rstatus="pending_review">На проверке</button>
+        <button type="button" class="chip-btn" data-rstatus="graded">Проверенные</button>
+        <button type="button" class="chip-btn" data-rstatus="all">Все работы</button>
+      </div>
+      <div id="review-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
+
+    <!-- 5. Статистика -->
+    <section id="tab-stats" class="panel">
+      <div class="card">
+        <div class="card-title">Статистика по классным отделениям</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Классное отделение</th>
+                <th>Курсантов</th>
+                <th>Изучено лекций (ср.)</th>
+                <th>Сдано работ</th>
+                <th>Средний балл</th>
+                <th style="width:180px;">Успеваемость</th>
+              </tr>
+            </thead>
+            <tbody id="stats-units-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="card-title">Статистика по курсантам</div>
+          <select id="stats-unit-filter" style="padding:7px 11px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
+            <option value="all">Все отделения</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ФИО курсанта</th>
+                <th>Курс / Отделение</th>
+                <th>Лекций</th>
+                <th>Сдано работ</th>
+                <th>На проверке</th>
+                <th>Средний балл</th>
+              </tr>
+            </thead>
+            <tbody id="stats-cadets-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="img-modal" class="modal-backdrop">
+    <img id="img-modal-src" src="" alt="Просмотр фото">
+  </div>
+
+  <script src="supabase-config.js"></script>
+  <script type="module">
+    import {
+      SUBJECTS,
+      getSupabaseClient,
+      getDemoStore,
+      saveDemoStore,
+      getDemoSessionUser,
+      setDemoSessionUser,
+      compressImageFile,
+      readFileAsDataUrl,
+      escapeHtml,
+      formatDate
+    } from './app-core.js';
+
+    const supabase = getSupabaseClient();
+    let currentUser = null;
+    let profiles = [];
+    let assignments = [];
+    let submissions = [];
+    let topicProgress = [];
+
+    let accFilterStatus = 'all';
+    let reviewFilterStatus = 'pending_review';
+    let teacherSubjectFilter = 'Все';
+    let draftQuestions = [];
+
+    // Модальное окно для фото
+    const imgModal = document.getElementById('img-modal');
+    const imgModalSrc = document.getElementById('img-modal-src');
+    imgModal.addEventListener('click', () => imgModal.classList.remove('open'));
+    window.openPhotoModal = (src) => {
+      imgModalSrc.src = src;
+      imgModal.classList.add('open');
+    };
+
+    // Вкладки
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (supabase) await supabase.auth.signOut();
+      else setDemoSessionUser(null);
+      window.location.href = 'login.html';
+    });
+
+    function fillSubjectSelect(el) {
+      el.innerHTML = SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    }
+    fillSubjectSelect(document.getElementById('t-subject'));
+    fillSubjectSelect(document.getElementById('hw-subject'));
+
+    async function loadData() {
+      if (supabase) {
+        const [{ data: p }, { data: a }, { data: s }, { data: tp }] = await Promise.all([
+          supabase.from('profiles').select('*').order('created_at', { ascending: false }),
+          supabase.from('assignments').select('*').order('created_at', { ascending: false }),
+          supabase.from('submissions').select('*').order('submitted_at', { ascending: false }),
+          supabase.from('topic_progress').select('*')
+        ]);
+        profiles = p || [];
+        assignments = a || [];
+        submissions = s || [];
+        topicProgress = tp || [];
+      } else {
+        const store = getDemoStore();
+        profiles = store.profiles || [];
+        assignments = store.assignments || [];
+        submissions = store.submissions || [];
+        topicProgress = store.topic_progress || [];
+      }
+    }
+
+    async function init() {
+      if (supabase) {
+        const { data } = await supabase.auth.getSession();
+        if (!data?.session?.user) {
+          window.location.href = 'login.html';
+          return;
+        }
+        const { data: prof } = await supabase.from('profiles').select('*').eq('id', data.session.user.id).maybeSingle();
+        if (!prof || prof.status !== 'approved') {
+          await supabase.auth.signOut();
+          window.location.href = 'login.html';
+          return;
+        }
+        if (prof.role !== 'teacher') {
+          window.location.href = 'dashboard.html';
+          return;
+        }
+        currentUser = prof;
+        document.getElementById('mode-label').textContent = 'Supabase Cloud · Преподаватель';
+      } else {
+        const demo = getDemoSessionUser();
+        if (!demo || demo.status !== 'approved') {
+          window.location.href = 'login.html';
+          return;
+        }
+        if (demo.role !== 'teacher') {
+          window.location.href = 'dashboard.html';
+          return;
+        }
+        currentUser = demo;
+        document.getElementById('mode-label').textContent = 'Демо-режим (локально)';
+      }
+
+      document.getElementById('user-pill').innerHTML =
+        `<b>${escapeHtml(currentUser.full_name)}</b> · ${escapeHtml(currentUser.class_unit || 'Преподаватель')}`;
+
+      await loadData();
+      addDraftQuestion();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderTopStats();
+      populateCadetSelects();
+      renderAccounts();
+      renderTeacherTests();
+      renderTeacherHomework();
+      renderReviewQueue();
+      renderStatistics();
+    }
+
+    function renderTopStats() {
+      const pendingAcc = profiles.filter(p => p.status === 'pending').length;
+      const reviewCount = submissions.filter(s => s.status === 'pending_review').length;
+      const cadets = profiles.filter(p => p.role === 'cadet' && p.status === 'approved');
+      const units = new Set(cadets.map(c => c.class_unit).filter(Boolean));
+      const graded = submissions.filter(s => s.status === 'graded' && s.grade != null);
+      const avg = graded.length ? (graded.reduce((a, s) => a + Number(s.grade), 0) / graded.length).toFixed(2) : '—';
+
+      document.getElementById('stat-pending-acc').textContent = String(pendingAcc);
+      document.getElementById('stat-review').textContent = String(reviewCount);
+      document.getElementById('stat-cadets').textContent = String(cadets.length);
+      document.getElementById('stat-units-sub').textContent = `Отделений: ${units.size}`;
+      document.getElementById('stat-avg').textContent = avg;
+    }
+
+    function populateCadetSelects() {
+      const cadets = profiles.filter(p => p.role === 'cadet' && p.status === 'approved');
+      const opts = cadets.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.full_name)} (Отд. ${escapeHtml(c.class_unit)})</option>`).join('');
+      document.getElementById('t-target-cadet').innerHTML = opts || '<option value="">Нет одобренных курсантов</option>';
+      document.getElementById('hw-target-cadet').innerHTML = opts || '<option value="">Нет одобренных курсантов</option>';
+
+      const units = [...new Set(cadets.map(c => c.class_unit).filter(Boolean))];
+      const unitFilter = document.getElementById('stats-unit-filter');
+      const prevVal = unitFilter.value;
+      unitFilter.innerHTML = '<option value="all">Все отделения</option>' + units.map(u => `<option value="${escapeHtml(u)}">Отделение ${escapeHtml(u)}</option>`).join('');
+      if (units.includes(prevVal)) unitFilter.value = prevVal;
+    }
+
+    // 1. Модерация аккаунтов
+    document.getElementById('acc-filters').querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('acc-filters').querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        accFilterStatus = btn.dataset.status;
+        renderAccounts();
+      });
+    });
+    document.getElementById('acc-search').addEventListener('input', renderAccounts);
+
+    function renderAccounts() {
+      const q = document.getElementById('acc-search').value.trim().toLowerCase();
+      const list = profiles.filter(p => {
+        if (accFilterStatus !== 'all' && p.status !== accFilterStatus) return false;
+        if (!q) return true;
+        return (
+          (p.full_name || '').toLowerCase().includes(q) ||
+          (p.email || '').toLowerCase().includes(q) ||
+          (p.class_unit || '').toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById('acc-tbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">Аккаунты не найдены.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(p => {
+        const stBadge = p.status === 'approved'
+          ? '<span class="badge ok">Одобрен</span>'
+          : p.status === 'pending'
+            ? '<span class="badge warn">Ожидает одобрения</span>'
+            : '<span class="badge danger">Приостановлен</span>';
+
+        const roleLabel = p.role === 'teacher' ? 'Преподаватель' : 'Курсант';
+        const isSelf = p.id === currentUser.id;
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(p.full_name)}</strong>
+              <div style="font-size:12px; color:var(--muted);">${escapeHtml(p.email || '—')}</div>
+            </td>
+            <td><span class="badge muted">${roleLabel}</span></td>
+            <td>${escapeHtml(p.course || '—')} · ${escapeHtml(p.class_unit || '—')}</td>
+            <td>${stBadge}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${p.status !== 'approved' ? `<button type="button" class="btn-ok acc-action" data-act="approve" data-id="${escapeHtml(p.id)}">Одобрить</button>` : ''}
+                ${p.status === 'approved' && !isSelf ? `<button type="button" class="btn-warn acc-action" data-act="suspend" data-id="${escapeHtml(p.id)}">Приостановить</button>` : ''}
+                ${!isSelf ? `<button type="button" class="btn-flat acc-action" data-act="toggle-role" data-id="${escapeHtml(p.id)}">${p.role === 'cadet' ? '→ Преподаватель' : '→ Курсант'}</button>` : ''}
+                ${!isSelf ? `<button type="button" class="btn-danger acc-action" data-act="delete" data-id="${escapeHtml(p.id)}">Удалить</button>` : '<span style="font-size:12px; color:var(--muted);">Ваш аккаунт</span>'}
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('.acc-action').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const act = btn.dataset.act;
+          const target = profiles.find(x => x.id === id);
+          if (!target) return;
+
+          if (act === 'delete' && !confirm(`Удалить аккаунт ${target.full_name}?`)) return;
+
+          if (supabase) {
+            if (act === 'delete') {
+              await supabase.from('profiles').delete().eq('id', id);
+            } else if (act === 'approve') {
+              await supabase.from('profiles').update({ status: 'approved' }).eq('id', id);
+            } else if (act === 'suspend') {
+              await supabase.from('profiles').update({ status: 'suspended' }).eq('id', id);
+            } else if (act === 'toggle-role') {
+              await supabase.from('profiles').update({ role: target.role === 'cadet' ? 'teacher' : 'cadet' }).eq('id', id);
+            }
+            await loadData();
+          } else {
+            const store = getDemoStore();
+            if (act === 'delete') {
+              store.profiles = store.profiles.filter(x => x.id !== id);
+            } else {
+              const rec = store.profiles.find(x => x.id === id);
+              if (rec) {
+                if (act === 'approve') rec.status = 'approved';
+                if (act === 'suspend') rec.status = 'suspended';
+                if (act === 'toggle-role') rec.role = rec.role === 'cadet' ? 'teacher' : 'cadet';
+              }
+            }
+            saveDemoStore(store);
+            await loadData();
+          }
+          renderAll();
+        });
+      });
+    }
+
+    // 2. Конструктор тестов
+    const tTargetType = document.getElementById('t-target-type');
+    tTargetType.addEventListener('change', () => {
+      const val = tTargetType.value;
+      const wrap = document.getElementById('t-target-wrap');
+      const inp = document.getElementById('t-target-unit');
+      const sel = document.getElementById('t-target-cadet');
+      wrap.style.display = val === 'all' ? 'none' : 'flex';
+      inp.style.display = val === 'class_unit' ? 'block' : 'none';
+      sel.style.display = val === 'cadet' ? 'block' : 'none';
+    });
+
+    const tMediaType = document.getElementById('t-media-type');
+    tMediaType.addEventListener('change', () => {
+      document.getElementById('t-media-inputs').style.display = tMediaType.value === 'none' ? 'none' : 'grid';
+    });
+
+    function addDraftQuestion() {
+      draftQuestions.push({
+        id: 'q_' + Date.now() + '_' + draftQuestions.length,
+        type: 'single',
+        text: '',
+        options: ['Вариант 1', 'Вариант 2'],
+        correct: [0],
+        media_type: 'none',
+        media_url: ''
+      });
+      renderDraftQuestions();
+    }
+    document.getElementById('add-question-btn').addEventListener('click', addDraftQuestion);
+
+    function renderDraftQuestions() {
+      const box = document.getElementById('questions-container');
+      box.innerHTML = draftQuestions.map((q, idx) => {
+        const showOpts = q.type === 'single' || q.type === 'multi';
+        return `
+          <div class="q-builder-item" data-idx="${idx}">
+            <div class="toolbar">
+              <strong style="font-size:13.5px;">Вопрос №${idx + 1}</strong>
+              <button type="button" class="btn-danger remove-q-btn" data-idx="${idx}">Удалить вопрос</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Тип задания</label>
+                <select class="q-type-sel" data-idx="${idx}">
+                  <option value="single" ${q.type === 'single' ? 'selected' : ''}>Тест: 1 правильный вариант</option>
+                  <option value="multi" ${q.type === 'multi' ? 'selected' : ''}>Тест: несколько вариантов</option>
+                  <option value="text" ${q.type === 'text' ? 'selected' : ''}>Текстовый ответ (проверка преподавателем)</option>
+                  <option value="photo" ${q.type === 'photo' ? 'selected' : ''}>Ручное задание (прикрепить фото)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Медиа к вопросу (фото/аудио/видео)</label>
+                <select class="q-media-sel" data-idx="${idx}">
+                  <option value="none" ${q.media_type === 'none' ? 'selected' : ''}>Нет</option>
+                  <option value="photo" ${q.media_type === 'photo' ? 'selected' : ''}>Фото</option>
+                  <option value="audio" ${q.media_type === 'audio' ? 'selected' : ''}>Аудио</option>
+                  <option value="video" ${q.media_type === 'video' ? 'selected' : ''}>Видео</option>
+                </select>
+              </div>
+            </div>
+            ${q.media_type !== 'none' ? `
+              <div class="grid-2">
+                <div class="field">
+                  <label>Ссылка (URL)</label>
+                  <input type="text" class="q-media-url" data-idx="${idx}" value="${escapeHtml(q.media_url)}" placeholder="https://...">
+                </div>
+                <div class="field">
+                  <label>Или файл с устройства</label>
+                  <input type="file" class="q-media-file" data-idx="${idx}">
+                </div>
+              </div>` : ''}
+            <div class="field">
+              <label>Текст вопроса / задания</label>
+              <input type="text" class="q-text-inp" data-idx="${idx}" value="${escapeHtml(q.text)}" placeholder="Введите формулировку вопроса..." required>
+            </div>
+            ${showOpts ? `
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:12px; font-weight:600;">Варианты ответа (отметьте правильные):</label>
+                ${q.options.map((opt, oi) => `
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="${q.type === 'single' ? 'radio' : 'checkbox'}" name="corr_${idx}" class="q-corr-inp" data-idx="${idx}" data-oi="${oi}" ${q.correct.includes(oi) ? 'checked' : ''}>
+                    <input type="text" class="q-opt-inp" data-idx="${idx}" data-oi="${oi}" value="${escapeHtml(opt)}" style="flex:1; padding:6px 9px; border:1px solid var(--border); border-radius:6px;">
+                    ${q.options.length > 2 ? `<button type="button" class="btn-flat del-opt-btn" data-idx="${idx}" data-oi="${oi}">×</button>` : ''}
+                  </div>`).join('')}
+                <div><button type="button" class="btn-flat add-opt-btn" data-idx="${idx}">+ Вариант ответа</button></div>
+              </div>` : ''}
+          </div>`;
+      }).join('');
+
+      box.querySelectorAll('.remove-q-btn').forEach(b => b.addEventListener('click', () => {
+        draftQuestions.splice(Number(b.dataset.idx), 1);
+        renderDraftQuestions();
+      }));
+      box.querySelectorAll('.q-type-sel').forEach(s => s.addEventListener('change', () => {
+        draftQuestions[Number(s.dataset.idx)].type = s.value;
+        renderDraftQuestions();
+      }));
+      box.querySelectorAll('.q-media-sel').forEach(s => s.addEventListener('change', () => {
+        draftQuestions[Number(s.dataset.idx)].media_type = s.value;
+        renderDraftQuestions();
+      }));
+      box.querySelectorAll('.q-text-inp').forEach(i => i.addEventListener('input', () => {
+        draftQuestions[Number(i.dataset.idx)].text = i.value;
+      }));
+      box.querySelectorAll('.q-media-url').forEach(i => i.addEventListener('input', () => {
+        draftQuestions[Number(i.dataset.idx)].media_url = i.value;
+      }));
+      box.querySelectorAll('.q-media-file').forEach(inp => inp.addEventListener('change', async () => {
+        const f = inp.files?.[0];
+        if (!f) return;
+        const idx = Number(inp.dataset.idx);
+        const mt = draftQuestions[idx].media_type;
+        draftQuestions[idx].media_url = mt === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
+        renderDraftQuestions();
+      }));
+      box.querySelectorAll('.q-opt-inp').forEach(i => i.addEventListener('input', () => {
+        draftQuestions[Number(i.dataset.idx)].options[Number(i.dataset.oi)] = i.value;
+      }));
+      box.querySelectorAll('.q-corr-inp').forEach(i => i.addEventListener('change', () => {
+        const idx = Number(i.dataset.idx);
+        const oi = Number(i.dataset.oi);
+        const q = draftQuestions[idx];
+        if (q.type === 'single') {
+          q.correct = [oi];
+        } else {
+          if (i.checked && !q.correct.includes(oi)) q.correct.push(oi);
+          if (!i.checked) q.correct = q.correct.filter(x => x !== oi);
+        }
+      }));
+      box.querySelectorAll('.add-opt-btn').forEach(b => b.addEventListener('click', () => {
+        const q = draftQuestions[Number(b.dataset.idx)];
+        q.options.push('Вариант ' + (q.options.length + 1));
+        renderDraftQuestions();
+      }));
+      box.querySelectorAll('.del-opt-btn').forEach(b => b.addEventListener('click', () => {
+        const q = draftQuestions[Number(b.dataset.idx)];
+        const oi = Number(b.dataset.oi);
+        q.options.splice(oi, 1);
+        q.correct = q.correct.filter(x => x !== oi).map(x => x > oi ? x - 1 : x);
+        renderDraftQuestions();
+      }));
+    }
+
+    let testMediaFileData = '';
+    document.getElementById('t-media-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      testMediaFileData = tMediaType.value === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
+    });
+
+    document.getElementById('create-test-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!draftQuestions.length) {
+        alert('Добавьте хотя бы один вопрос.');
+        return;
+      }
+      const targetType = tTargetType.value;
+      const targetValue = targetType === 'class_unit'
+        ? document.getElementById('t-target-unit').value.trim()
+        : targetType === 'cadet'
+          ? document.getElementById('t-target-cadet').value
+          : '';
+
+      const payload = {
+        kind: 'test',
+        subject: document.getElementById('t-subject').value,
+        title: document.getElementById('t-title').value.trim(),
+        variant: document.getElementById('t-variant').value.trim() || 'Вариант 1',
+        description: document.getElementById('t-desc').value.trim(),
+        target_type: targetType,
+        target_value: targetValue,
+        due_date: null,
+        media_type: tMediaType.value,
+        media_url: testMediaFileData || document.getElementById('t-media-url').value.trim(),
+        questions: draftQuestions,
+        created_by: currentUser.id,
+        created_at: new Date().toISOString()
+      };
+
+      await saveAssignment(payload);
+      e.target.reset();
+      testMediaFileData = '';
+      document.getElementById('t-media-inputs').style.display = 'none';
+      document.getElementById('t-target-wrap').style.display = 'none';
+      draftQuestions = [];
+      addDraftQuestion();
+      await loadData();
+      renderAll();
+    });
+
+    async function saveAssignment(payload) {
+      if (supabase) {
+        await supabase.from('assignments').insert(payload);
+      } else {
+        const store = getDemoStore();
+        store.assignments.unshift({ id: 'assign-' + Date.now(), ...payload });
+        saveDemoStore(store);
+      }
+    }
+
+    async function deleteAssignment(id) {
+      if (!confirm('Удалить задание/тест?')) return;
+      if (supabase) {
+        await supabase.from('assignments').delete().eq('id', id);
+      } else {
+        const store = getDemoStore();
+        store.assignments = store.assignments.filter(a => a.id !== id);
+        saveDemoStore(store);
+      }
+      await loadData();
+      renderAll();
+    }
+
+    function renderTeacherTests() {
+      const fBox = document.getElementById('teacher-subject-filters');
+      const subs = ['Все', ...SUBJECTS];
+      fBox.innerHTML = subs.map(s => `<button type="button" class="chip-btn ${teacherSubjectFilter === s ? 'active' : ''}" data-s="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('');
+      fBox.querySelectorAll('.chip-btn').forEach(b => b.addEventListener('click', () => {
+        teacherSubjectFilter = b.dataset.s;
+        renderTeacherTests();
+      }));
+
+      const list = assignments.filter(a => a.kind === 'test' && (teacherSubjectFilter === 'Все' || a.subject === teacherSubjectFilter));
+      const box = document.getElementById('teacher-tests-list');
+      if (!list.length) {
+        box.innerHTML = '<div style="color:var(--muted); font-size:13.5px;">Тестов по этой дисциплине пока нет.</div>';
+        return;
+      }
+      box.innerHTML = list.map(t => {
+        const targetText = t.target_type === 'all'
+          ? 'Все курсанты'
+          : t.target_type === 'class_unit'
+            ? 'Отделение ' + escapeHtml(t.target_value)
+            : 'Курсант: ' + escapeHtml(profiles.find(p => p.id === t.target_value)?.full_name || '—');
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="badge">${escapeHtml(t.subject)}</span>
+                <span class="badge muted">${escapeHtml(t.variant || '')}</span>
+                <span class="badge warn">${targetText}</span>
+              </div>
+              <button type="button" class="btn-danger del-assign-btn" data-id="${escapeHtml(t.id)}">Удалить</button>
+            </div>
+            <div class="card-title">${escapeHtml(t.title)}</div>
+            <div style="font-size:13px; color:var(--secondary);">Вопросов: ${(t.questions || []).length} · ${escapeHtml(t.description || '')}</div>
+          </div>`;
+      }).join('');
+      box.querySelectorAll('.del-assign-btn').forEach(b => b.addEventListener('click', () => deleteAssignment(b.dataset.id)));
+    }
+
+    // 3. Домашние задания
+    const hwTargetType = document.getElementById('hw-target-type');
+    hwTargetType.addEventListener('change', () => {
+      const val = hwTargetType.value;
+      const wrap = document.getElementById('hw-target-wrap');
+      const inp = document.getElementById('hw-target-unit');
+      const sel = document.getElementById('hw-target-cadet');
+      wrap.style.display = val === 'all' ? 'none' : 'flex';
+      inp.style.display = val === 'class_unit' ? 'block' : 'none';
+      inp.required = val === 'class_unit';
+      sel.style.display = val === 'cadet' ? 'block' : 'none';
+    });
+
+    const hwMediaType = document.getElementById('hw-media-type');
+    hwMediaType.addEventListener('change', () => {
+      document.getElementById('hw-media-inputs').style.display = hwMediaType.value === 'none' ? 'none' : 'grid';
+    });
+
+    let hwMediaFileData = '';
+    document.getElementById('hw-media-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      hwMediaFileData = hwMediaType.value === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
+    });
+
+    document.getElementById('create-hw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const targetType = hwTargetType.value;
+      const targetValue = targetType === 'class_unit'
+        ? document.getElementById('hw-target-unit').value.trim()
+        : targetType === 'cadet'
+          ? document.getElementById('hw-target-cadet').value
+          : '';
+
+      await saveAssignment({
+        kind: 'homework',
+        subject: document.getElementById('hw-subject').value,
+        title: document.getElementById('hw-title').value.trim(),
+        variant: targetType === 'class_unit' ? `Группа ${targetValue}` : 'Индивидуальное',
+        description: document.getElementById('hw-desc').value.trim(),
+        target_type: targetType,
+        target_value: targetValue,
+        due_date: document.getElementById('hw-due').value || null,
+        media_type: hwMediaType.value,
+        media_url: hwMediaFileData || document.getElementById('hw-media-url').value.trim(),
+        questions: [],
+        created_by: currentUser.id,
+        created_at: new Date().toISOString()
+      });
+
+      e.target.reset();
+      hwMediaFileData = '';
+      document.getElementById('hw-media-inputs').style.display = 'none';
+      await loadData();
+      renderAll();
+    });
+
+    function renderTeacherHomework() {
+      const box = document.getElementById('teacher-hw-list');
+      const hws = assignments.filter(a => a.kind === 'homework');
+      if (!hws.length) {
+        box.innerHTML = '<div style="color:var(--muted); font-size:13.5px;">Домашних заданий пока нет.</div>';
+        return;
+      }
+      box.innerHTML = hws.map(hw => {
+        const count = submissions.filter(s => s.assignment_id === hw.id).length;
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="badge">${escapeHtml(hw.subject)}</span>
+                <span class="badge muted">${escapeHtml(hw.variant || '')}</span>
+                ${hw.due_date ? `<span class="badge warn">Срок: ${formatDate(hw.due_date)}</span>` : ''}
+                <span class="badge ok">Сдали: ${count}</span>
+              </div>
+              <button type="button" class="btn-danger del-hw-btn" data-id="${escapeHtml(hw.id)}">Удалить</button>
+            </div>
+            <div class="card-title">${escapeHtml(hw.title)}</div>
+            <div style="font-size:13px; color:var(--secondary);">${escapeHtml(hw.description)}</div>
+          </div>`;
+      }).join('');
+      box.querySelectorAll('.del-hw-btn').forEach(b => b.addEventListener('click', () => deleteAssignment(b.dataset.id)));
+    }
+
+    // 4. Проверка работ и оценки
+    document.getElementById('review-filters').querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('review-filters').querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        reviewFilterStatus = btn.dataset.rstatus;
+        renderReviewQueue();
+      });
+    });
+
+    function renderReviewQueue() {
+      const box = document.getElementById('review-list');
+      const list = submissions.filter(s => reviewFilterStatus === 'all' || s.status === reviewFilterStatus);
+      if (!list.length) {
+        box.innerHTML = '<div class="card"><div style="color:var(--muted);">В этой категории пока нет работ.</div></div>';
+        return;
+      }
+
+      box.innerHTML = list.map(s => {
+        const cadet = profiles.find(p => p.id === s.user_id) || {};
+        const assign = assignments.find(a => a.id === s.assignment_id) || {};
+        const ansHtml = (s.answers || []).map((a, i) => `
+          <div style="padding:8px 10px; background:var(--subtle); border-radius:7px; font-size:13px;">
+            ${a.question ? `<div><b>${i + 1}. ${escapeHtml(a.question)}</b></div>` : ''}
+            ${a.text ? `<div style="margin-top:4px;">Ответ: ${escapeHtml(a.text)}</div>` : ''}
+            ${a.chosen ? `<div style="margin-top:4px; color:var(--secondary);">Выбранные варианты: ${a.chosen.map(x => x + 1).join(', ')}</div>` : ''}
+            ${a.photo ? `<div style="margin-top:6px;"><img class="thumb-img" src="${escapeHtml(a.photo)}" onclick="openPhotoModal(this.src)" alt="Фото ответа"></div>` : ''}
+          </div>`).join('');
+
+        return `
+          <div class="card">
+            <div class="toolbar">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="badge">${escapeHtml(assign.subject || 'Предмет')}</span>
+                <span class="badge muted">${escapeHtml(cadet.full_name || 'Курсант')} (Отд. ${escapeHtml(cadet.class_unit || '—')})</span>
+                ${s.status === 'graded'
+                  ? `<span class="badge ok">Оценка: ${s.grade}</span>`
+                  : '<span class="badge warn">На проверке</span>'}
+              </div>
+              <span style="font-size:12px; color:var(--muted);">${formatDate(s.submitted_at)}</span>
+            </div>
+            <div class="card-title">${escapeHtml(assign.title || 'Работа')}</div>
+            ${s.auto_total ? `<div style="font-size:13px; color:var(--secondary);">Автопроверка тестовой части: <b>${s.auto_score} / ${s.auto_total}</b></div>` : ''}
+            <div style="display:flex; flex-direction:column; gap:8px;">${ansHtml}</div>
+            ${s.attachment_url && !(s.answers || []).some(a => a.photo === s.attachment_url)
+              ? `<img class="thumb-img" src="${escapeHtml(s.attachment_url)}" onclick="openPhotoModal(this.src)" alt="Прикреплённое фото">`
+              : ''}
+            <form class="grade-form" data-id="${escapeHtml(s.id)}" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
+              <select name="grade" style="padding:7px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;">
+                <option value="5" ${s.grade === 5 ? 'selected' : ''}>Оценка: 5 (Отлично)</option>
+                <option value="4" ${s.grade === 4 ? 'selected' : ''}>Оценка: 4 (Хорошо)</option>
+                <option value="3" ${s.grade === 3 ? 'selected' : ''}>Оценка: 3 (Удовл.)</option>
+                <option value="2" ${s.grade === 2 ? 'selected' : ''}>Оценка: 2 (Неуд.)</option>
+              </select>
+              <input name="comment" type="text" value="${escapeHtml(s.teacher_comment || '')}" placeholder="Комментарий курсанту..." style="flex:1; min-width:200px; padding:7px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;">
+              <button type="submit" class="btn-primary">Выставить оценку</button>
+            </form>
+          </div>`;
+      }).join('');
+
+      box.querySelectorAll('.grade-form').forEach(form => {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const id = form.dataset.id;
+          const grade = Number(form.querySelector('select[name="grade"]').value);
+          const comment = form.querySelector('input[name="comment"]').value.trim();
+          const now = new Date().toISOString();
+
+          if (supabase) {
+            await supabase.from('submissions').update({
+              status: 'graded',
+              grade,
+              teacher_comment: comment,
+              graded_at: now
+            }).eq('id', id);
+          } else {
+            const store = getDemoStore();
+            const rec = store.submissions.find(x => x.id === id);
+            if (rec) {
+              rec.status = 'graded';
+              rec.grade = grade;
+              rec.teacher_comment = comment;
+              rec.graded_at = now;
+            }
+            saveDemoStore(store);
+          }
+          await loadData();
+          renderAll();
+        });
+      });
+    }
+
+    // 5. Статистика по отделениям и курсантам
+    document.getElementById('stats-unit-filter').addEventListener('change', renderStatistics);
+
+    function renderStatistics() {
+      const cadets = profiles.filter(p => p.role === 'cadet' && p.status === 'approved');
+      const unitsMap = new Map();
+
+      cadets.forEach(c => {
+        const u = c.class_unit || 'Без отделения';
+        if (!unitsMap.has(u)) unitsMap.set(u, []);
+        unitsMap.get(u).push(c);
+      });
+
+      const unitsTbody = document.getElementById('stats-units-tbody');
+      if (!unitsMap.size) {
+        unitsTbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Нет одобренных курсантов.</td></tr>';
+      } else {
+        unitsTbody.innerHTML = [...unitsMap.entries()].map(([unit, members]) => {
+          const ids = new Set(members.map(m => m.id));
+          const uSubs = submissions.filter(s => ids.has(s.user_id));
+          const graded = uSubs.filter(s => s.status === 'graded' && s.grade != null);
+          const avg = graded.length ? (graded.reduce((a, s) => a + Number(s.grade), 0) / graded.length) : 0;
+          const lecturesTotal = members.reduce((a, m) => a + topicProgress.filter(t => t.user_id === m.id && t.completed).length, 0);
+          const avgLectures = (lecturesTotal / members.length).toFixed(1);
+          const pct = avg ? Math.round((avg / 5) * 100) : 0;
+
+          return `
+            <tr>
+              <td><b>Отделение ${escapeHtml(unit)}</b></td>
+              <td>${members.length}</td>
+              <td>${avgLectures} / 11</td>
+              <td>${uSubs.length}</td>
+              <td><b>${avg ? avg.toFixed(2) : '—'}</b></td>
+              <td>
+                <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      const unitFilter = document.getElementById('stats-unit-filter').value;
+      const filteredCadets = cadets.filter(c => unitFilter === 'all' || c.class_unit === unitFilter);
+      const cadetsTbody = document.getElementById('stats-cadets-tbody');
+
+      if (!filteredCadets.length) {
+        cadetsTbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Курсанты не найдены.</td></tr>';
+      } else {
+        cadetsTbody.innerHTML = filteredCadets.map(c => {
+          const cSubs = submissions.filter(s => s.user_id === c.id);
+          const graded = cSubs.filter(s => s.status === 'graded' && s.grade != null);
+          const pending = cSubs.filter(s => s.status === 'pending_review').length;
+          const avg = graded.length ? (graded.reduce((a, s) => a + Number(s.grade), 0) / graded.length).toFixed(2) : '—';
+          const lec = topicProgress.filter(t => t.user_id === c.id && t.completed).length;
+
+          return `
+            <tr>
+              <td><b>${escapeHtml(c.full_name)}</b></td>
+              <td>${escapeHtml(c.course)} · Отд. ${escapeHtml(c.class_unit)}</td>
+              <td>${lec} / 11</td>
+              <td>${cSubs.length}</td>
+              <td>${pending ? `<span class="badge warn">${pending}</span>` : '0'}</td>
+              <td><b>${avg}</b></td>
+            </tr>`;
+        }).join('');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

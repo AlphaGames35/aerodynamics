@@ -1,0 +1,373 @@
+// Общее ядро платформы: Supabase + локальный Демо-режим (localStorage)
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+export const SUBJECTS = [
+  'Аэродинамика',
+  'Информатика',
+  'Инженерная графика',
+  'Математика',
+  'Другие предметы (ДП)'
+];
+
+export const LECTURE_TOPICS = [
+  { id: 1, title: '1. Уравнения аэродинамики больших скоростей', sub: 'Сжимаемость, число Маха, уравнение Бернулли, поправка УС, закон неразрывности' },
+  { id: 2, title: '2. Особенности сверхзвукового потока', sub: 'Конус и угол Маха, скачки уплотнения, дробление прямых скачков, волновой кризис' },
+  { id: 3, title: '3. Крыло на больших скоростях и стреловидность', sub: 'Критическое число Mкр, эффект скольжения, перетекание погранслоя, гребни' },
+  { id: 4, title: '4. Аэродинамические характеристики магистральных ВС', sub: 'Интерференция, правило площадей, формы дозвуковых и сверхзвуковых ВС' },
+  { id: 5, title: '5. Лётные характеристики магистральных самолётов', sub: 'Горизонтальный полёт, кривые Жуковского, I и II режимы, влияние H, M и массы' },
+  { id: 6, title: '6. Продольное равновесие, устойчивость и управляемость', sub: 'Фокус самолёта, ЦТ, балансировочные кривые, затягивание в пикирование, триммер' },
+  { id: 7, title: '7. Боковая устойчивость и управляемость', sub: 'Путевая и поперечная устойчивость, голландский шаг, спиральная неустойчивость' },
+  { id: 8, title: '8. Взлётные характеристики и набор высоты', sub: 'Нормальный, продолженный и прерванный взлёт (V1), поляра скоростей, потолок' },
+  { id: 9, title: '9. Посадочные характеристики и вираж', sub: '5 стадий посадки, ошибки, скоростное снижение, правильный вираж, перегрузка' },
+  { id: 10, title: '10. Полёт с неполной и несимметричной тягой', sub: 'Отказ двигателя, разворачивающий момент, балансировка креном и РН, Vmca' },
+  { id: 11, title: '11. Критические режимы и особые условия полёта', sub: 'Сваливание и вывод, обледенение, вихревой след, бафтинг, флаттер, тряска элеронов' }
+];
+
+const DEMO_STORE_KEY = 'aero_platform_demo_v2';
+const DEMO_SESSION_KEY = 'aero_platform_demo_session_v2';
+
+export function isSupabaseConfigured() {
+  const cfg = window.APP_SUPABASE_CONFIG || {};
+  return Boolean(
+    cfg.url &&
+    cfg.anonKey &&
+    !cfg.url.includes('YOUR_PROJECT_ID') &&
+    !cfg.anonKey.includes('YOUR_SUPABASE_ANON_KEY')
+  );
+}
+
+export function getSupabaseClient() {
+  if (!isSupabaseConfigured()) return null;
+  const cfg = window.APP_SUPABASE_CONFIG;
+  return createClient(cfg.url, cfg.anonKey);
+}
+
+export function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+export function compressImageFile(file, maxWidth = 960, quality = 0.76) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Некорректный формат изображения'));
+      img.onload = () => {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Ошибка чтения файла'));
+    reader.onload = () => resolve(String(reader.result));
+    reader.readAsDataURL(file);
+  });
+}
+
+function createInitialDemoStore() {
+  const now = new Date().toISOString();
+  return {
+    profiles: [
+      {
+        id: 'teacher-1',
+        full_name: 'Соколов Алексей Петрович',
+        course: 'Преподаватель',
+        class_unit: 'Кафедра аэродинамики',
+        email: 'teacher@aero.edu',
+        password: 'demo',
+        role: 'teacher',
+        status: 'approved',
+        created_at: now
+      },
+      {
+        id: 'cadet-1',
+        full_name: 'Иванов Иван Сергеевич',
+        course: '2 курс',
+        class_unit: '211',
+        email: 'ivanov@aero.edu',
+        password: 'demo',
+        role: 'cadet',
+        status: 'approved',
+        created_at: now
+      },
+      {
+        id: 'cadet-2',
+        full_name: 'Петров Дмитрий Андреевич',
+        course: '2 курс',
+        class_unit: '211',
+        email: 'petrov@aero.edu',
+        password: 'demo',
+        role: 'cadet',
+        status: 'approved',
+        created_at: now
+      },
+      {
+        id: 'cadet-3',
+        full_name: 'Сидорова Анна Викторовна',
+        course: '2 курс',
+        class_unit: '212',
+        email: 'sidorova@aero.edu',
+        password: 'demo',
+        role: 'cadet',
+        status: 'pending',
+        created_at: now
+      }
+    ],
+    topic_progress: [
+      { user_id: 'cadet-1', topic_id: 1, completed: true, updated_at: now },
+      { user_id: 'cadet-1', topic_id: 2, completed: true, updated_at: now }
+    ],
+    assignments: [
+      {
+        id: 'test-aero-1',
+        kind: 'test',
+        subject: 'Аэродинамика',
+        title: 'Сверхзвуковой поток и конус Маха',
+        variant: 'Вариант 1',
+        description: 'Базовый тест по сжимаемости воздуха, конусу Маха и волновому кризису.',
+        target_type: 'all',
+        target_value: '',
+        due_date: '',
+        media_type: 'none',
+        media_url: '',
+        created_by: 'teacher-1',
+        created_at: now,
+        questions: [
+          {
+            id: 'q1',
+            type: 'single',
+            text: 'Чему равен синус угла Маха μ в сверхзвуковом потоке?',
+            options: ['sin μ = 1 / M', 'sin μ = M', 'sin μ = √(1 − M²)'],
+            correct: [0],
+            media_type: 'none',
+            media_url: ''
+          },
+          {
+            id: 'q2',
+            type: 'single',
+            text: 'Каким становится поток непосредственно за прямым скачком уплотнения?',
+            options: ['Всегда дозвуковым (M₂ < 1)', 'Сверхзвуковым', 'Не изменяется'],
+            correct: [0],
+            media_type: 'none',
+            media_url: ''
+          },
+          {
+            id: 'q3',
+            type: 'text',
+            text: 'Объясните своими словами, для чего на сверхзвуковых воздухозаборниках дробят прямой скачок уплотнения на систему косых скачков.',
+            options: [],
+            correct: [],
+            media_type: 'none',
+            media_url: ''
+          }
+        ]
+      },
+      {
+        id: 'test-inf-1',
+        kind: 'test',
+        subject: 'Информатика',
+        title: 'Системы счисления и алгоритмы',
+        variant: 'Вариант 1',
+        description: 'Проверка знаний по двоичной системе и логическим операциям.',
+        target_type: 'all',
+        target_value: '',
+        due_date: '',
+        media_type: 'none',
+        media_url: '',
+        created_by: 'teacher-1',
+        created_at: now,
+        questions: [
+          {
+            id: 'q1',
+            type: 'single',
+            text: 'Чему равно число 13 в двоичной системе счисления?',
+            options: ['1101', '1011', '1110'],
+            correct: [0],
+            media_type: 'none',
+            media_url: ''
+          },
+          {
+            id: 'q2',
+            type: 'multi',
+            text: 'Выберите базовые логические операции:',
+            options: ['И (AND)', 'ИЛИ (OR)', 'НЕ (NOT)', 'Деление с остатком'],
+            correct: [0, 1, 2],
+            media_type: 'none',
+            media_url: ''
+          }
+        ]
+      },
+      {
+        id: 'test-graf-1',
+        kind: 'test',
+        subject: 'Инженерная графика',
+        title: 'Ортогональные проекции и разрезы',
+        variant: 'Вариант 1',
+        description: 'Тест с ручным графическим заданием (прикрепить фото чертежа).',
+        target_type: 'all',
+        target_value: '',
+        due_date: '',
+        media_type: 'none',
+        media_url: '',
+        created_by: 'teacher-1',
+        created_at: now,
+        questions: [
+          {
+            id: 'q1',
+            type: 'single',
+            text: 'Как обозначается на чертеже вид сверху согласно ГОСТ?',
+            options: ['Располагается под главным видом', 'Располагается справа от главного вида', 'Располагается над главным видом'],
+            correct: [0],
+            media_type: 'none',
+            media_url: ''
+          },
+          {
+            id: 'q2',
+            type: 'photo',
+            text: 'Выполните от руки эскиз профильного разреза втулки на листе А4 и прикрепите фотографию работы.',
+            options: [],
+            correct: [],
+            media_type: 'none',
+            media_url: ''
+          }
+        ]
+      },
+      {
+        id: 'test-math-1',
+        kind: 'test',
+        subject: 'Математика',
+        title: 'Производная и интеграл в динамике',
+        variant: 'Вариант 1',
+        description: 'Дифференциальное и интегральное исчисление.',
+        target_type: 'all',
+        target_value: '',
+        due_date: '',
+        media_type: 'none',
+        media_url: '',
+        created_by: 'teacher-1',
+        created_at: now,
+        questions: [
+          {
+            id: 'q1',
+            type: 'single',
+            text: 'Чему равна производная функции f(x) = sin(2x)?',
+            options: ['2·cos(2x)', 'cos(2x)', '−2·cos(2x)'],
+            correct: [0],
+            media_type: 'none',
+            media_url: ''
+          }
+        ]
+      },
+      {
+        id: 'hw-211-1',
+        kind: 'homework',
+        subject: 'Аэродинамика',
+        title: 'Построение кривых Жуковского Pп(V) и Pрасп(V)',
+        variant: 'Группа 211',
+        description: 'На миллиметровой бумаге или в тетради построить кривые потребной и располагаемой тяги для B737-800 на эшелоне FL360, отметить Vнв, Vэк, Vmax, I и II режимы. Прикрепить фото работы.',
+        target_type: 'class_unit',
+        target_value: '211',
+        due_date: '2026-12-25',
+        media_type: 'none',
+        media_url: '',
+        created_by: 'teacher-1',
+        created_at: now,
+        questions: []
+      }
+    ],
+    submissions: [
+      {
+        id: 'sub-demo-1',
+        assignment_id: 'test-math-1',
+        user_id: 'cadet-2',
+        answers: { q1: [0] },
+        attachment_url: '',
+        auto_score: 1,
+        auto_total: 1,
+        status: 'graded',
+        grade: 5,
+        teacher_comment: 'Отлично!',
+        submitted_at: now,
+        graded_at: now
+      }
+    ]
+  };
+}
+
+export function getDemoStore() {
+  try {
+    const raw = localStorage.getItem(DEMO_STORE_KEY);
+    if (!raw) {
+      const init = createInitialDemoStore();
+      localStorage.setItem(DEMO_STORE_KEY, JSON.stringify(init));
+      return init;
+    }
+    return JSON.parse(raw);
+  } catch {
+    const init = createInitialDemoStore();
+    return init;
+  }
+}
+
+export function saveDemoStore(store) {
+  localStorage.setItem(DEMO_STORE_KEY, JSON.stringify(store));
+}
+
+export function getDemoSessionUser() {
+  try {
+    const raw = localStorage.getItem(DEMO_SESSION_KEY);
+    if (!raw) return null;
+    const { id } = JSON.parse(raw);
+    const store = getDemoStore();
+    return store.profiles.find(p => p.id === id) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function setDemoSessionUser(userId) {
+  if (!userId) {
+    localStorage.removeItem(DEMO_SESSION_KEY);
+  } else {
+    localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify({ id: userId }));
+  }
+}
+
+export function assignmentMatchesCadet(assignment, profile) {
+  if (!assignment) return false;
+  if (assignment.target_type === 'all') return true;
+  if (assignment.target_type === 'class_unit') {
+    return String(assignment.target_value || '').trim().toLowerCase() === String(profile.class_unit || '').trim().toLowerCase();
+  }
+  if (assignment.target_type === 'cadet') {
+    return assignment.target_value === profile.id;
+  }
+  return false;
+}

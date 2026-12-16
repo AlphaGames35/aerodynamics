@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Вход и регистрация — Учебная платформа по аэродинамике</title>
+  <title>Вход и регистрация — Учебная платформа</title>
   <style>
     :root {
       --bg: #f5f6f8;
@@ -18,6 +18,8 @@
       --danger-bg: #fef2f2;
       --ok: #047857;
       --ok-bg: #ecfdf5;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -34,7 +36,7 @@
     }
     .auth-wrap {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -44,7 +46,6 @@
       align-items: center;
       gap: 12px;
       justify-content: center;
-      text-align: left;
     }
     .brand-mark {
       width: 40px;
@@ -74,7 +75,7 @@
       background: var(--subtle);
       padding: 4px;
       border-radius: 9px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .tab-btn {
       padding: 8px 12px;
@@ -92,6 +93,29 @@
       color: var(--text);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .role-pill {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .role-pill.active {
+      border-color: var(--accent);
+      background: #eff6ff;
+      color: var(--accent);
+    }
+
     .form { display: none; flex-direction: column; gap: 13px; }
     .form.active { display: flex; }
 
@@ -121,22 +145,33 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 4px;
       transition: background 0.15s ease;
+      margin-top: 2px;
     }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-primary:disabled { opacity: 0.6; cursor: wait; }
 
+    .demo-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .demo-title { font-size: 12px; color: var(--muted); text-align: center; }
+    .demo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-secondary {
-      width: 100%;
-      padding: 9px 14px;
+      padding: 9px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--subtle);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      text-align: center;
+      text-decoration: none;
     }
     .btn-secondary:hover { background: #e5e7eb; }
 
@@ -145,26 +180,18 @@
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 13px;
+      line-height: 1.45;
       margin-bottom: 12px;
     }
     .msg.error { display: block; background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
     .msg.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #a7f3d0; }
-
-    .setup-note {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 12.5px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .setup-note.show { display: flex; }
+    .msg.warn { display: block; background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
 
     .footer-links {
-      text-align: center;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
       font-size: 12.5px;
       color: var(--muted);
     }
@@ -173,7 +200,7 @@
 
     @media (max-width: 480px) {
       .card { padding: 18px 16px; }
-      .row-2 { grid-template-columns: 1fr; }
+      .row-2, .demo-btns { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -181,187 +208,342 @@
   <div class="auth-wrap">
     <div class="brand-head">
       <div class="brand-mark">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-1.2 2.5 5.8 3.3-2.5 2.5-2.8-.6-1.4 1.4 3.4 2.1 2.1 3.4 1.4-1.4-.6-2.8 2.5-2.5 3.3 5.8 2.5-1.2c.5-.2.8-.6.7-1.1z"/>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/>
         </svg>
       </div>
       <div>
-        <div class="brand-title">Аэродинамика и динамика полёта</div>
-        <div class="brand-sub">Личный кабинет курсанта / студента</div>
+        <div class="brand-title">Учебная платформа</div>
+        <div class="brand-sub">Личный кабинет курсанта и преподавателя</div>
       </div>
-    </div>
-
-    <div class="setup-note" id="setupNote">
-      <div><b>Supabase не настроен:</b> вставьте <code>url</code> и <code>anonKey</code> в файл <code>supabase-config.js</code>. Пока можно открыть локальный предпросмотр.</div>
-      <button type="button" class="btn-secondary" id="demoBtn">Войти в локальный предпросмотр</button>
     </div>
 
     <div class="card">
       <div class="tabs">
-        <button class="tab-btn active" id="tabLogin" type="button">Вход</button>
-        <button class="tab-btn" id="tabReg" type="button">Регистрация</button>
+        <button class="tab-btn active" type="button" data-tab="login">Вход</button>
+        <button class="tab-btn" type="button" data-tab="register">Регистрация</button>
       </div>
 
-      <div id="statusMsg" class="msg"></div>
+      <div id="status-msg" class="msg"></div>
 
-      <form class="form active" id="loginForm">
+      <!-- Форма входа -->
+      <form id="login-form" class="form active">
         <div class="field">
-          <label for="loginEmail">Электронная почта (Email)</label>
-          <input id="loginEmail" type="email" required placeholder="ivanov@example.ru" autocomplete="email">
+          <label for="login-email">Электронная почта</label>
+          <input id="login-email" type="email" placeholder="cadet@example.com" required autocomplete="email">
         </div>
         <div class="field">
-          <label for="loginPass">Пароль</label>
-          <input id="loginPass" type="password" required minlength="6" placeholder="Минимум 6 символов" autocomplete="current-password">
+          <label for="login-password">Пароль</label>
+          <input id="login-password" type="password" placeholder="Введите пароль" required autocomplete="current-password">
         </div>
-        <button class="btn-primary" id="loginSubmit" type="submit">Войти в кабинет</button>
+        <button id="login-submit" class="btn-primary" type="submit">Войти в кабинет</button>
       </form>
 
-      <form class="form" id="regForm">
+      <!-- Форма регистрации -->
+      <form id="register-form" class="form">
         <div class="field">
-          <label for="regFio">ФИО</label>
-          <input id="regFio" type="text" required placeholder="Иванов Кирилл Алексеевич" autocomplete="name">
+          <label>Тип аккаунта</label>
+          <div class="role-switch">
+            <button type="button" class="role-pill active" data-role="cadet">Курсант</button>
+            <button type="button" class="role-pill" data-role="teacher">Преподаватель</button>
+          </div>
         </div>
-        <div class="row-2">
+
+        <div class="field">
+          <label for="reg-fio">ФИО (полностью)</label>
+          <input id="reg-fio" type="text" placeholder="Иванов Иван Сергеевич" required>
+        </div>
+
+        <div id="cadet-fields" class="row-2">
           <div class="field">
-            <label for="regCourse">Курс</label>
-            <select id="regCourse" required>
+            <label for="reg-course">Курс</label>
+            <select id="reg-course">
               <option value="1 курс">1 курс</option>
               <option value="2 курс" selected>2 курс</option>
               <option value="3 курс">3 курс</option>
               <option value="4 курс">4 курс</option>
+              <option value="5 курс">5 курс</option>
             </select>
           </div>
           <div class="field">
-            <label for="regUnit">Классное отделение</label>
-            <input id="regUnit" type="text" required placeholder="Например: 1553 к.о.">
+            <label for="reg-unit">Классное отделение</label>
+            <input id="reg-unit" type="text" placeholder="Например: 211">
           </div>
         </div>
+
+        <div id="teacher-fields" class="field" style="display:none;">
+          <label for="reg-dept">Кафедра / дисциплина</label>
+          <input id="reg-dept" type="text" placeholder="Например: Кафедра аэродинамики">
+        </div>
+
         <div class="field">
-          <label for="regEmail">Электронная почта (Email)</label>
-          <input id="regEmail" type="email" required placeholder="ivanov@example.ru" autocomplete="email">
+          <label for="reg-email">Электронная почта</label>
+          <input id="reg-email" type="email" placeholder="user@example.com" required autocomplete="email">
         </div>
         <div class="field">
-          <label for="regPass">Пароль</label>
-          <input id="regPass" type="password" required minlength="6" placeholder="Минимум 6 символов" autocomplete="new-password">
+          <label for="reg-password">Пароль (от 6 символов)</label>
+          <input id="reg-password" type="password" minlength="6" placeholder="Придумайте пароль" required autocomplete="new-password">
         </div>
-        <button class="btn-primary" id="regSubmit" type="submit">Зарегистрироваться</button>
+        <button id="reg-submit" class="btn-primary" type="submit">Подать заявку на регистрацию</button>
       </form>
+
+      <div id="demo-box" class="demo-box" style="display:none;">
+        <div class="demo-title">Локальный демо-режим (Supabase ещё не подключён):</div>
+        <div class="demo-btns">
+          <button type="button" id="demo-cadet-btn" class="btn-secondary">Курсант (Демо)</button>
+          <button type="button" id="demo-teacher-btn" class="btn-secondary">Преподаватель (Демо)</button>
+        </div>
+      </div>
     </div>
 
     <div class="footer-links">
-      <a href="index.html">Открыть симулятор без входа →</a>
+      <a href="index.html">3D-лаборатория аэродинамики</a>
+      <a href="Конспект_Аэродинамика_Темы_1-11.pdf" target="_blank">PDF-конспект (Темы 1–11)</a>
     </div>
   </div>
 
   <script src="supabase-config.js"></script>
   <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    import {
+      getSupabaseClient,
+      isSupabaseConfigured,
+      getDemoStore,
+      saveDemoStore,
+      getDemoSessionUser,
+      setDemoSessionUser
+    } from './app-core.js';
 
-    const cfg = window.APP_SUPABASE_CONFIG || {};
-    const isConfigured = cfg.url && cfg.anonKey && !cfg.url.includes('YOUR_PROJECT_ID') && !cfg.anonKey.includes('YOUR_SUPABASE_ANON_KEY');
-    const supabase = isConfigured ? createClient(cfg.url, cfg.anonKey) : null;
+    const msgBox = document.getElementById('status-msg');
+    const loginForm = document.getElementById('login-form');
+    const regForm = document.getElementById('register-form');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const rolePills = document.querySelectorAll('.role-pill');
+    const cadetFields = document.getElementById('cadet-fields');
+    const teacherFields = document.getElementById('teacher-fields');
+    const demoBox = document.getElementById('demo-box');
 
-    const setupNote = document.getElementById('setupNote');
-    if (!isConfigured) setupNote.classList.add('show');
+    let selectedRole = 'cadet';
+    const supabase = getSupabaseClient();
 
-    const statusMsg = document.getElementById('statusMsg');
-    const showMsg = (text, type) => {
-      statusMsg.textContent = text;
-      statusMsg.className = 'msg ' + type;
-    };
-    const clearMsg = () => { statusMsg.className = 'msg'; statusMsg.textContent = ''; };
-
-    const tabLogin = document.getElementById('tabLogin');
-    const tabReg = document.getElementById('tabReg');
-    const loginForm = document.getElementById('loginForm');
-    const regForm = document.getElementById('regForm');
-
-    tabLogin.addEventListener('click', () => {
-      tabLogin.classList.add('active'); tabReg.classList.remove('active');
-      loginForm.classList.add('active'); regForm.classList.remove('active');
-      clearMsg();
-    });
-    tabReg.addEventListener('click', () => {
-      tabReg.classList.add('active'); tabLogin.classList.remove('active');
-      regForm.classList.add('active'); loginForm.classList.remove('active');
-      clearMsg();
-    });
-
-    if (supabase) {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        window.location.href = 'dashboard.html';
-      }
+    function showMsg(text, type = 'error') {
+      msgBox.textContent = text;
+      msgBox.className = 'msg ' + type;
     }
 
-    document.getElementById('demoBtn').addEventListener('click', () => {
-      localStorage.setItem('aero_demo_user', JSON.stringify({
-        full_name: document.getElementById('regFio').value.trim() || 'Курсант (Демо-режим)',
-        course: document.getElementById('regCourse').value || '2 курс',
-        class_unit: document.getElementById('regUnit').value.trim() || '1553 к.о.',
-        email: document.getElementById('loginEmail').value.trim() || 'demo@aero.local'
-      }));
-      window.location.href = 'dashboard.html';
+    function clearMsg() {
+      msgBox.textContent = '';
+      msgBox.className = 'msg';
+    }
+
+    function redirectByRole(role) {
+      window.location.href = role === 'teacher' ? 'teacher.html' : 'dashboard.html';
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearMsg();
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        loginForm.classList.toggle('active', target === 'login');
+        regForm.classList.toggle('active', target === 'register');
+      });
     });
 
+    rolePills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        rolePills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        selectedRole = pill.dataset.role;
+        cadetFields.style.display = selectedRole === 'cadet' ? 'grid' : 'none';
+        teacherFields.style.display = selectedRole === 'teacher' ? 'block' : 'none';
+      });
+    });
+
+    // Автоматический редирект, если пользователь уже вошёл и одобрен
+    async function checkExistingSession() {
+      if (supabase) {
+        const { data } = await supabase.auth.getSession();
+        if (data?.session?.user) {
+          const { data: prof } = await supabase
+            .from('profiles')
+            .select('role, status')
+            .eq('id', data.session.user.id)
+            .maybeSingle();
+          if (prof && prof.status === 'approved') {
+            redirectByRole(prof.role);
+          }
+        }
+      } else {
+        demoBox.style.display = 'flex';
+        const demoUser = getDemoSessionUser();
+        if (demoUser && demoUser.status === 'approved') {
+          redirectByRole(demoUser.role);
+        }
+      }
+    }
+    checkExistingSession();
+
+    // Вход
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearMsg();
-      if (!supabase) return showMsg('Сначала укажите ключи Supabase в supabase-config.js или используйте предпросмотр.', 'error');
-      const btn = document.getElementById('loginSubmit');
-      btn.disabled = true;
-      try {
-        const email = document.getElementById('loginEmail').value.trim();
-        const password = document.getElementById('loginPass').value;
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        localStorage.removeItem('aero_demo_user');
-        window.location.href = 'dashboard.html';
-      } catch (err) {
-        showMsg(err.message || 'Ошибка входа. Проверьте email и пароль.', 'error');
-      } finally {
-        btn.disabled = false;
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      if (!supabase) {
+        const store = getDemoStore();
+        const user = store.profiles.find(p => p.email.toLowerCase() === email && (p.password === password || !p.password));
+        if (!user) {
+          showMsg('Неверный email или пароль (в демо-режиме пароль для готовых аккаунтов: demo).', 'error');
+          return;
+        }
+        if (user.status === 'pending') {
+          showMsg('Ваша заявка на регистрацию ожидает одобрения преподавателем.', 'warn');
+          return;
+        }
+        if (user.status === 'suspended') {
+          showMsg('Ваш аккаунт временно приостановлен преподавателем.', 'error');
+          return;
+        }
+        setDemoSessionUser(user.id);
+        redirectByRole(user.role);
+        return;
       }
+
+      const btn = document.getElementById('login-submit');
+      btn.disabled = true;
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+
+      if (error) {
+        showMsg('Ошибка входа: ' + error.message, 'error');
+        return;
+      }
+
+      const { data: prof, error: profErr } = await supabase
+        .from('profiles')
+        .select('role, status')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+      if (profErr || !prof) {
+        showMsg('Профиль не найден в таблице profiles. Обратитесь к преподавателю.', 'error');
+        await supabase.auth.signOut();
+        return;
+      }
+
+      if (prof.status === 'pending') {
+        await supabase.auth.signOut();
+        showMsg('Ваша заявка на регистрацию ожидает одобрения преподавателем.', 'warn');
+        return;
+      }
+      if (prof.status === 'suspended') {
+        await supabase.auth.signOut();
+        showMsg('Ваш аккаунт временно приостановлен преподавателем.', 'error');
+        return;
+      }
+
+      redirectByRole(prof.role);
     });
 
+    // Регистрация
     regForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearMsg();
-      if (!supabase) return showMsg('Сначала укажите ключи Supabase в supabase-config.js или используйте предпросмотр.', 'error');
-      const btn = document.getElementById('regSubmit');
-      btn.disabled = true;
-      try {
-        const full_name = document.getElementById('regFio').value.trim();
-        const course = document.getElementById('regCourse').value;
-        const class_unit = document.getElementById('regUnit').value.trim();
-        const email = document.getElementById('regEmail').value.trim();
-        const password = document.getElementById('regPass').value;
 
-        const { data, error } = await supabase.auth.signUp({
+      const fullName = document.getElementById('reg-fio').value.trim();
+      const course = selectedRole === 'cadet' ? document.getElementById('reg-course').value : 'Преподаватель';
+      const classUnit = selectedRole === 'cadet'
+        ? document.getElementById('reg-unit').value.trim()
+        : (document.getElementById('reg-dept').value.trim() || 'Кафедра');
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+
+      if (!fullName) {
+        showMsg('Укажите ФИО.', 'error');
+        return;
+      }
+      if (selectedRole === 'cadet' && !classUnit) {
+        showMsg('Укажите классное отделение.', 'error');
+        return;
+      }
+
+      if (!supabase) {
+        const store = getDemoStore();
+        if (store.profiles.some(p => p.email.toLowerCase() === email)) {
+          showMsg('Пользователь с таким email уже существует.', 'error');
+          return;
+        }
+        store.profiles.push({
+          id: 'user-' + Date.now(),
+          full_name: fullName,
+          course,
+          class_unit: classUnit,
           email,
           password,
-          options: { data: { full_name, course, class_unit } }
+          role: selectedRole,
+          status: 'pending',
+          created_at: new Date().toISOString()
         });
-        if (error) throw error;
-
-        if (data.user && data.session) {
-          await supabase.from('profiles').upsert({
-            id: data.user.id,
-            full_name,
-            course,
-            class_unit,
-            email
-          });
-          localStorage.removeItem('aero_demo_user');
-          window.location.href = 'dashboard.html';
-        } else {
-          showMsg('Регистрация выполнена! Подтвердите email по ссылке в письме и войдите.', 'ok');
-        }
-      } catch (err) {
-        showMsg(err.message || 'Не удалось завершить регистрацию.', 'error');
-      } finally {
-        btn.disabled = false;
+        saveDemoStore(store);
+        regForm.reset();
+        showMsg('Заявка отправлена! Преподаватель может одобрить её в своём кабинете во вкладке «Аккаунты».', 'ok');
+        return;
       }
+
+      const btn = document.getElementById('reg-submit');
+      btn.disabled = true;
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+            course,
+            class_unit: classUnit,
+            role: selectedRole
+          }
+        }
+      });
+
+      if (error) {
+        btn.disabled = false;
+        showMsg('Ошибка регистрации: ' + error.message, 'error');
+        return;
+      }
+
+      if (data.user) {
+        const { error: profErr } = await supabase.from('profiles').upsert({
+          id: data.user.id,
+          full_name: fullName,
+          course,
+          class_unit: classUnit,
+          email,
+          role: selectedRole,
+          status: 'pending'
+        });
+        if (profErr) {
+          btn.disabled = false;
+          showMsg('Пользователь создан, но не удалось записать профиль: ' + profErr.message, 'error');
+          return;
+        }
+        await supabase.auth.signOut();
+      }
+
+      btn.disabled = false;
+      regForm.reset();
+      showMsg('Заявка на регистрацию создана! Доступ откроется после одобрения преподавателем.', 'ok');
+    });
+
+    // Демо-вход
+    document.getElementById('demo-cadet-btn').addEventListener('click', () => {
+      setDemoSessionUser('cadet-1');
+      redirectByRole('cadet');
+    });
+    document.getElementById('demo-teacher-btn').addEventListener('click', () => {
+      setDemoSessionUser('teacher-1');
+      redirectByRole('teacher');
     });
   </script>
 </body>
