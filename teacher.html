@@ -2575,6 +2575,68 @@
 
     document.getElementById('teacher-test-search').addEventListener('input', debounce(renderTeacherTests, 120));
 
+    function renderGroupAccessChips(item) {
+      const groups = getGroupsList();
+      const isAll = item.target_type === 'all';
+      const activeUnits = item.target_type === 'class_unit'
+        ? String(item.target_value || '').split(',').map(x => x.trim()).filter(Boolean)
+        : [];
+      return `
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:11.5px; color:var(--muted);">Доступ:</span>
+          <button type="button" class="${isAll ? 'btn-primary' : 'btn-flat'} grp-access-btn" data-id="${escapeHtml(item.id)}" data-grp="__ALL__" style="padding:3px 9px; font-size:11.5px;">${isAll ? '✓ Все' : 'Все'}</button>
+          ${groups.map(g => {
+            const on = activeUnits.includes(g);
+            return `<button type="button" class="${on ? 'btn-primary' : 'btn-flat'} grp-access-btn" data-id="${escapeHtml(item.id)}" data-grp="${escapeHtml(g)}" style="padding:3px 9px; font-size:11.5px;">${on ? '✓ ' : ''}${escapeHtml(g)}</button>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function bindGroupAccessChips(box, rerender) {
+      box.querySelectorAll('.grp-access-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const item = assignments.find(x => x.id === btn.dataset.id);
+          if (!item) return;
+          const grp = btn.dataset.grp;
+          let nextType = 'class_unit';
+          let nextVal = '';
+          if (grp === '__ALL__') {
+            if (item.target_type === 'all') {
+              nextType = 'class_unit';
+              nextVal = '';
+            } else {
+              nextType = 'all';
+              nextVal = 'all';
+            }
+          } else {
+            const cur = item.target_type === 'class_unit'
+              ? String(item.target_value || '').split(',').map(x => x.trim()).filter(Boolean)
+              : [];
+            const idx = cur.indexOf(grp);
+            if (idx >= 0) cur.splice(idx, 1);
+            else cur.push(grp);
+            nextType = 'class_unit';
+            nextVal = cur.join(', ');
+          }
+          item.target_type = nextType;
+          item.target_value = nextVal;
+          rerender();
+          if (aw) {
+            try {
+              await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.assignments, item.id, {
+                target_type: nextType,
+                target_value: nextVal
+              });
+            } catch (e) { alert('Ошибка сохранения доступа: ' + e.message); }
+          } else {
+            const store = getDemoStore();
+            const row = store.assignments.find(x => x.id === item.id);
+            if (row) { row.target_type = nextType; row.target_value = nextVal; saveDemoStore(store); }
+          }
+        });
+      });
+    }
+
     function renderTeacherTests() {
       const fBox = document.getElementById('teacher-subject-filters');
       const subs = ['Все', ...SUBJECTS];
@@ -2622,8 +2684,10 @@
             </div>
             <div class="card-title">${escapeHtml(t.title)}</div>
             <div style="font-size:13px; color:var(--secondary);">Вопросов: ${qCount} · ${escapeHtml(t.description || '')}</div>
+            ${renderGroupAccessChips(t)}
           </div>`;
       }).join('');
+      bindGroupAccessChips(box, renderTeacherTests);
       box.querySelectorAll('.edit-assign-btn').forEach(b => b.addEventListener('click', () => {
         const test = assignments.find(x => x.id === b.dataset.id);
         if (test) startEditTest(test, false);
@@ -2762,8 +2826,10 @@
             </div>
             <div class="card-title">${escapeHtml(hw.title)}</div>
             <div style="font-size:13px; color:var(--secondary);">${escapeHtml(hw.description)}</div>
+            ${renderGroupAccessChips(hw)}
           </div>`;
       }).join('');
+      bindGroupAccessChips(box, renderTeacherHomework);
       box.querySelectorAll('.edit-hw-btn').forEach(b => b.addEventListener('click', () => {
         const hw = assignments.find(x => x.id === b.dataset.id);
         if (hw) startEditHw(hw);
