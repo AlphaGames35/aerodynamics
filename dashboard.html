@@ -879,9 +879,10 @@
 
     <!-- 2. Лекции -->
     <section id="tab-lectures" class="panel">
+      <div class="filter-row" id="lecture-subject-filters"></div>
       <div class="toolbar">
-        <input id="lecture-search" class="search-input" type="search" placeholder="Поиск по темам лекций...">
-        <span style="font-size:12.5px; color:var(--muted);" id="lecture-count-info">Показано 11 тем</span>
+        <input id="lecture-search" class="search-input" type="search" placeholder="Поиск по лекциям и материалам...">
+        <span style="font-size:12.5px; color:var(--muted);" id="lecture-count-info">Показано 0</span>
       </div>
       <div class="lecture-list" id="lecture-list"></div>
     </section>
@@ -898,11 +899,13 @@
 
     <!-- 4. Домашние задания -->
     <section id="tab-homework" class="panel">
+      <div class="filter-row" id="hw-subject-filters"></div>
       <div id="homework-list" class="grid-2"></div>
     </section>
 
     <!-- 5. Мои оценки -->
     <section id="tab-grades" class="panel">
+      <div class="filter-row" id="grade-subject-filters"></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -955,6 +958,9 @@
     let assignments = [];
     let submissions = [];
     let selectedSubject = 'Все';
+    let selectedLectureSubject = 'Все';
+    let selectedHwSubject = 'Все';
+    let selectedGradeSubject = 'Все';
     let activeTestTimer = null;
 
     // Навигация по вкладкам (с поддержкой клавиатуры)
@@ -1108,15 +1114,34 @@
       document.getElementById('stat-pending-sub').textContent = `Не решено: ${totalUnsolved} · На проверке: ${pending.length}`;
     }
 
+    function renderSubjectChipBar(containerId, activeVal, onSelect) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const allSubjects = ['Все', ...new Set([...SUBJECTS, ...assignments.map(a => a.subject).filter(Boolean)])];
+      box.innerHTML = allSubjects.map(sub => `
+        <button type="button" class="chip-btn ${activeVal === sub ? 'active' : ''}" data-sub="${escapeHtml(sub)}">
+          ${escapeHtml(sub)}
+        </button>
+      `).join('');
+      box.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => onSelect(btn.dataset.sub));
+      });
+    }
+
     // Лекции и материалы от преподавателя
     function renderLectures() {
+      renderSubjectChipBar('lecture-subject-filters', selectedLectureSubject, (sub) => {
+        selectedLectureSubject = sub;
+        renderLectures();
+      });
       const q = document.getElementById('lecture-search').value.trim().toLowerCase();
       const coursesList = assignments.filter(a => a.kind === 'course');
       const filtered = coursesList.filter(c =>
-        !q ||
+        (selectedLectureSubject === 'Все' || c.subject === selectedLectureSubject) &&
+        (!q ||
         (c.title || '').toLowerCase().includes(q) ||
         (c.subject || '').toLowerCase().includes(q) ||
-        (c.description || '').toLowerCase().includes(q)
+        (c.description || '').toLowerCase().includes(q))
       );
       document.getElementById('lecture-count-info').textContent = `Показано ${filtered.length} из ${coursesList.length}`;
       const list = document.getElementById('lecture-list');
@@ -1500,10 +1525,14 @@
 
     // Домашние задания
     function renderHomework() {
+      renderSubjectChipBar('hw-subject-filters', selectedHwSubject, (sub) => {
+        selectedHwSubject = sub;
+        renderHomework();
+      });
       const box = document.getElementById('homework-list');
-      const hws = assignments.filter(a => a.kind === 'homework');
+      const hws = assignments.filter(a => a.kind === 'homework' && (selectedHwSubject === 'Все' || a.subject === selectedHwSubject));
       if (!hws.length) {
-        box.innerHTML = `<div class="card"><div class="card-desc">Для вашего отделения пока нет домашних заданий.</div></div>`;
+        box.innerHTML = `<div class="card"><div class="card-desc">По выбранной дисциплине пока нет домашних заданий.</div></div>`;
         return;
       }
 
@@ -1649,12 +1678,21 @@
 
     // Оценки
     function renderGrades() {
+      renderSubjectChipBar('grade-subject-filters', selectedGradeSubject, (sub) => {
+        selectedGradeSubject = sub;
+        renderGrades();
+      });
       const tbody = document.getElementById('grades-tbody');
-      if (!submissions.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Вы ещё не отправляли тесты или домашние задания.</td></tr>`;
+      const filteredSubs = submissions.filter(s => {
+        if (selectedGradeSubject === 'Все') return true;
+        const a = assignments.find(x => x.id === s.assignment_id);
+        return a?.subject === selectedGradeSubject;
+      });
+      if (!filteredSubs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">По выбранной дисциплине пока нет оценок или сданных работ.</td></tr>`;
         return;
       }
-      tbody.innerHTML = submissions.map(s => {
+      tbody.innerHTML = filteredSubs.map(s => {
         const a = assignments.find(x => x.id === s.assignment_id) || {};
         const statusBadge = s.status === 'graded'
           ? `<span class="badge ok">Проверено</span>`
