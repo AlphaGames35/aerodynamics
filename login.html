@@ -589,10 +589,7 @@
             created_at: new Date().toISOString()
           },
           [
-            aw.Permission.read(aw.Role.user(created.$id)),
-            aw.Permission.read(aw.Role.team(aw.cfg.teacherTeamId)),
-            aw.Permission.update(aw.Role.team(aw.cfg.teacherTeamId)),
-            aw.Permission.delete(aw.Role.team(aw.cfg.teacherTeamId))
+            aw.Permission.read(aw.Role.user(created.$id))
           ]
         );
         await aw.account.deleteSession('current').catch(() => {});
