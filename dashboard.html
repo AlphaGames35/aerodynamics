@@ -782,8 +782,8 @@
     <section class="stats-row">
       <div class="stat-card">
         <div class="stat-label">Изучено лекций</div>
-        <div class="stat-val" id="stat-lectures">0 / 11</div>
-        <div class="stat-sub">Темы по аэродинамике</div>
+        <div class="stat-val" id="stat-lectures">0 / 0</div>
+        <div class="stat-sub">Назначенные курсы и лекции</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Средняя оценка</div>
@@ -799,7 +799,7 @@
 
     <nav class="main-tabs" role="tablist" aria-label="Разделы кабинета курсанта">
       <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="courses">Курсы</button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="lectures">Лекции (1–11)</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="lectures">Лекции и материалы</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Тесты по дисциплинам <span
           class="nav-dot-badge" id="badge-tests" style="display:none;">0</span></button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние задания <span
@@ -882,7 +882,7 @@
     import {
       initTheme,
       SUBJECTS,
-      LECTURE_TOPICS,
+      hashStringToInt,
       getAppwriteClient,
       normalizeDoc,
       parseAssignmentDoc,
@@ -1021,7 +1021,9 @@
     }
 
     function renderStats() {
-      document.getElementById('stat-lectures').textContent = `${topicProgress.size} / 11`;
+      const coursesList = assignments.filter(a => a.kind === 'course');
+      const studiedCount = coursesList.filter(c => topicProgress.has(hashStringToInt(c.id))).length;
+      document.getElementById('stat-lectures').textContent = `${studiedCount} / ${coursesList.length}`;
       const graded = submissions.filter(s => s.status === 'graded' && s.grade != null);
       const pending = submissions.filter(s => s.status === 'pending_review');
       const solvedIds = new Set(submissions.map(s => s.assignment_id));
@@ -1047,25 +1049,39 @@
       document.getElementById('stat-pending-sub').textContent = `Не решено: ${totalUnsolved} · На проверке: ${pending.length}`;
     }
 
-    // Лекции
+    // Лекции и материалы от преподавателя
     function renderLectures() {
       const q = document.getElementById('lecture-search').value.trim().toLowerCase();
-      const filtered = LECTURE_TOPICS.filter(t =>
-        !q || t.title.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q)
+      const coursesList = assignments.filter(a => a.kind === 'course');
+      const filtered = coursesList.filter(c =>
+        !q ||
+        (c.title || '').toLowerCase().includes(q) ||
+        (c.subject || '').toLowerCase().includes(q) ||
+        (c.description || '').toLowerCase().includes(q)
       );
-      document.getElementById('lecture-count-info').textContent = `Показано ${filtered.length} из 11`;
+      document.getElementById('lecture-count-info').textContent = `Показано ${filtered.length} из ${coursesList.length}`;
       const list = document.getElementById('lecture-list');
-      list.innerHTML = filtered.map(t => {
-        const done = topicProgress.has(t.id);
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card"><div class="card-desc">Преподаватель ещё не назначил вам лекции или курсы.</div></div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(c => {
+        const topicId = hashStringToInt(c.id);
+        const done = topicProgress.has(topicId);
         return `
-          <div class="lecture-item">
-            <div>
-              <div class="lecture-title">${escapeHtml(t.title)}</div>
-              <div class="lecture-sub">${escapeHtml(t.sub)}</div>
+          <div class="card">
+            <div class="toolbar">
+              <div class="badges">
+                <span class="badge">${escapeHtml(c.subject)}</span>
+                <span class="badge muted">${escapeHtml(c.variant || 'Лекция')}</span>
+              </div>
+              <button class="check-btn ${done ? 'done' : ''}" data-topic="${topicId}" type="button">
+                ${done ? '✓ Изучено' : 'Отметить'}
+              </button>
             </div>
-            <button class="check-btn ${done ? 'done' : ''}" data-topic="${t.id}" type="button">
-              ${done ? '✓ Изучено' : 'Отметить'}
-            </button>
+            <div class="card-title">${escapeHtml(c.title)}</div>
+            <div class="card-desc" style="white-space:pre-line;">${escapeHtml(c.description || '')}</div>
+            ${renderMediaBlock(c.media_type, c.media_url)}
           </div>`;
       }).join('');
 

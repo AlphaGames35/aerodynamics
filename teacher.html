@@ -871,6 +871,7 @@
       <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="accounts">Аккаунты <span
           class="nav-dot-badge" id="badge-pending-acc" style="display:none;">0</span></button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="groups">Группы</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="courses">Курсы и лекции</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Конструктор
         тестов</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние
@@ -1038,6 +1039,86 @@
         </form>
       </div>
       <div id="groups-list" class="grid-2"></div>
+    </section>
+
+    <!-- 1.6 Курсы и лекции -->
+    <section id="tab-courses" class="panel">
+      <div class="card">
+        <div class="toolbar">
+          <div class="card-title" id="course-form-title">Добавить курс или лекцию</div>
+          <button type="button" id="cancel-edit-course-btn" class="btn-flat" style="display:none;">Отмена редактирования</button>
+        </div>
+        <form id="create-course-form" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="grid-3">
+            <div class="field">
+              <label>Дисциплина</label>
+              <select id="c-subject"></select>
+            </div>
+            <div class="field">
+              <label>Тип материала</label>
+              <select id="c-variant">
+                <option value="Лекция">Лекция</option>
+                <option value="Курс">Курс</option>
+                <option value="Методичка">Методичка</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Название</label>
+              <input id="c-title" type="text" placeholder="Например: Основы аэродинамики крыла" required>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label>Кому назначить</label>
+              <select id="c-target-type">
+                <option value="all">Все курсанты</option>
+                <option value="class_unit">Классное отделение (группа)</option>
+                <option value="cadet">Конкретному курсанту</option>
+              </select>
+            </div>
+            <div class="field" id="c-target-wrap" style="display:none;">
+              <label>Отделение / Курсант</label>
+              <select id="c-target-unit" style="display:none;"></select>
+              <select id="c-target-cadet" style="display:none;"></select>
+            </div>
+            <div class="field">
+              <label>Медиа-материал</label>
+              <select id="c-media-type">
+                <option value="none">Без вложения</option>
+                <option value="photo">Фото</option>
+                <option value="audio">Аудио</option>
+                <option value="video">Видео</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="c-media-inputs" class="grid-2" style="display:none;">
+            <div class="field">
+              <label>Ссылка на материал (URL / YouTube)</label>
+              <input id="c-media-url" type="text" placeholder="https://...">
+            </div>
+            <div class="field">
+              <label>Или загрузить файл</label>
+              <input id="c-media-file" type="file">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Содержание лекции / курса</label>
+            <textarea id="c-desc" placeholder="Текст лекции, основные формулы, ссылки на материалы..." required></textarea>
+          </div>
+
+          <div>
+            <button type="submit" id="course-submit-btn" class="btn-primary">Опубликовать курс / лекцию</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Опубликованные курсы и лекции</div>
+        <div id="teacher-courses-list" class="grid-2"></div>
+      </div>
     </section>
 
     <!-- 3. Домашние задания -->
@@ -1387,6 +1468,7 @@
     }
     fillSubjectSelect(document.getElementById('t-subject'));
     fillSubjectSelect(document.getElementById('hw-subject'));
+    fillSubjectSelect(document.getElementById('c-subject'));
 
     document.getElementById('refresh-btn').addEventListener('click', async () => {
       const btn = document.getElementById('refresh-btn');
@@ -1479,6 +1561,7 @@
       populateCadetSelects();
       populateGroupSelects();
       renderGroupsPanel();
+      renderTeacherCourses();
       renderAccounts();
       renderTeacherTests();
       renderTeacherHomework();
@@ -1548,12 +1631,144 @@
       const opts = groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
       const tUnit = document.getElementById('t-target-unit');
       const hwUnit = document.getElementById('hw-target-unit');
+      const cUnit = document.getElementById('c-target-unit');
       const prevT = tUnit.value;
       const prevHw = hwUnit.value;
+      const prevC = cUnit.value;
       tUnit.innerHTML = opts;
       hwUnit.innerHTML = opts;
+      cUnit.innerHTML = opts;
       if (groups.includes(prevT)) tUnit.value = prevT;
       if (groups.includes(prevHw)) hwUnit.value = prevHw;
+      if (groups.includes(prevC)) cUnit.value = prevC;
+
+      const cadets = profiles.filter(p => p.role === 'cadet' && p.status === 'approved');
+      const cOpts = cadets.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.full_name)} (Отд. ${escapeHtml(c.class_unit)})</option>`).join('');
+      document.getElementById('c-target-cadet').innerHTML = cOpts || '<option value="">Нет одобренных курсантов</option>';
+    }
+
+    // Курсы и лекции (создание и редактирование)
+    let editingCourseId = null;
+    let courseMediaFileData = '';
+    const cTargetType = document.getElementById('c-target-type');
+    cTargetType.addEventListener('change', () => {
+      const val = cTargetType.value;
+      const wrap = document.getElementById('c-target-wrap');
+      const uSel = document.getElementById('c-target-unit');
+      const cSel = document.getElementById('c-target-cadet');
+      wrap.style.display = val === 'all' ? 'none' : 'flex';
+      uSel.style.display = val === 'class_unit' ? 'block' : 'none';
+      cSel.style.display = val === 'cadet' ? 'block' : 'none';
+    });
+    const cMediaType = document.getElementById('c-media-type');
+    cMediaType.addEventListener('change', () => {
+      document.getElementById('c-media-inputs').style.display = cMediaType.value === 'none' ? 'none' : 'grid';
+    });
+    document.getElementById('c-media-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        courseMediaFileData = cMediaType.value === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+    function resetCourseForm() {
+      editingCourseId = null;
+      document.getElementById('create-course-form').reset();
+      document.getElementById('course-form-title').textContent = 'Добавить курс или лекцию';
+      document.getElementById('course-submit-btn').textContent = 'Опубликовать курс / лекцию';
+      document.getElementById('cancel-edit-course-btn').style.display = 'none';
+      courseMediaFileData = '';
+      document.getElementById('c-media-inputs').style.display = 'none';
+      document.getElementById('c-target-wrap').style.display = 'none';
+    }
+    document.getElementById('cancel-edit-course-btn').addEventListener('click', resetCourseForm);
+
+    function startEditCourse(c) {
+      editingCourseId = c.id;
+      document.getElementById('course-form-title').textContent = 'Редактирование курса / лекции';
+      document.getElementById('course-submit-btn').textContent = 'Сохранить изменения';
+      document.getElementById('cancel-edit-course-btn').style.display = 'inline-flex';
+      document.getElementById('c-subject').value = c.subject || SUBJECTS[0];
+      document.getElementById('c-variant').value = c.variant || 'Лекция';
+      document.getElementById('c-title').value = c.title || '';
+      cTargetType.value = c.target_type || 'all';
+      cTargetType.dispatchEvent(new Event('change'));
+      if (c.target_type === 'class_unit') document.getElementById('c-target-unit').value = c.target_value || '';
+      if (c.target_type === 'cadet') document.getElementById('c-target-cadet').value = c.target_value || '';
+      cMediaType.value = c.media_type || 'none';
+      cMediaType.dispatchEvent(new Event('change'));
+      courseMediaFileData = '';
+      document.getElementById('c-media-url').value = c.media_url || '';
+      document.getElementById('c-desc').value = c.description || '';
+      document.getElementById('tab-courses').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.getElementById('create-course-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const targetType = cTargetType.value;
+      const targetValue = targetType === 'class_unit'
+        ? document.getElementById('c-target-unit').value
+        : targetType === 'cadet'
+          ? document.getElementById('c-target-cadet').value
+          : '';
+      const wasEditing = Boolean(editingCourseId);
+      const saved = await saveAssignment({
+        kind: 'course',
+        subject: document.getElementById('c-subject').value,
+        title: document.getElementById('c-title').value.trim(),
+        variant: document.getElementById('c-variant').value,
+        description: document.getElementById('c-desc').value.trim(),
+        target_type: targetType,
+        target_value: targetValue,
+        due_date: null,
+        media_type: cMediaType.value,
+        media_url: courseMediaFileData || document.getElementById('c-media-url').value.trim(),
+        questions: [],
+        created_by: currentUser.id
+      }, editingCourseId);
+      if (!saved) return;
+      resetCourseForm();
+      renderAll();
+      showToast(wasEditing ? 'Материал обновлён' : 'Курс / лекция опубликована', 'ok');
+    });
+
+    function renderTeacherCourses() {
+      const box = document.getElementById('teacher-courses-list');
+      const list = assignments.filter(a => a.kind === 'course');
+      if (!list.length) {
+        box.innerHTML = '<div style="color:var(--muted); font-size:13.5px;">Курсов и лекций пока нет.</div>';
+        return;
+      }
+      box.innerHTML = list.map(c => {
+        const targetText = c.target_type === 'all'
+          ? 'Все курсанты'
+          : c.target_type === 'class_unit'
+            ? 'Отделение ' + escapeHtml(c.target_value)
+            : 'Курсант: ' + escapeHtml(profiles.find(p => p.id === c.target_value)?.full_name || '—');
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="badge">${escapeHtml(c.subject)}</span>
+                <span class="badge muted">${escapeHtml(c.variant || 'Лекция')}</span>
+                <span class="badge warn">${targetText}</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-flat edit-course-btn" data-id="${escapeHtml(c.id)}">Редактировать</button>
+                <button type="button" class="btn-danger del-course-btn" data-id="${escapeHtml(c.id)}">Удалить</button>
+              </div>
+            </div>
+            <div class="card-title">${escapeHtml(c.title)}</div>
+            <div style="font-size:13px; color:var(--secondary);">${escapeHtml(c.description || '')}</div>
+          </div>`;
+      }).join('');
+      box.querySelectorAll('.edit-course-btn').forEach(b => b.addEventListener('click', () => {
+        const c = assignments.find(x => x.id === b.dataset.id);
+        if (c) startEditCourse(c);
+      }));
+      box.querySelectorAll('.del-course-btn').forEach(b => b.addEventListener('click', () => deleteAssignment(b.dataset.id)));
     }
 
     document.getElementById('add-group-form').addEventListener('submit', async (e) => {

@@ -56,6 +56,16 @@ export function getAppwriteClient() {
   };
 }
 
+export function hashStringToInt(str) {
+  let h = 2166136261;
+  const s = String(str ?? '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) % 2147483640 + 1;
+}
+
 export function safeJsonParse(val, fallback = []) {
   if (Array.isArray(val)) return val;
   if (typeof val === 'string' && val.trim()) {
