@@ -34,12 +34,25 @@
       padding: 20px 16px;
       line-height: 1.5;
     }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes formReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .auth-wrap {
       width: 100%;
       max-width: 460px;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
     .brand-head {
       display: flex;
@@ -67,6 +80,7 @@
       border-radius: 12px;
       padding: 22px;
       box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
     }
     .tabs {
       display: grid;
@@ -117,7 +131,7 @@
     }
 
     .form { display: none; flex-direction: column; gap: 13px; }
-    .form.active { display: flex; }
+    .form.active { display: flex; animation: formReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
@@ -145,11 +159,12 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
       margin-top: 2px;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22); }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; transform: none; box-shadow: none; }
 
     .demo-box {
       margin-top: 12px;
@@ -182,6 +197,7 @@
       font-size: 13px;
       line-height: 1.45;
       margin-bottom: 12px;
+      animation: formReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .msg.error { display: block; background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
     .msg.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #a7f3d0; }
@@ -198,9 +214,14 @@
     .footer-links a { color: var(--accent); text-decoration: none; font-weight: 500; }
     .footer-links a:hover { text-decoration: underline; }
 
-    @media (max-width: 480px) {
+    @media (max-width: 640px) {
       .card { padding: 18px 16px; }
       .row-2, .demo-btns { grid-template-columns: 1fr; }
+      .field input, .field select { font-size: 16px; min-height: 44px; }
+      .tab-btn, .role-pill, .btn-primary, .btn-secondary { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -219,12 +240,12 @@
     </div>
 
     <div class="card">
-      <div class="tabs">
-        <button class="tab-btn active" type="button" data-tab="login">Вход</button>
-        <button class="tab-btn" type="button" data-tab="register">Регистрация</button>
+      <div class="tabs" role="tablist" aria-label="Вход или регистрация">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="login">Вход</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="register">Регистрация</button>
       </div>
 
-      <div id="status-msg" class="msg"></div>
+      <div id="status-msg" class="msg" aria-live="polite"></div>
 
       <!-- Форма входа -->
       <form id="login-form" class="form active">
@@ -342,8 +363,12 @@
     tabBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         clearMsg();
-        tabBtns.forEach(b => b.classList.remove('active'));
+        tabBtns.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
         const target = btn.dataset.tab;
         loginForm.classList.toggle('active', target === 'login');
         regForm.classList.toggle('active', target === 'register');

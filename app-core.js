@@ -82,13 +82,72 @@ export function compressImageFile(file, maxWidth = 960, quality = 0.76) {
   });
 }
 
-export function readFileAsDataUrl(file) {
+export function readFileAsDataUrl(file, maxBytes = 2.5 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
+    if (file.size > maxBytes) {
+      reject(new Error(`Файл слишком большой (${(file.size / 1024 / 1024).toFixed(1)} МБ). Для локальной загрузки используйте файл до 2.5 МБ или вставьте ссылку (URL).`));
+      return;
+    }
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Ошибка чтения файла'));
     reader.onload = () => resolve(String(reader.result));
     reader.readAsDataURL(file);
   });
+}
+
+export function debounce(fn, delay = 140) {
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+export function renderMediaBlock(mediaType, mediaUrl) {
+  if (!mediaUrl || mediaType === 'none') return '';
+  const url = String(mediaUrl).trim();
+  const safe = escapeHtml(url);
+  if (mediaType === 'photo') {
+    return `<div class="media-box"><img src="${safe}" loading="lazy" alt="Материал к заданию"></div>`;
+  }
+  if (mediaType === 'audio') {
+    return `<div class="media-box"><audio controls preload="metadata" src="${safe}"></audio></div>`;
+  }
+  if (mediaType === 'video') {
+    const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+    if (ytMatch) {
+      return `<div class="media-box"><iframe src="https://www.youtube.com/embed/${escapeHtml(ytMatch[1])}" title="Видеоматериал" style="width:100%; aspect-ratio:16/9; border:0; border-radius:6px;" allowfullscreen loading="lazy"></iframe></div>`;
+    }
+    return `<div class="media-box"><video controls preload="metadata" src="${safe}"></video></div>`;
+  }
+  return '';
+}
+
+export function showToast(message, type = 'ok') {
+  let stack = document.getElementById('app-toast-stack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'app-toast-stack';
+    stack.setAttribute('aria-live', 'polite');
+    stack.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 32px));pointer-events:none;';
+    document.body.appendChild(stack);
+  }
+  const el = document.createElement('div');
+  const bg = type === 'error' ? '#fef2f2' : type === 'warn' ? '#fffbeb' : '#ecfdf5';
+  const fg = type === 'error' ? '#b91c1c' : type === 'warn' ? '#b45309' : '#047857';
+  const bd = type === 'error' ? '#fecaca' : type === 'warn' ? '#fde68a' : '#a7f3d0';
+  el.textContent = message;
+  el.style.cssText = `background:${bg};color:${fg};border:1px solid ${bd};padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(17,24,39,0.12);pointer-events:auto;opacity:0;transform:translateY(12px) scale(0.98);transition:opacity 0.25s cubic-bezier(0.22,1,0.36,1),transform 0.25s cubic-bezier(0.22,1,0.36,1);`;
+  stack.appendChild(el);
+  requestAnimationFrame(() => {
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0) scale(1)';
+  });
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(8px) scale(0.98)';
+    setTimeout(() => el.remove(), 260);
+  }, 3200);
 }
 
 function createInitialDemoStore() {
@@ -307,7 +366,7 @@ function createInitialDemoStore() {
         id: 'sub-demo-1',
         assignment_id: 'test-math-1',
         user_id: 'cadet-2',
-        answers: { q1: [0] },
+        answers: [{ question: 'Чему равна производная функции f(x) = sin(2x)?', type: 'single', chosen: [0] }],
         attachment_url: '',
         auto_score: 1,
         auto_total: 1,
@@ -337,7 +396,13 @@ export function getDemoStore() {
 }
 
 export function saveDemoStore(store) {
-  localStorage.setItem(DEMO_STORE_KEY, JSON.stringify(store));
+  try {
+    localStorage.setItem(DEMO_STORE_KEY, JSON.stringify(store));
+    return true;
+  } catch (err) {
+    showToast('Превышен лимит локального хранилища браузера. Удалите старые медиафайлы или подключите Supabase.', 'error');
+    return false;
+  }
 }
 
 export function getDemoSessionUser() {

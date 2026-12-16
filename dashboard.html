@@ -82,6 +82,23 @@
       gap: 18px;
     }
 
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-flat, .btn-primary, .tab-btn, .chip-btn, .check-btn {
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2); }
+    .btn-flat:hover, .chip-btn:hover, .tab-btn:not(.active):hover { transform: translateY(-1px); }
+    .btn-primary:active, .btn-flat:active, .tab-btn:active, .chip-btn:active, .check-btn:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; transform: none; box-shadow: none; }
+
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -92,7 +109,12 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px 16px;
+      animation: cardRise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .stat-card:nth-child(2) { animation-delay: 0.05s; }
+    .stat-card:nth-child(3) { animation-delay: 0.1s; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05); }
     .stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
     .stat-val { font-size: 20px; font-weight: 700; margin-top: 3px; color: var(--text); }
     .stat-sub { font-size: 12px; color: var(--secondary); margin-top: 2px; }
@@ -103,7 +125,9 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       flex-wrap: wrap;
+      scrollbar-width: none;
     }
+    .main-tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       padding: 8px 15px;
       border-radius: 8px;
@@ -113,15 +137,18 @@
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .tab-btn.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.22);
     }
 
     .panel { display: none; flex-direction: column; gap: 14px; }
-    .panel.active { display: flex; }
+    .panel.active { display: flex; animation: panelReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .card {
@@ -132,7 +159,10 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      animation: cardRise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
+    .card:hover { box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05); border-color: #cbd5e1; }
     .card-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
     .card-desc { font-size: 13.5px; color: var(--secondary); }
 
@@ -305,7 +335,13 @@
       .topbar { padding: 12px 14px; }
       .container { padding: 14px 12px 32px; }
       .stats-row, .grid-2 { grid-template-columns: 1fr; }
-      .search-input { width: 100%; min-width: 0; }
+      .main-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+      .search-input { width: 100%; min-width: 0; font-size: 16px; min-height: 44px; }
+      textarea, input[type="text"] { font-size: 16px; }
+      .btn-primary, .btn-flat, .tab-btn, .chip-btn, .check-btn { min-height: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -348,12 +384,12 @@
       </div>
     </section>
 
-    <nav class="main-tabs">
-      <button class="tab-btn active" type="button" data-tab="courses">Курсы</button>
-      <button class="tab-btn" type="button" data-tab="lectures">Лекции (1–11)</button>
-      <button class="tab-btn" type="button" data-tab="tests">Тесты по дисциплинам</button>
-      <button class="tab-btn" type="button" data-tab="homework">Домашние задания</button>
-      <button class="tab-btn" type="button" data-tab="grades">Мои оценки</button>
+    <nav class="main-tabs" role="tablist" aria-label="Разделы кабинета курсанта">
+      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="courses">Курсы</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="lectures">Лекции (1–11)</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Тесты по дисциплинам</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние задания</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="grades">Мои оценки</button>
     </nav>
 
     <!-- 1. Курсы -->
@@ -433,6 +469,9 @@
       setDemoSessionUser,
       assignmentMatchesCadet,
       compressImageFile,
+      renderMediaBlock,
+      showToast,
+      debounce,
       escapeHtml,
       formatDate
     } from './app-core.js';
@@ -444,13 +483,32 @@
     let submissions = [];
     let selectedSubject = 'Все';
 
-    // Навигация по вкладкам
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    // Навигация по вкладкам (с поддержкой клавиатуры)
+    const allTabs = [...document.querySelectorAll('.tab-btn')];
+    function activateTab(btn) {
+      allTabs.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    }
+    allTabs.forEach((btn, i) => {
+      btn.addEventListener('click', () => activateTab(btn));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = allTabs[(i + 1) % allTabs.length];
+          next.focus();
+          activateTab(next);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = allTabs[(i - 1 + allTabs.length) % allTabs.length];
+          prev.focus();
+          activateTab(prev);
+        }
       });
     });
 
@@ -589,7 +647,7 @@
         });
       });
     }
-    document.getElementById('lecture-search').addEventListener('input', renderLectures);
+    document.getElementById('lecture-search').addEventListener('input', debounce(renderLectures, 120));
 
     // Фильтр дисциплин
     function renderSubjectFilters() {
@@ -607,15 +665,6 @@
           renderTestsList();
         });
       });
-    }
-
-    function renderMediaBlock(mediaType, mediaUrl) {
-      if (!mediaUrl || mediaType === 'none') return '';
-      const safe = escapeHtml(mediaUrl);
-      if (mediaType === 'photo') return `<div class="media-box"><img src="${safe}" alt="Материал к заданию"></div>`;
-      if (mediaType === 'audio') return `<div class="media-box"><audio controls src="${safe}"></audio></div>`;
-      if (mediaType === 'video') return `<div class="media-box"><video controls src="${safe}"></video></div>`;
-      return '';
     }
 
     function renderTestsList() {
@@ -796,7 +845,14 @@
           graded_at: needsReview ? null : new Date().toISOString()
         };
 
-        await saveSubmission(newSub);
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        const ok = await saveSubmission(newSub);
+        if (!ok) {
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        }
+        showToast(needsReview ? 'Работа отправлена на проверку' : `Тест завершён! Оценка: ${computedGrade}`, 'ok');
         renderAll();
         runnerView.innerHTML = `
           <div class="notice">
@@ -862,10 +918,12 @@
           e.preventDefault();
           const text = form.querySelector('textarea[name="hw_text"]').value.trim();
           if (!text && !photoData) {
-            alert('Добавьте текст ответа или прикрепите фото работы.');
+            showToast('Добавьте текст ответа или прикрепите фото работы.', 'warn');
             return;
           }
-          await saveSubmission({
+          const btn = form.querySelector('button[type="submit"]');
+          if (btn) btn.disabled = true;
+          const ok = await saveSubmission({
             assignment_id: form.dataset.id,
             user_id: currentUser.id,
             answers: [{ type: 'homework', text, photo: photoData }],
@@ -878,6 +936,7 @@
             submitted_at: new Date().toISOString(),
             graded_at: null
           });
+          if (ok) showToast('Домашнее задание отправлено на проверку', 'ok');
           renderAll();
         });
       });
@@ -885,14 +944,21 @@
 
     async function saveSubmission(payload) {
       if (supabase) {
-        const { data } = await supabase.from('submissions').insert(payload).select().single();
+        const { data, error } = await supabase.from('submissions').insert(payload).select().single();
+        if (error) {
+          showToast('Ошибка отправки: ' + error.message, 'error');
+          return false;
+        }
         if (data) submissions.unshift(data);
+        return true;
       } else {
         const store = getDemoStore();
         const rec = { id: 'sub-' + Date.now(), ...payload };
         store.submissions.unshift(rec);
-        saveDemoStore(store);
+        const ok = saveDemoStore(store);
+        if (!ok) return false;
         submissions.unshift(rec);
+        return true;
       }
     }
 

@@ -94,6 +94,26 @@
       gap: 18px;
     }
 
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-flat, .btn-primary, .btn-ok, .btn-warn, .btn-danger, .tab-btn, .chip-btn {
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2); }
+    .btn-flat:hover, .btn-ok:hover, .btn-warn:hover, .btn-danger:hover, .chip-btn:hover, .tab-btn:not(.active):hover { transform: translateY(-1px); }
+    .btn-primary:active, .btn-flat:active, .btn-ok:active, .btn-warn:active, .btn-danger:active, .tab-btn:active, .chip-btn:active { transform: scale(0.98); }
+
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -104,7 +124,13 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px 16px;
+      animation: cardRise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .stat-card:nth-child(2) { animation-delay: 0.04s; }
+    .stat-card:nth-child(3) { animation-delay: 0.08s; }
+    .stat-card:nth-child(4) { animation-delay: 0.12s; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05); }
     .stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
     .stat-val { font-size: 20px; font-weight: 700; margin-top: 3px; color: var(--text); }
     .stat-sub { font-size: 12px; color: var(--secondary); margin-top: 2px; }
@@ -115,7 +141,9 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       flex-wrap: wrap;
+      scrollbar-width: none;
     }
+    .main-tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       padding: 8px 15px;
       border-radius: 8px;
@@ -125,15 +153,18 @@
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .tab-btn.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.22);
     }
 
     .panel { display: none; flex-direction: column; gap: 14px; }
-    .panel.active { display: flex; }
+    .panel.active { display: flex; animation: panelReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     .card {
       background: var(--surface);
@@ -143,7 +174,10 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      animation: cardRise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
+    .card:hover { box-shadow: 0 6px 18px rgba(17, 24, 39, 0.05); border-color: #cbd5e1; }
     .card-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -222,7 +256,7 @@
       overflow: hidden;
       border: 1px solid var(--border);
     }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .thumb-img {
       max-width: 240px;
@@ -231,29 +265,55 @@
       border: 1px solid var(--border);
       cursor: zoom-in;
       display: block;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .thumb-img:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
 
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.72);
+      background: rgba(17, 24, 39, 0.74);
       z-index: 1000;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-backdrop img { max-width: 95vw; max-height: 90vh; border-radius: 10px; background: #fff; }
+    .modal-backdrop.open { display: flex; animation: panelReveal 0.2s ease both; }
+    .modal-backdrop img { max-width: 95vw; max-height: 88vh; border-radius: 10px; background: #fff; animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .modal-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
 
     @media (max-width: 860px) {
       .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
-    @media (max-width: 520px) {
+    @media (max-width: 640px) {
       .topbar { padding: 12px 14px; }
       .container { padding: 14px 12px 32px; }
       .stats-row { grid-template-columns: 1fr; }
+      .main-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+      .field input, .field select, .field textarea, #acc-search { font-size: 16px; min-height: 44px; }
+      .btn-primary, .btn-flat, .btn-ok, .btn-warn, .btn-danger, .tab-btn, .chip-btn { min-height: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -302,12 +362,12 @@
       </div>
     </section>
 
-    <nav class="main-tabs">
-      <button class="tab-btn active" type="button" data-tab="accounts">Аккаунты</button>
-      <button class="tab-btn" type="button" data-tab="tests">Конструктор тестов</button>
-      <button class="tab-btn" type="button" data-tab="homework">Домашние задания</button>
-      <button class="tab-btn" type="button" data-tab="review">Проверка и оценки</button>
-      <button class="tab-btn" type="button" data-tab="stats">Статистика</button>
+    <nav class="main-tabs" role="tablist" aria-label="Разделы кабинета преподавателя">
+      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="accounts">Аккаунты</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Конструктор тестов</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние задания</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="review">Проверка и оценки</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="stats">Статистика</button>
     </nav>
 
     <!-- 1. Аккаунты -->
@@ -551,7 +611,8 @@
     </section>
   </main>
 
-  <div id="img-modal" class="modal-backdrop">
+  <div id="img-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+    <button type="button" id="img-modal-close" class="modal-close" aria-label="Закрыть просмотр">×</button>
     <img id="img-modal-src" src="" alt="Просмотр фото">
   </div>
 
@@ -566,6 +627,8 @@
       setDemoSessionUser,
       compressImageFile,
       readFileAsDataUrl,
+      showToast,
+      debounce,
       escapeHtml,
       formatDate
     } from './app-core.js';
@@ -582,22 +645,44 @@
     let teacherSubjectFilter = 'Все';
     let draftQuestions = [];
 
-    // Модальное окно для фото
+    // Модальное окно для фото (клик по фону, крестик или Escape)
     const imgModal = document.getElementById('img-modal');
     const imgModalSrc = document.getElementById('img-modal-src');
-    imgModal.addEventListener('click', () => imgModal.classList.remove('open'));
-    window.openPhotoModal = (src) => {
+    function closePhotoModal() { imgModal.classList.remove('open'); }
+    function openPhotoModal(src) {
       imgModalSrc.src = src;
       imgModal.classList.add('open');
-    };
+    }
+    imgModal.addEventListener('click', (e) => { if (e.target === imgModal) closePhotoModal(); });
+    document.getElementById('img-modal-close').addEventListener('click', closePhotoModal);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && imgModal.classList.contains('open')) closePhotoModal(); });
 
-    // Вкладки
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    // Вкладки (с поддержкой клавиатуры)
+    const allTabs = [...document.querySelectorAll('.tab-btn')];
+    function activateTab(btn) {
+      allTabs.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    }
+    allTabs.forEach((btn, i) => {
+      btn.addEventListener('click', () => activateTab(btn));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = allTabs[(i + 1) % allTabs.length];
+          next.focus();
+          activateTab(next);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prev = allTabs[(i - 1 + allTabs.length) % allTabs.length];
+          prev.focus();
+          activateTab(prev);
+        }
       });
     });
 
@@ -722,7 +807,7 @@
         renderAccounts();
       });
     });
-    document.getElementById('acc-search').addEventListener('input', renderAccounts);
+    document.getElementById('acc-search').addEventListener('input', debounce(renderAccounts, 120));
 
     function renderAccounts() {
       const q = document.getElementById('acc-search').value.trim().toLowerCase();
@@ -792,6 +877,12 @@
               await supabase.from('profiles').update({ role: target.role === 'cadet' ? 'teacher' : 'cadet' }).eq('id', id);
             }
             await loadData();
+            showToast(
+              act === 'approve' ? 'Аккаунт одобрен' :
+              act === 'suspend' ? 'Аккаунт приостановлен' :
+              act === 'delete' ? 'Аккаунт удалён' : 'Роль обновлена',
+              act === 'delete' ? 'warn' : 'ok'
+            );
           } else {
             const store = getDemoStore();
             if (act === 'delete') {
@@ -806,6 +897,12 @@
             }
             saveDemoStore(store);
             await loadData();
+            showToast(
+              act === 'approve' ? 'Аккаунт одобрен' :
+              act === 'suspend' ? 'Аккаунт приостановлен' :
+              act === 'delete' ? 'Аккаунт удалён' : 'Роль обновлена',
+              act === 'delete' ? 'warn' : 'ok'
+            );
           }
           renderAll();
         });
@@ -821,6 +918,7 @@
       const sel = document.getElementById('t-target-cadet');
       wrap.style.display = val === 'all' ? 'none' : 'flex';
       inp.style.display = val === 'class_unit' ? 'block' : 'none';
+      inp.required = val === 'class_unit';
       sel.style.display = val === 'cadet' ? 'block' : 'none';
     });
 
@@ -925,8 +1023,12 @@
         if (!f) return;
         const idx = Number(inp.dataset.idx);
         const mt = draftQuestions[idx].media_type;
-        draftQuestions[idx].media_url = mt === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
-        renderDraftQuestions();
+        try {
+          draftQuestions[idx].media_url = mt === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
+          renderDraftQuestions();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
       }));
       box.querySelectorAll('.q-opt-inp').forEach(i => i.addEventListener('input', () => {
         draftQuestions[Number(i.dataset.idx)].options[Number(i.dataset.oi)] = i.value;
@@ -960,13 +1062,17 @@
     document.getElementById('t-media-file').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      testMediaFileData = tMediaType.value === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
+      try {
+        testMediaFileData = tMediaType.value === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     });
 
     document.getElementById('create-test-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!draftQuestions.length) {
-        alert('Добавьте хотя бы один вопрос.');
+        showToast('Добавьте хотя бы один вопрос.', 'warn');
         return;
       }
       const targetType = tTargetType.value;
@@ -1001,6 +1107,7 @@
       addDraftQuestion();
       await loadData();
       renderAll();
+      showToast('Тест опубликован', 'ok');
     });
 
     async function saveAssignment(payload) {
@@ -1086,7 +1193,11 @@
     document.getElementById('hw-media-file').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      hwMediaFileData = hwMediaType.value === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
+      try {
+        hwMediaFileData = hwMediaType.value === 'photo' ? await compressImageFile(f) : await readFileAsDataUrl(f);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     });
 
     document.getElementById('create-hw-form').addEventListener('submit', async (e) => {
@@ -1119,6 +1230,7 @@
       document.getElementById('hw-media-inputs').style.display = 'none';
       await loadData();
       renderAll();
+      showToast('Домашнее задание выдано', 'ok');
     });
 
     function renderTeacherHomework() {
@@ -1169,12 +1281,13 @@
       box.innerHTML = list.map(s => {
         const cadet = profiles.find(p => p.id === s.user_id) || {};
         const assign = assignments.find(a => a.id === s.assignment_id) || {};
-        const ansHtml = (s.answers || []).map((a, i) => `
+        const answersArr = Array.isArray(s.answers) ? s.answers : [];
+        const ansHtml = answersArr.map((a, i) => `
           <div style="padding:8px 10px; background:var(--subtle); border-radius:7px; font-size:13px;">
             ${a.question ? `<div><b>${i + 1}. ${escapeHtml(a.question)}</b></div>` : ''}
             ${a.text ? `<div style="margin-top:4px;">Ответ: ${escapeHtml(a.text)}</div>` : ''}
             ${a.chosen ? `<div style="margin-top:4px; color:var(--secondary);">Выбранные варианты: ${a.chosen.map(x => x + 1).join(', ')}</div>` : ''}
-            ${a.photo ? `<div style="margin-top:6px;"><img class="thumb-img" src="${escapeHtml(a.photo)}" onclick="openPhotoModal(this.src)" alt="Фото ответа"></div>` : ''}
+            ${a.photo ? `<div style="margin-top:6px;"><img class="thumb-img" tabindex="0" loading="lazy" src="${escapeHtml(a.photo)}" alt="Фото ответа"></div>` : ''}
           </div>`).join('');
 
         return `
@@ -1192,8 +1305,8 @@
             <div class="card-title">${escapeHtml(assign.title || 'Работа')}</div>
             ${s.auto_total ? `<div style="font-size:13px; color:var(--secondary);">Автопроверка тестовой части: <b>${s.auto_score} / ${s.auto_total}</b></div>` : ''}
             <div style="display:flex; flex-direction:column; gap:8px;">${ansHtml}</div>
-            ${s.attachment_url && !(s.answers || []).some(a => a.photo === s.attachment_url)
-              ? `<img class="thumb-img" src="${escapeHtml(s.attachment_url)}" onclick="openPhotoModal(this.src)" alt="Прикреплённое фото">`
+            ${s.attachment_url && !answersArr.some(a => a.photo === s.attachment_url)
+              ? `<img class="thumb-img" tabindex="0" loading="lazy" src="${escapeHtml(s.attachment_url)}" alt="Прикреплённое фото">`
               : ''}
             <form class="grade-form" data-id="${escapeHtml(s.id)}" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
               <select name="grade" style="padding:7px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;">
@@ -1207,6 +1320,16 @@
             </form>
           </div>`;
       }).join('');
+
+      box.querySelectorAll('.thumb-img').forEach(img => {
+        img.addEventListener('click', () => openPhotoModal(img.src));
+        img.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPhotoModal(img.src);
+          }
+        });
+      });
 
       box.querySelectorAll('.grade-form').forEach(form => {
         form.addEventListener('submit', async (e) => {
@@ -1236,6 +1359,7 @@
           }
           await loadData();
           renderAll();
+          showToast(`Оценка ${grade} выставлена`, 'ok');
         });
       });
     }
