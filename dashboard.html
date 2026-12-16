@@ -946,6 +946,7 @@
     let selectedLectureSubject = 'Все';
     let selectedHwSubject = 'Все';
     let selectedGradeSubject = 'Все';
+    let groupCoursesMap = {};
     let activeTestTimer = null;
 
     // Навигация по вкладкам (с поддержкой клавиатуры)
@@ -1016,7 +1017,12 @@
             ])
           ]);
           topicProgress = new Set((progRes.documents || []).filter(r => r.completed).map(r => r.topic_id));
-          assignments = (assignRes.documents || []).map(parseAssignmentDoc).filter(a => assignmentMatchesCadet(a, currentUser));
+          const rawAssign = (assignRes.documents || []).map(parseAssignmentDoc);
+          const reg = rawAssign.find(a => a.kind === 'group_registry');
+          if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
+            try { groupCoursesMap = JSON.parse(reg.description); } catch {}
+          }
+          assignments = rawAssign.filter(a => assignmentMatchesCadet(a, currentUser));
           submissions = (subsRes.documents || []).map(parseSubmissionDoc);
         } catch {
           window.location.href = 'login.html';
@@ -1035,6 +1041,10 @@
         currentUser = demo;
         document.getElementById('mode-label').textContent = 'Демо-режим (локально)';
         const store = getDemoStore();
+        const reg = (store.assignments || []).find(a => a.kind === 'group_registry');
+        if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
+          try { groupCoursesMap = JSON.parse(reg.description); } catch {}
+        }
         topicProgress = new Set(store.topic_progress.filter(r => r.user_id === currentUser.id && r.completed).map(r => r.topic_id));
         assignments = store.assignments.filter(a => assignmentMatchesCadet(a, currentUser));
         submissions = store.submissions.filter(s => s.user_id === currentUser.id);
@@ -1116,7 +1126,10 @@
     }
 
     function getUnlockedSubjects() {
-      return new Set(assignments.filter(a => a.kind === 'course' && a.variant === 'Курс').map(a => a.subject));
+      const unit = String(currentUser?.class_unit || '').trim();
+      const fromGroup = Array.isArray(groupCoursesMap[unit]) ? groupCoursesMap[unit] : [];
+      const fromCourseItems = assignments.filter(a => a.kind === 'course' && a.variant === 'Курс').map(a => a.subject);
+      return new Set([...fromGroup, ...fromCourseItems]);
     }
 
     function renderCoursesSummary() {
@@ -1273,6 +1286,10 @@
             }
           } else {
             const store = getDemoStore();
+        const reg = (store.assignments || []).find(a => a.kind === 'group_registry');
+        if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
+          try { groupCoursesMap = JSON.parse(reg.description); } catch {}
+        }
             const idx = store.topic_progress.findIndex(r => r.user_id === currentUser.id && r.topic_id === topicId);
             if (idx >= 0) store.topic_progress[idx].completed = next;
             else store.topic_progress.push({ user_id: currentUser.id, topic_id: topicId, completed: next, updated_at: new Date().toISOString() });
@@ -1740,6 +1757,10 @@
         }
       } else {
         const store = getDemoStore();
+        const reg = (store.assignments || []).find(a => a.kind === 'group_registry');
+        if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
+          try { groupCoursesMap = JSON.parse(reg.description); } catch {}
+        }
         const rec = { id: 'sub-' + Date.now(), ...payload };
         store.submissions.unshift(rec);
         const ok = saveDemoStore(store);

@@ -1923,10 +1923,54 @@
       }
     });
 
+    function getGroupCoursesMap() {
+      const reg = assignments.find(a => a.kind === 'group_registry');
+      if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
+        try { return JSON.parse(reg.description); } catch {}
+      }
+      return {};
+    }
+
+    async function saveGroupCoursesMap(map) {
+      const jsonStr = JSON.stringify(map || {});
+      const existing = assignments.find(a => a.kind === 'group_registry');
+      if (aw) {
+        try {
+          if (existing) {
+            const doc = await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.assignments, existing.id, {
+              description: jsonStr
+            });
+            const idx = assignments.findIndex(a => a.id === existing.id);
+            if (idx >= 0) assignments[idx] = parseAssignmentDoc(doc);
+          } else {
+            await saveGroupsList(getGroupsList());
+            return saveGroupCoursesMap(map);
+          }
+        } catch (err) {
+          showToast('Ошибка сохранения курсов группы: ' + (err?.message || ''), 'error');
+          return false;
+        }
+      } else {
+        const store = getDemoStore();
+        let rec = store.assignments.find(a => a.kind === 'group_registry');
+        if (!rec) {
+          rec = { id: 'groups_registry', kind: 'group_registry', subject: 'Система', title: 'Список отделений', target_type: 'all', questions: getGroupsList(), description: jsonStr };
+          store.assignments.push(rec);
+        } else {
+          rec.description = jsonStr;
+        }
+        saveDemoStore(store);
+        assignments = store.assignments;
+      }
+      return true;
+    }
+
     function renderGroupsPanel() {
       const box = document.getElementById('groups-list');
       const groups = getGroupsList();
       const cadets = profiles.filter(p => p.role === 'cadet');
+      const coursesMap = getGroupCoursesMap();
+
       box.innerHTML = groups.map(g => {
         const members = cadets.filter(c => String(c.class_unit || '').trim() === g);
         const membersHtml = members.length
@@ -1939,6 +1983,12 @@
               </div>`).join('')
           : `<div style="font-size:13px; color:var(--muted);">В этой группе пока нет курсантов.</div>`;
 
+        const activeSubjs = new Set(Array.isArray(coursesMap[g]) ? coursesMap[g] : []);
+        const subjChips = SUBJECTS.map(s => {
+          const on = activeSubjs.has(s);
+          return `<button type="button" class="gp-chip grp-subj-btn ${on ? 'selected' : ''}" data-group="${escapeHtml(g)}" data-subj="${escapeHtml(s)}">${on ? '✓ ' : ''}${escapeHtml(s)}</button>`;
+        }).join('');
+
         return `
           <div class="card">
             <div class="toolbar">
@@ -1949,8 +1999,28 @@
               <button type="button" class="btn-danger del-group-btn" data-group="${escapeHtml(g)}">Удалить</button>
             </div>
             <div style="display:flex; flex-direction:column; gap:6px;">${membersHtml}</div>
+            <div style="padding-top:8px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:6px;">
+              <div style="font-size:12px; font-weight:600; color:var(--muted);">Доступные курсы (дисциплины) для группы:</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">${subjChips}</div>
+            </div>
           </div>`;
       }).join('');
+
+      box.querySelectorAll('.grp-subj-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const g = btn.dataset.group;
+          const s = btn.dataset.subj;
+          const map = getGroupCoursesMap();
+          const arr = new Set(Array.isArray(map[g]) ? map[g] : []);
+          if (arr.has(s)) arr.delete(s);
+          else arr.add(s);
+          map[g] = [...arr];
+          if (await saveGroupCoursesMap(map)) {
+            renderGroupsPanel();
+            showToast(`Курсы для отделения ${g} обновлены`, 'ok');
+          }
+        });
+      });
 
       box.querySelectorAll('.del-group-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
