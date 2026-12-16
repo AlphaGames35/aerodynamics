@@ -1178,11 +1178,34 @@
                 <button type="button" class="rte-btn" data-cmd="bold" title="Жирный"><b>Ж</b></button>
                 <button type="button" class="rte-btn" data-cmd="italic" title="Курсив"><i>К</i></button>
                 <button type="button" class="rte-btn" data-cmd="underline" title="Подчёркнутый"><u>Ч</u></button>
+                <button type="button" class="rte-btn" data-cmd="strikeThrough" title="Зачёркнутый"><s>S</s></button>
+                <button type="button" class="rte-btn" data-cmd="subscript" title="Подстрочный (x₂)">x₂</button>
+                <button type="button" class="rte-btn" data-cmd="superscript" title="Надстрочный (x²)">x²</button>
                 <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="H2">H2</button>
                 <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="H3">H3</button>
+                <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="H4">H4</button>
+                <button type="button" class="rte-btn" data-cmd="justifyLeft" title="По левому краю">⬅</button>
+                <button type="button" class="rte-btn" data-cmd="justifyCenter" title="По центру">⬌</button>
+                <button type="button" class="rte-btn" data-cmd="justifyRight" title="По правому краю">➡</button>
                 <button type="button" class="rte-btn" data-cmd="insertUnorderedList">• Список</button>
                 <button type="button" class="rte-btn" data-cmd="insertOrderedList">1. Список</button>
                 <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="BLOCKQUOTE">Цитата</button>
+                <button type="button" class="rte-btn" data-cmd="insertHorizontalRule" title="Разделитель">—</button>
+                <label class="rte-btn" title="Цвет текста" style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">🎨<input type="color" value="#60a5fa" onchange="document.getElementById('c-editor').focus(); document.execCommand('foreColor', false, this.value);" style="width:18px; height:18px; border:0; padding:0; background:none; cursor:pointer;"></label>
+                <label class="rte-btn" title="Выделение цветом" style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">🖍<input type="color" value="#1e3a8a" onchange="document.getElementById('c-editor').focus(); document.execCommand('hiliteColor', false, this.value);" style="width:18px; height:18px; border:0; padding:0; background:none; cursor:pointer;"></label>
+                <button type="button" class="rte-btn" onclick="const r=prompt('Строк:',3); const c=prompt('Столбцов:',3); if(r>0&&c>0){let h='<table style=\'width:100%;border-collapse:collapse;margin:8px 0;\'>'; for(let i=0;i<r;i++){h+='<tr>'; for(let j=0;j<c;j++){const t=i===0?'th':'td'; h+=`<${t} style=\'border:1px solid var(--border);padding:6px;\'>${i===0?'Заголовок':'Текст'}</${t}>`;} h+='</tr>';} h+='</table><p></p>'; document.getElementById('c-editor').focus(); document.execCommand('insertHTML', false, h);}">📊 Таблица</button>
+                <button type="button" class="rte-btn" onclick="document.getElementById('c-editor').focus(); document.execCommand('insertHTML', false, '<div style=\'padding:10px 14px;border-left:3px solid #3b82f6;background:var(--subtle);border-radius:6px;margin:8px 0;\'><b>💡 Важно:</b> введите текст примечания...</div><p></p>');">💡 Блок</button>
+                <button type="button" class="rte-btn" onclick="document.getElementById('c-editor').focus(); document.execCommand('insertHTML', false, '<p style=\'font-family:monospace;padding:8px 12px;background:var(--subtle);border:1px solid var(--border);border-radius:6px;\'>M = V / a</p>');">∑ Формула</button>
+                <select class="rte-btn" onchange="if(this.value){document.getElementById('c-editor').focus(); document.execCommand('insertText', false, this.value + ' '); this.value='';}" title="Вставить иконку">
+                  <option value="">😊 Иконка</option>
+                  <option value="📐">📐 Чертёж</option>
+                  <option value="📘">📘 Учебник</option>
+                  <option value="✈️">✈️ Самолёт</option>
+                  <option value="⚠️">⚠️ Важно</option>
+                  <option value="✅">✅ Готово</option>
+                  <option value="❓">❓ Вопрос</option>
+                  <option value="📖">📖 Методичка</option>
+                </select>
                 <button type="button" class="rte-btn" id="rte-link-btn">🔗 Ссылка</button>
                 <button type="button" class="rte-btn" id="rte-img-btn">📷 Вставить фото</button>
                 <button type="button" class="rte-btn" data-cmd="removeFormat">Очистить</button>
