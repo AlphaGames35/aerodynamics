@@ -1191,6 +1191,7 @@
 
       <div class="card">
         <div class="card-title">Опубликованные курсы и лекции</div>
+        <div id="teacher-courses-filters" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
         <div id="teacher-courses-list" class="grid-2"></div>
       </div>
     </section>
@@ -1833,9 +1834,25 @@
       showToast(wasEditing ? 'Материал обновлён' : 'Курс / лекция опубликована', 'ok');
     });
 
+    let teacherCourseSubject = 'Все';
     function renderTeacherCourses() {
       const box = document.getElementById('teacher-courses-list');
-      const list = assignments.filter(a => a.kind === 'course');
+      const fBox = document.getElementById('teacher-courses-filters');
+      const allCourses = assignments.filter(a => a.kind === 'course');
+      if (fBox) {
+        const subs = ['Все', ...new Set([...SUBJECTS, ...allCourses.map(c => c.subject).filter(Boolean)])];
+        fBox.innerHTML = subs.map(s => `
+          <button type="button" class="${teacherCourseSubject === s ? 'btn-primary' : 'btn-flat'} tc-sub-chip" data-sub="${escapeHtml(s)}" style="padding:5px 12px; font-size:12.5px;">
+            ${escapeHtml(s)}
+          </button>`).join('');
+        fBox.querySelectorAll('.tc-sub-chip').forEach(btn => btn.addEventListener('click', () => {
+          teacherCourseSubject = btn.dataset.sub;
+          renderTeacherCourses();
+        }));
+      }
+      const list = teacherCourseSubject === 'Все'
+        ? allCourses
+        : allCourses.filter(c => c.subject === teacherCourseSubject);
       if (!list.length) {
         box.innerHTML = '<div style="color:var(--muted); font-size:13.5px;">Курсов и лекций пока нет.</div>';
         return;
