@@ -194,6 +194,27 @@
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(29, 78, 216, 0.22);
     }
+    .nav-dot-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      margin-left: 7px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+    }
+    .tab-btn.active .nav-dot-badge {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: none;
+    }
 
     .panel { display: none; flex-direction: column; gap: 14px; }
     .panel.active { display: flex; animation: panelReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -466,10 +487,10 @@
     </section>
 
     <nav class="main-tabs" role="tablist" aria-label="Разделы кабинета преподавателя">
-      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="accounts">Аккаунты</button>
+      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="accounts">Аккаунты <span class="nav-dot-badge" id="badge-pending-acc" style="display:none;">0</span></button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="tests">Конструктор тестов</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="homework">Домашние задания</button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="review">Проверка и оценки</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="review">Проверка и оценки <span class="nav-dot-badge" id="badge-review" style="display:none;">0</span></button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="stats">Статистика</button>
     </nav>
 
@@ -1032,6 +1053,13 @@
       document.getElementById('stat-cadets').textContent = String(cadets.length);
       document.getElementById('stat-units-sub').textContent = `Отделений: ${units.size}`;
       document.getElementById('stat-avg').textContent = avg;
+
+      const badgeAcc = document.getElementById('badge-pending-acc');
+      const badgeReview = document.getElementById('badge-review');
+      badgeAcc.textContent = String(pendingAcc);
+      badgeAcc.style.display = pendingAcc > 0 ? 'inline-flex' : 'none';
+      badgeReview.textContent = String(reviewCount);
+      badgeReview.style.display = reviewCount > 0 ? 'inline-flex' : 'none';
     }
 
     function populateCadetSelects() {
