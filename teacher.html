@@ -2966,7 +2966,7 @@
                 <span class="badge">${escapeHtml(assign.subject || 'Предмет')}</span>
                 <span class="badge muted">${escapeHtml(cadet.full_name || 'Курсант')} (Отд. ${escapeHtml(cadet.class_unit || '—')})</span>
                 ${s.status === 'graded'
-            ? `<span class="badge ok">Оценка: ${s.grade}</span>`
+            ? gradeBadgeHtml(s.grade)
             : '<span class="badge warn">На проверке</span>'}
               </div>
               <span style="font-size:12px; color:var(--muted);">${formatDate(s.submitted_at)}</span>
@@ -2984,6 +2984,18 @@
       box.querySelectorAll('.open-review-btn').forEach(btn => {
         btn.addEventListener('click', () => openReviewModal(btn.dataset.id));
       });
+    }
+
+    function gradeBadgeHtml(g) {
+      const n = Number(g);
+      const map = {
+        5: { bg: 'rgba(34,197,94,0.16)', bd: 'rgba(34,197,94,0.5)', fg: '#22c55e' },
+        4: { bg: 'rgba(59,130,246,0.16)', bd: 'rgba(59,130,246,0.5)', fg: '#60a5fa' },
+        3: { bg: 'rgba(245,158,11,0.16)', bd: 'rgba(245,158,11,0.5)', fg: '#fbbf24' },
+        2: { bg: 'rgba(239,68,68,0.16)', bd: 'rgba(239,68,68,0.5)', fg: '#f87171' }
+      };
+      const st = map[n] || map[3];
+      return `<span class="badge" style="background:${st.bg}; border:1px solid ${st.bd}; color:${st.fg}; font-size:13.5px; font-weight:700; padding:4px 11px;">Оценка: ${n}</span>`;
     }
 
     function openReviewModal(subId) {
@@ -3058,7 +3070,7 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span class="badge">${escapeHtml(assign.subject || 'Предмет')}</span>
               <span class="badge muted">${escapeHtml(cadet.full_name || 'Курсант')} (Отд. ${escapeHtml(cadet.class_unit || '—')})</span>
-              ${s.status === 'graded' ? `<span class="badge ok">Оценка: ${s.grade}</span>` : '<span class="badge warn">На проверке</span>'}
+              ${s.status === 'graded' ? gradeBadgeHtml(s.grade) : '<span class="badge warn">На проверке</span>'}
             </div>
             <button type="button" class="btn-flat" id="close-review-modal" style="padding:5px 10px;">✕ Закрыть</button>
           </div>
