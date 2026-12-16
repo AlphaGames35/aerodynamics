@@ -1,6 +1,11 @@
 // Общее ядро платформы: Appwrite Web SDK + локальный Демо-режим (localStorage)
 import { Client, Account, Databases, Storage, Teams, ID, Query, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@16/+esm';
 
+export const DEFAULT_GROUPS = [
+  '1551', '1552', '1553', '1554',
+  '1661', '1662', '1663', '1664'
+];
+
 export const SUBJECTS = [
   'Аэродинамика',
   'Информатика',
@@ -519,7 +524,7 @@ export function setDemoSessionUser(userId) {
 }
 
 export function assignmentMatchesCadet(assignment, profile) {
-  if (!assignment) return false;
+  if (!assignment || assignment.kind === 'group_registry') return false;
   if (assignment.target_type === 'all') return true;
   if (assignment.target_type === 'class_unit') {
     return String(assignment.target_value || '').trim().toLowerCase() === String(profile.class_unit || '').trim().toLowerCase();
