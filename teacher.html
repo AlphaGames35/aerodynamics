@@ -1019,7 +1019,7 @@
               <div class="step-title"><span class="step-num">2</span> Назначение, таймер и медиа-материалы</div>
             </div>
             <div class="grid-3">
-              <div class="field">
+              <div class="field" style="display:none;">
                 <label>Кому назначить</label>
                 <select id="t-target-type">
                   <option value="all">Все курсанты</option>
@@ -1075,9 +1075,12 @@
           <div class="builder-step">
             <div class="step-head">
               <div class="step-title"><span class="step-num">3</span> Вопросы и задания теста</div>
-              <button type="button" class="btn-flat" id="add-question-btn">+ Добавить вопрос</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-flat" id="toggle-questions-btn" onclick="const qc=document.getElementById('questions-container'); const ab=document.getElementById('add-question-btn'); const open=qc.style.display==='none'; qc.style.display=open?'flex':'none'; ab.style.display=open?'inline-flex':'none'; this.textContent=open?'Скрыть вопросы':'Показать / редактировать вопросы';">Показать / редактировать вопросы</button>
+                <button type="button" class="btn-flat" id="add-question-btn" style="display:none;">+ Добавить вопрос</button>
+              </div>
             </div>
-            <div id="questions-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+            <div id="questions-container" style="display:none; flex-direction:column; gap:12px;"></div>
           </div>
 
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
