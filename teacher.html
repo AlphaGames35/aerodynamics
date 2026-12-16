@@ -2470,7 +2470,12 @@
       document.getElementById('t-max-attempts').value = String(settings.max_attempts ?? 1);
       document.getElementById('t-shuffle').checked = Boolean(settings.shuffle);
 
-      draftQuestions = JSON.parse(JSON.stringify(getTestQuestions(test)));
+      const rawQs = Array.isArray(test.questions)
+        ? test.questions
+        : (typeof test.questions === 'string'
+          ? (() => { try { const p = JSON.parse(test.questions); return Array.isArray(p) ? p : (p?.questions || []); } catch { return []; } })()
+          : getTestQuestions(test));
+      draftQuestions = JSON.parse(JSON.stringify(Array.isArray(rawQs) && rawQs.length ? rawQs : getTestQuestions(test)));
       if (!draftQuestions.length) addDraftQuestion();
       else renderDraftQuestions();
 
