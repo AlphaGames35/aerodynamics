@@ -145,7 +145,7 @@
 
     .btn-flat:hover {
       background: var(--subtle);
-      border-color: var(--accent);
+      border-color: #71717a;
     }
 
     .btn-primary {
@@ -561,7 +561,7 @@
 
     .opt-label:hover {
       background: var(--subtle);
-      border-color: var(--accent);
+      border-color: #71717a;
     }
 
     input[type="radio"],
@@ -920,7 +920,7 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
-      if (aw) await aw.account.deleteSession('current').catch(() => {});
+      if (aw) await aw.account.deleteSession('current').catch(() => { });
       else setDemoSessionUser(null);
       window.location.href = 'login.html';
     });
@@ -931,7 +931,7 @@
           const user = await aw.account.get();
           const prof = normalizeDoc(await aw.databases.getDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, user.$id));
           if (!prof || prof.status !== 'approved') {
-            await aw.account.deleteSession('current').catch(() => {});
+            await aw.account.deleteSession('current').catch(() => { });
             window.location.href = 'login.html';
             return;
           }
