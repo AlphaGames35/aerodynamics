@@ -759,6 +759,53 @@
     <img id="img-modal-src" src="" alt="Просмотр фото">
   </div>
 
+  <div id="acc-edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Редактирование аккаунта">
+    <div class="card" style="width:100%; max-width:460px; animation:modalPop 0.24s cubic-bezier(0.22,1,0.36,1) both;">
+      <div class="toolbar">
+        <div class="card-title">Редактирование аккаунта</div>
+        <button type="button" id="acc-edit-close" class="btn-flat">Закрыть</button>
+      </div>
+      <form id="acc-edit-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="edit-acc-id">
+        <div class="field">
+          <label>ФИО</label>
+          <input id="edit-acc-fio" type="text" required>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Курс / Должность</label>
+            <input id="edit-acc-course" type="text" placeholder="Например: 2 курс" required>
+          </div>
+          <div class="field">
+            <label>Классное отделение / Кафедра</label>
+            <input id="edit-acc-unit" type="text" placeholder="Например: 1553" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Роль</label>
+            <select id="edit-acc-role">
+              <option value="cadet">Курсант</option>
+              <option value="teacher">Преподаватель</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Статус</label>
+            <select id="edit-acc-status">
+              <option value="approved">Одобрен</option>
+              <option value="pending">Ожидает одобрения</option>
+              <option value="suspended">Приостановлен</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:4px;">
+          <button type="button" id="acc-edit-cancel" class="btn-flat">Отмена</button>
+          <button type="submit" class="btn-primary">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="supabase-config.js"></script>
   <script type="module">
     import {
@@ -808,7 +855,56 @@
     }
     imgModal.addEventListener('click', (e) => { if (e.target === imgModal) closePhotoModal(); });
     document.getElementById('img-modal-close').addEventListener('click', closePhotoModal);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && imgModal.classList.contains('open')) closePhotoModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (imgModal.classList.contains('open')) closePhotoModal();
+        if (accEditModal.classList.contains('open')) closeAccEditModal();
+      }
+    });
+
+    // Модальное окно редактирования аккаунта
+    const accEditModal = document.getElementById('acc-edit-modal');
+    function closeAccEditModal() { accEditModal.classList.remove('open'); }
+    function openAccEditModal(profile) {
+      document.getElementById('edit-acc-id').value = profile.id;
+      document.getElementById('edit-acc-fio').value = profile.full_name || '';
+      document.getElementById('edit-acc-course').value = profile.course || '';
+      document.getElementById('edit-acc-unit').value = profile.class_unit || '';
+      document.getElementById('edit-acc-role').value = profile.role || 'cadet';
+      document.getElementById('edit-acc-status').value = profile.status || 'approved';
+      accEditModal.classList.add('open');
+    }
+    accEditModal.addEventListener('click', (e) => { if (e.target === accEditModal) closeAccEditModal(); });
+    document.getElementById('acc-edit-close').addEventListener('click', closeAccEditModal);
+    document.getElementById('acc-edit-cancel').addEventListener('click', closeAccEditModal);
+
+    document.getElementById('acc-edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-acc-id').value;
+      const updates = {
+        full_name: document.getElementById('edit-acc-fio').value.trim(),
+        course: document.getElementById('edit-acc-course').value.trim(),
+        class_unit: document.getElementById('edit-acc-unit').value.trim(),
+        role: document.getElementById('edit-acc-role').value,
+        status: document.getElementById('edit-acc-status').value
+      };
+      if (supabase) {
+        const { error } = await supabase.from('profiles').update(updates).eq('id', id);
+        if (error) {
+          showToast('Ошибка обновления: ' + error.message, 'error');
+          return;
+        }
+      } else {
+        const store = getDemoStore();
+        const rec = store.profiles.find(x => x.id === id);
+        if (rec) Object.assign(rec, updates);
+        saveDemoStore(store);
+      }
+      closeAccEditModal();
+      await loadData();
+      renderAll();
+      showToast('Данные аккаунта обновлены', 'ok');
+    });
 
     // Вкладки (с поддержкой клавиатуры)
     const allTabs = [...document.querySelectorAll('.tab-btn')];
@@ -1001,6 +1097,7 @@
             <td>${stBadge}</td>
             <td>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-flat acc-edit-btn" data-id="${escapeHtml(p.id)}">Редактировать</button>
                 ${p.status !== 'approved' ? `<button type="button" class="btn-ok acc-action" data-act="approve" data-id="${escapeHtml(p.id)}">Одобрить</button>` : ''}
                 ${p.status === 'approved' && !isSelf ? `<button type="button" class="btn-warn acc-action" data-act="suspend" data-id="${escapeHtml(p.id)}">Приостановить</button>` : ''}
                 ${!isSelf ? `<button type="button" class="btn-flat acc-action" data-act="toggle-role" data-id="${escapeHtml(p.id)}">${p.role === 'cadet' ? '→ Преподаватель' : '→ Курсант'}</button>` : ''}
@@ -1009,6 +1106,13 @@
             </td>
           </tr>`;
       }).join('');
+
+      tbody.querySelectorAll('.acc-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = profiles.find(x => x.id === btn.dataset.id);
+          if (target) openAccEditModal(target);
+        });
+      });
 
       tbody.querySelectorAll('.acc-action').forEach(btn => {
         btn.addEventListener('click', async () => {
