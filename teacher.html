@@ -675,6 +675,13 @@
             <textarea id="hw-desc" placeholder="Опишите задание, требования к оформлению и что прикрепить (например, фото тетради)..." required></textarea>
           </div>
 
+          <div class="field">
+            <label style="display:flex; align-items:center; gap:9px; cursor:pointer;">
+              <input id="hw-allow-photo" type="checkbox" checked style="width:17px;">
+              <span>Разрешить курсанту прикреплять фото выполненного задания</span>
+            </label>
+          </div>
+
           <div>
             <button type="submit" id="hw-submit-btn" class="btn-primary">Выдать домашнее задание</button>
           </div>
@@ -767,6 +774,8 @@
       getTestQuestions,
       getTestSettings,
       packTestQuestions,
+      getHomeworkSettings,
+      packHomeworkSettings,
       downloadCsv,
       showToast,
       debounce,
@@ -1461,6 +1470,7 @@
       document.getElementById('hw-media-inputs').style.display = 'none';
       hwTargetType.value = 'class_unit';
       hwTargetType.dispatchEvent(new Event('change'));
+      document.getElementById('hw-allow-photo').checked = true;
     }
 
     document.getElementById('cancel-edit-hw-btn').addEventListener('click', resetHwForm);
@@ -1482,6 +1492,7 @@
       hwMediaFileData = '';
       document.getElementById('hw-media-url').value = hw.media_url || '';
       document.getElementById('hw-desc').value = hw.description || '';
+      document.getElementById('hw-allow-photo').checked = getHomeworkSettings(hw).allow_photo;
       document.getElementById('tab-homework').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -1506,7 +1517,7 @@
         due_date: document.getElementById('hw-due').value || null,
         media_type: hwMediaType.value,
         media_url: hwMediaFileData || document.getElementById('hw-media-url').value.trim(),
-        questions: [],
+        questions: packHomeworkSettings({ allow_photo: document.getElementById('hw-allow-photo').checked }),
         created_by: currentUser.id
       }, editingHwId);
 
@@ -1525,6 +1536,7 @@
       }
       box.innerHTML = hws.map(hw => {
         const count = submissions.filter(s => s.assignment_id === hw.id).length;
+        const allowPhoto = getHomeworkSettings(hw).allow_photo;
         return `
           <div class="card">
             <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">
@@ -1532,6 +1544,7 @@
                 <span class="badge">${escapeHtml(hw.subject)}</span>
                 <span class="badge muted">${escapeHtml(hw.variant || '')}</span>
                 ${hw.due_date ? `<span class="badge warn">Срок: ${formatDate(hw.due_date)}</span>` : ''}
+                <span class="badge ${allowPhoto ? 'muted' : 'warn'}">${allowPhoto ? '📷 С фото' : 'Только текст'}</span>
                 <span class="badge ok">Сдали: ${count}</span>
               </div>
               <div style="display:flex; gap:6px;">

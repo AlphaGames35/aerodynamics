@@ -519,6 +519,7 @@
       compressImageFile,
       getTestQuestions,
       getTestSettings,
+      getHomeworkSettings,
       renderMediaBlock,
       showToast,
       debounce,
@@ -1011,6 +1012,7 @@
 
       box.innerHTML = hws.map(hw => {
         const sub = submissions.find(s => s.assignment_id === hw.id);
+        const allowPhoto = getHomeworkSettings(hw).allow_photo;
         const statusHtml = !sub
           ? `<span class="badge warn">Не сдано</span>`
           : sub.status === 'graded'
@@ -1022,17 +1024,20 @@
             <div class="badges">
               <span class="badge">${escapeHtml(hw.subject)}</span>
               ${hw.due_date ? `<span class="badge muted">Срок: ${formatDate(hw.due_date)}</span>` : ''}
+              <span class="badge muted">${allowPhoto ? '📷 Можно прикрепить фото' : 'Только текстовый ответ'}</span>
               ${statusHtml}
             </div>
             <div class="card-title">${escapeHtml(hw.title)}</div>
             <div class="card-desc">${escapeHtml(hw.description)}</div>
             ${renderMediaBlock(hw.media_type, hw.media_url)}
             ${sub?.teacher_comment ? `<div style="font-size:12.5px; color:var(--ok);">Комментарий: ${escapeHtml(sub.teacher_comment)}</div>` : ''}
-            <form class="hw-submit-form" data-id="${escapeHtml(hw.id)}" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
-              <textarea name="hw_text" placeholder="Ответ или комментарий к выполненному заданию..."></textarea>
-              <label style="font-size:12px; font-weight:600; color:var(--secondary);">Прикрепить фото выполненного задания:</label>
-              <input type="file" accept="image/*" class="hw-photo-input">
-              <div class="hw-prev"></div>
+            <form class="hw-submit-form" data-id="${escapeHtml(hw.id)}" data-allow-photo="${allowPhoto ? '1' : '0'}" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+              <textarea name="hw_text" placeholder="${allowPhoto ? 'Ответ или комментарий к выполненному заданию...' : 'Введите текстовый ответ на задание...'}" ${allowPhoto ? '' : 'required'}></textarea>
+              ${allowPhoto ? `
+                <label style="font-size:12px; font-weight:600; color:var(--secondary);">Прикрепить фото выполненного задания:</label>
+                <input type="file" accept="image/*" class="hw-photo-input">
+                <div class="hw-prev"></div>
+              ` : ''}
               <button type="submit" class="btn-primary">${sub ? 'Отправить повторно' : 'Отправить на проверку'}</button>
             </form>
           </div>`;
@@ -1042,12 +1047,14 @@
         let photoData = '';
         const fileInp = form.querySelector('.hw-photo-input');
         const prev = form.querySelector('.hw-prev');
-        fileInp.addEventListener('change', async () => {
-          const f = fileInp.files?.[0];
-          if (!f) return;
-          photoData = await compressImageFile(f);
-          prev.innerHTML = `<img class="preview-img" src="${photoData}" alt="Фото ДЗ">`;
-        });
+        if (fileInp && prev) {
+          fileInp.addEventListener('change', async () => {
+            const f = fileInp.files?.[0];
+            if (!f) return;
+            photoData = await compressImageFile(f);
+            prev.innerHTML = `<img class="preview-img" src="${photoData}" alt="Фото ДЗ">`;
+          });
+        }
         form.addEventListener('submit', async (e) => {
           e.preventDefault();
           const text = form.querySelector('textarea[name="hw_text"]').value.trim();

@@ -500,6 +500,17 @@ export function packTestQuestions(questions, settings = {}) {
   return clean;
 }
 
+export function getHomeworkSettings(hw) {
+  const raw = Array.isArray(hw?.questions) ? hw.questions : [];
+  const meta = raw.find(q => q._hw_meta);
+  if (!meta) return { allow_photo: true };
+  return { allow_photo: Boolean(meta.allow_photo) };
+}
+
+export function packHomeworkSettings(settings = {}) {
+  return [{ _hw_meta: true, allow_photo: Boolean(settings.allow_photo) }];
+}
+
 export function downloadCsv(filename, rows) {
   const escapeCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const csv = '\uFEFF' + rows.map(r => r.map(escapeCell).join(';')).join('\r\n');
