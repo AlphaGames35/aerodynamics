@@ -437,6 +437,24 @@
       color: var(--secondary);
       border-color: var(--border);
     }
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      letter-spacing: 0.01em;
+    }
+    .grade-5 { background: #dcfce7; color: #15803d; border-color: #22c55e; }
+    .grade-4 { background: #dbeafe; color: #1d4ed8; border-color: #3b82f6; }
+    .grade-3 { background: #fef3c7; color: #b45309; border-color: #f59e0b; }
+    .grade-2 { background: #fee2e2; color: #b91c1c; border-color: #ef4444; }
+    [data-theme="dark"] .grade-5 { background: #052e16; color: #4ade80; border-color: #16a34a; }
+    [data-theme="dark"] .grade-4 { background: #172554; color: #60a5fa; border-color: #2563eb; }
+    [data-theme="dark"] .grade-3 { background: #451a03; color: #fbbf24; border-color: #d97706; }
+    [data-theme="dark"] .grade-2 { background: #450a0a; color: #f87171; border-color: #dc2626; }
 
     .filter-row {
       display: flex;
@@ -1134,8 +1152,10 @@
         const sub = submissions.find(s => s.assignment_id === t.id);
         let statusBadge = `<span class="badge muted">Не пройден</span>`;
         if (sub) {
+          const g = sub.grade;
+          const gCls = g === 5 ? 'grade-5' : g === 4 ? 'grade-4' : g === 3 ? 'grade-3' : g === 2 ? 'grade-2' : 'grade-4';
           statusBadge = sub.status === 'graded'
-            ? `<span class="badge ok">Оценка: ${sub.grade ?? `${sub.auto_score}/${sub.auto_total}`}</span>`
+            ? `<span class="grade-badge ${gCls}">Оценка: ${g ?? `${sub.auto_score}/${sub.auto_total}`}</span>`
             : `<span class="badge warn">На проверке</span>`;
         }
         const targetBadge = t.target_type === 'cadet'
@@ -1400,10 +1420,12 @@
       box.innerHTML = hws.map(hw => {
         const sub = submissions.find(s => s.assignment_id === hw.id);
         const allowPhoto = getHomeworkSettings(hw).allow_photo;
+        const g = sub?.grade;
+        const gCls = g === 5 ? 'grade-5' : g === 4 ? 'grade-4' : g === 3 ? 'grade-3' : g === 2 ? 'grade-2' : 'grade-4';
         const statusHtml = !sub
           ? `<span class="badge warn">Не сдано</span>`
           : sub.status === 'graded'
-            ? `<span class="badge ok">Оценка: ${sub.grade}</span>`
+            ? `<span class="grade-badge ${gCls}">Оценка: ${sub.grade}</span>`
             : `<span class="badge warn">На проверке</span>`;
 
         const ansObj = Array.isArray(sub?.answers) ? sub.answers[0] : null;
