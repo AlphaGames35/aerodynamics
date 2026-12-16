@@ -1203,13 +1203,18 @@
       const q = document.getElementById('lecture-search').value.trim().toLowerCase();
       const unlocked = getUnlockedSubjects();
       const coursesList = assignments.filter(a => a.kind === 'course' && unlocked.has(a.subject));
-      const filtered = coursesList.filter(c =>
+      const sortByNum = (a, b) => {
+        const na = Number((String(a.title || '').match(/(\d+)/) || [])[1] || 999);
+        const nb = Number((String(b.title || '').match(/(\d+)/) || [])[1] || 999);
+        return na !== nb ? na - nb : String(a.title || '').localeCompare(String(b.title || ''), 'ru');
+      };
+      const filtered = [...coursesList].filter(c =>
         (selectedLectureSubject === 'Все' || c.subject === selectedLectureSubject) &&
         (!q ||
         (c.title || '').toLowerCase().includes(q) ||
         (c.subject || '').toLowerCase().includes(q) ||
         (c.description || '').toLowerCase().includes(q))
-      );
+      ).sort(sortByNum);
       document.getElementById('lecture-count-info').textContent = `Показано ${filtered.length} из ${coursesList.length}`;
       const list = document.getElementById('lecture-list');
       const coursesBox = document.getElementById('cadet-courses-list');

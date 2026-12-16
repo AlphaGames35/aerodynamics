@@ -1850,9 +1850,14 @@
           renderTeacherCourses();
         }));
       }
-      const list = teacherCourseSubject === 'Все'
+      const sortByNum = (a, b) => {
+        const na = Number((String(a.title || '').match(/(\d+)/) || [])[1] || 999);
+        const nb = Number((String(b.title || '').match(/(\d+)/) || [])[1] || 999);
+        return na !== nb ? na - nb : String(a.title || '').localeCompare(String(b.title || ''), 'ru');
+      };
+      const list = (teacherCourseSubject === 'Все'
         ? allCourses
-        : allCourses.filter(c => c.subject === teacherCourseSubject);
+        : allCourses.filter(c => c.subject === teacherCourseSubject)).slice().sort(sortByNum);
       if (!list.length) {
         box.innerHTML = '<div style="color:var(--muted); font-size:13.5px;">Курсов и лекций пока нет.</div>';
         return;
