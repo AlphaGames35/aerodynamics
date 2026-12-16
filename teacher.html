@@ -1405,6 +1405,13 @@
             window.location.href = 'dashboard.html';
             return;
           }
+          const myTeams = await aw.teams.list();
+          const inTeacherTeam = (myTeams.teams || []).some(t => t.$id === aw.cfg.teacherTeamId);
+          if (!inTeacherTeam) {
+            showToast('Доступ в кабинет преподавателя требует членства в команде teachers в Appwrite.', 'error');
+            window.location.href = 'dashboard.html';
+            return;
+          }
           currentUser = prof;
           document.getElementById('mode-label').textContent = 'Appwrite Cloud · Преподаватель';
         } catch {

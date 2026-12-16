@@ -1,5 +1,5 @@
 // Общее ядро платформы: Appwrite Web SDK + локальный Демо-режим (localStorage)
-import { Client, Account, Databases, Storage, ID, Query, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@16/+esm';
+import { Client, Account, Databases, Storage, Teams, ID, Query, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@16/+esm';
 
 export const SUBJECTS = [
   'Аэродинамика',
@@ -42,6 +42,7 @@ export function getAppwriteClient() {
     account: new Account(client),
     databases: new Databases(client),
     storage: new Storage(client),
+    teams: new Teams(client),
     cfg,
     ID,
     Query,
