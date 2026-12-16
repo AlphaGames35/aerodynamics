@@ -537,7 +537,9 @@ export function assignmentMatchesCadet(assignment, profile) {
   if (!assignment || assignment.kind === 'group_registry') return false;
   if (assignment.target_type === 'all') return true;
   if (assignment.target_type === 'class_unit') {
-    return String(assignment.target_value || '').trim().toLowerCase() === String(profile.class_unit || '').trim().toLowerCase();
+    const unit = String(profile.class_unit || '').trim().toLowerCase();
+    const targets = String(assignment.target_value || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    return targets.includes(unit);
   }
   if (assignment.target_type === 'cadet') {
     return assignment.target_value === profile.id;

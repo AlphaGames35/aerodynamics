@@ -572,6 +572,33 @@
       color: #ffffff;
       border-color: var(--text);
     }
+    .group-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+    }
+    .gp-chip {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .gp-chip:hover { border-color: #71717a; transform: translateY(-1px); }
+    .gp-chip.selected {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
     [data-theme="dark"] .chip-btn.active {
       background: #e4e4e7;
       color: #18181b;
@@ -958,7 +985,7 @@
               </div>
               <div class="field" id="t-target-wrap" style="display:none;">
                 <label id="t-target-label">Отделение / Курсант</label>
-                <select id="t-target-unit" style="display:none;"></select>
+                <div id="t-target-unit" class="group-picker" style="display:none;"></div>
                 <select id="t-target-cadet" style="display:none;"></select>
               </div>
               <div class="field">
@@ -1079,7 +1106,7 @@
             </div>
             <div class="field" id="c-target-wrap" style="display:none;">
               <label>Отделение / Курсант</label>
-              <select id="c-target-unit" style="display:none;"></select>
+              <div id="c-target-unit" class="group-picker" style="display:none;"></div>
               <select id="c-target-cadet" style="display:none;"></select>
             </div>
             <div class="field">
@@ -1145,7 +1172,7 @@
             </div>
             <div class="field" id="hw-target-wrap">
               <label id="hw-target-label">Номер отделения</label>
-              <select id="hw-target-unit" required></select>
+              <div id="hw-target-unit" class="group-picker"></div>
               <select id="hw-target-cadet" style="display:none;"></select>
             </div>
           </div>
@@ -1626,21 +1653,39 @@
       return true;
     }
 
-    function populateGroupSelects() {
+    function renderGroupPicker(containerId, selectedArr = []) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
       const groups = getGroupsList();
-      const opts = groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
-      const tUnit = document.getElementById('t-target-unit');
-      const hwUnit = document.getElementById('hw-target-unit');
-      const cUnit = document.getElementById('c-target-unit');
-      const prevT = tUnit.value;
-      const prevHw = hwUnit.value;
-      const prevC = cUnit.value;
-      tUnit.innerHTML = opts;
-      hwUnit.innerHTML = opts;
-      cUnit.innerHTML = opts;
-      if (groups.includes(prevT)) tUnit.value = prevT;
-      if (groups.includes(prevHw)) hwUnit.value = prevHw;
-      if (groups.includes(prevC)) cUnit.value = prevC;
+      const selSet = new Set((selectedArr || []).map(x => String(x).trim()).filter(Boolean));
+      box.innerHTML = groups.map(g => {
+        const isSel = selSet.has(g);
+        return `<button type="button" class="gp-chip ${isSel ? 'selected' : ''}" data-group="${escapeHtml(g)}">${isSel ? '✓ ' : ''}${escapeHtml(g)}</button>`;
+      }).join('') + `<button type="button" class="gp-chip gp-all-btn" style="opacity:0.8;">${selSet.size === groups.length ? 'Снять все' : 'Выбрать все'}</button>`;
+
+      box.querySelectorAll('.gp-chip[data-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const g = btn.dataset.group;
+          if (selSet.has(g)) selSet.delete(g);
+          else selSet.add(g);
+          renderGroupPicker(containerId, [...selSet]);
+        });
+      });
+      box.querySelector('.gp-all-btn')?.addEventListener('click', () => {
+        renderGroupPicker(containerId, selSet.size === groups.length ? [] : groups);
+      });
+    }
+
+    function getSelectedGroups(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return [];
+      return [...box.querySelectorAll('.gp-chip.selected[data-group]')].map(b => b.dataset.group);
+    }
+
+    function populateGroupSelects() {
+      renderGroupPicker('t-target-unit', getSelectedGroups('t-target-unit'));
+      renderGroupPicker('hw-target-unit', getSelectedGroups('hw-target-unit'));
+      renderGroupPicker('c-target-unit', getSelectedGroups('c-target-unit'));
 
       const cadets = profiles.filter(p => p.role === 'cadet' && p.status === 'approved');
       const cOpts = cadets.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.full_name)} (Отд. ${escapeHtml(c.class_unit)})</option>`).join('');
@@ -1657,7 +1702,7 @@
       const uSel = document.getElementById('c-target-unit');
       const cSel = document.getElementById('c-target-cadet');
       wrap.style.display = val === 'all' ? 'none' : 'flex';
-      uSel.style.display = val === 'class_unit' ? 'block' : 'none';
+      uSel.style.display = val === 'class_unit' ? 'flex' : 'none';
       cSel.style.display = val === 'cadet' ? 'block' : 'none';
     });
     const cMediaType = document.getElementById('c-media-type');
@@ -1695,7 +1740,7 @@
       document.getElementById('c-title').value = c.title || '';
       cTargetType.value = c.target_type || 'all';
       cTargetType.dispatchEvent(new Event('change'));
-      if (c.target_type === 'class_unit') document.getElementById('c-target-unit').value = c.target_value || '';
+      if (c.target_type === 'class_unit') renderGroupPicker('c-target-unit', String(c.target_value || '').split(','));
       if (c.target_type === 'cadet') document.getElementById('c-target-cadet').value = c.target_value || '';
       cMediaType.value = c.media_type || 'none';
       cMediaType.dispatchEvent(new Event('change'));
@@ -1709,10 +1754,14 @@
       e.preventDefault();
       const targetType = cTargetType.value;
       const targetValue = targetType === 'class_unit'
-        ? document.getElementById('c-target-unit').value
+        ? getSelectedGroups('c-target-unit').join(', ')
         : targetType === 'cadet'
           ? document.getElementById('c-target-cadet').value
           : '';
+      if (targetType === 'class_unit' && !targetValue) {
+        showToast('Выберите хотя бы одно отделение.', 'warn');
+        return;
+      }
       const wasEditing = Boolean(editingCourseId);
       const saved = await saveAssignment({
         kind: 'course',
@@ -1997,7 +2046,7 @@
       const inp = document.getElementById('t-target-unit');
       const sel = document.getElementById('t-target-cadet');
       wrap.style.display = val === 'all' ? 'none' : 'flex';
-      inp.style.display = val === 'class_unit' ? 'block' : 'none';
+      inp.style.display = val === 'class_unit' ? 'flex' : 'none';
       inp.required = val === 'class_unit';
       sel.style.display = val === 'cadet' ? 'block' : 'none';
     });
@@ -2175,7 +2224,7 @@
       testMediaFileData = '';
       document.getElementById('t-media-inputs').style.display = 'none';
       document.getElementById('t-target-wrap').style.display = 'none';
-      document.getElementById('t-target-unit').required = false;
+      renderGroupPicker('t-target-unit', []);
       document.getElementById('t-time-limit').value = '0';
       document.getElementById('t-max-attempts').value = '1';
       document.getElementById('t-shuffle').checked = false;
@@ -2204,7 +2253,7 @@
 
       tTargetType.value = test.target_type || 'all';
       tTargetType.dispatchEvent(new Event('change'));
-      if (test.target_type === 'class_unit') document.getElementById('t-target-unit').value = test.target_value || '';
+      if (test.target_type === 'class_unit') renderGroupPicker('t-target-unit', String(test.target_value || '').split(','));
       if (test.target_type === 'cadet') document.getElementById('t-target-cadet').value = test.target_value || '';
 
       tMediaType.value = test.media_type || 'none';
@@ -2232,10 +2281,14 @@
       }
       const targetType = tTargetType.value;
       const targetValue = targetType === 'class_unit'
-        ? document.getElementById('t-target-unit').value.trim()
+        ? getSelectedGroups('t-target-unit').join(', ')
         : targetType === 'cadet'
           ? document.getElementById('t-target-cadet').value
           : '';
+      if (targetType === 'class_unit' && !targetValue) {
+        showToast('Выберите хотя бы одно отделение.', 'warn');
+        return;
+      }
 
       const packedQuestions = packTestQuestions(draftQuestions, {
         time_limit: Number(document.getElementById('t-time-limit').value || 0),
@@ -2427,7 +2480,7 @@
       const inp = document.getElementById('hw-target-unit');
       const sel = document.getElementById('hw-target-cadet');
       wrap.style.display = val === 'all' ? 'none' : 'flex';
-      inp.style.display = val === 'class_unit' ? 'block' : 'none';
+      inp.style.display = val === 'class_unit' ? 'flex' : 'none';
       inp.required = val === 'class_unit';
       sel.style.display = val === 'cadet' ? 'block' : 'none';
     });
@@ -2471,7 +2524,7 @@
       document.getElementById('hw-subject').value = hw.subject || SUBJECTS[0];
       hwTargetType.value = hw.target_type || 'class_unit';
       hwTargetType.dispatchEvent(new Event('change'));
-      if (hw.target_type === 'class_unit') document.getElementById('hw-target-unit').value = hw.target_value || '';
+      if (hw.target_type === 'class_unit') renderGroupPicker('hw-target-unit', String(hw.target_value || '').split(','));
       if (hw.target_type === 'cadet') document.getElementById('hw-target-cadet').value = hw.target_value || '';
       document.getElementById('hw-title').value = hw.title || '';
       document.getElementById('hw-due').value = hw.due_date || '';
@@ -2488,10 +2541,14 @@
       e.preventDefault();
       const targetType = hwTargetType.value;
       const targetValue = targetType === 'class_unit'
-        ? document.getElementById('hw-target-unit').value.trim()
+        ? getSelectedGroups('hw-target-unit').join(', ')
         : targetType === 'cadet'
           ? document.getElementById('hw-target-cadet').value
           : '';
+      if (targetType === 'class_unit' && !targetValue) {
+        showToast('Выберите хотя бы одно отделение.', 'warn');
+        return;
+      }
 
       const wasEditing = Boolean(editingHwId);
       const saved = await saveAssignment({
