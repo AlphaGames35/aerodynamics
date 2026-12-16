@@ -417,6 +417,50 @@
       padding: 6px 12px;
     }
     .splash-skip:hover { color: var(--accent); }
+    .auth-sys-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+    .auth-sys-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+    .auth-sys-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 44px; }
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+    .pw-toggle:hover { color: var(--accent); background: var(--subtle); }
   </style>
 </head>
 <body>
@@ -448,6 +492,10 @@
     </div>
 
     <div class="card">
+      <div class="auth-sys-bar">
+        <span class="auth-sys-dot">Система авторизации EARTH/R</span>
+        <span>SLU · Appwrite</span>
+      </div>
       <div class="tabs" role="tablist" aria-label="Вход или регистрация">
         <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="login">Вход</button>
         <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="register">Регистрация</button>
@@ -463,7 +511,10 @@
         </div>
         <div class="field">
           <label for="login-password">Пароль</label>
-          <input id="login-password" type="password" placeholder="Введите пароль" required autocomplete="current-password">
+          <div class="pw-wrap">
+            <input id="login-password" type="password" placeholder="Введите пароль" required autocomplete="current-password">
+            <button type="button" class="pw-toggle" data-target="login-password" aria-label="Показать или скрыть пароль">Показать</button>
+          </div>
         </div>
         <button id="login-submit" class="btn-primary" type="submit">Войти в кабинет</button>
       </form>
@@ -511,7 +562,10 @@
         </div>
         <div class="field">
           <label for="reg-password">Пароль (от 6 символов)</label>
-          <input id="reg-password" type="password" minlength="6" placeholder="Придумайте пароль" required autocomplete="new-password">
+          <div class="pw-wrap">
+            <input id="reg-password" type="password" minlength="6" placeholder="Придумайте пароль" required autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="reg-password" aria-label="Показать или скрыть пароль">Показать</button>
+          </div>
         </div>
         <button id="reg-submit" class="btn-primary" type="submit">Подать заявку на регистрацию</button>
       </form>
@@ -547,6 +601,15 @@
     const hideSplash = () => splashEl && splashEl.classList.add('hide');
     document.getElementById('splash-skip-btn')?.addEventListener('click', hideSplash);
     setTimeout(hideSplash, 2850);
+    document.querySelectorAll('.pw-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.target);
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Скрыть' : 'Показать';
+      });
+    });
     const msgBox = document.getElementById('status-msg');
     const loginForm = document.getElementById('login-form');
     const regForm = document.getElementById('register-form');
