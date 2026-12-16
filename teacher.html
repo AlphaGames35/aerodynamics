@@ -1408,8 +1408,15 @@
           const myTeams = await aw.teams.list();
           const inTeacherTeam = (myTeams.teams || []).some(t => t.$id === aw.cfg.teacherTeamId);
           if (!inTeacherTeam) {
-            showToast('Доступ в кабинет преподавателя требует членства в команде teachers в Appwrite.', 'error');
-            window.location.href = 'dashboard.html';
+            document.getElementById('user-pill').textContent = prof.full_name;
+            document.querySelector('main.container').innerHTML = `
+              <div class="card" style="max-width:560px; margin:24px auto;">
+                <div class="card-title">Требуется добавление в команду преподавателей</div>
+                <p style="font-size:14px; color:var(--secondary);">
+                  Ваш профиль одобрен, но аккаунт ещё не добавлен в команду <b>teachers</b> в Appwrite.
+                  Откройте <b>Appwrite Console → Auth → Teams → teachers → Add Member</b> и добавьте свой email, затем обновите эту страницу.
+                </p>
+              </div>`;
             return;
           }
           currentUser = prof;
