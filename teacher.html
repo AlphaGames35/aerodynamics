@@ -1170,9 +1170,10 @@
                 <th>ФИО курсанта</th>
                 <th>Курс / Отделение</th>
                 <th>Лекций</th>
-                <th>Сдано работ</th>
-                <th>На проверке</th>
+                <th>Выполнено</th>
+                <th>Все работы и оценки</th>
                 <th>Средний балл</th>
+                <th>Детали</th>
               </tr>
             </thead>
             <tbody id="stats-cadets-tbody"></tbody>
@@ -2490,26 +2491,93 @@
       const cadetsTbody = document.getElementById('stats-cadets-tbody');
 
       if (!filteredCadets.length) {
-        cadetsTbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Курсанты не найдены.</td></tr>';
+        cadetsTbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Курсанты не найдены.</td></tr>';
       } else {
         cadetsTbody.innerHTML = filteredCadets.map(c => {
           const cSubs = submissions.filter(s => s.user_id === c.id);
           const graded = cSubs.filter(s => s.status === 'graded' && s.grade != null);
           const pending = cSubs.filter(s => s.status === 'pending_review').length;
-          const avg = graded.length ? (graded.reduce((a, s) => a + Number(s.grade), 0) / graded.length).toFixed(2) : '—';
+          const avgNum = graded.length ? (graded.reduce((a, s) => a + Number(s.grade), 0) / graded.length) : 0;
+          const avg = avgNum ? avgNum.toFixed(2) : '—';
           const lec = topicProgress.filter(t => t.user_id === c.id && t.completed).length;
+
+          const worksHtml = cSubs.length
+            ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">` + cSubs.slice(0, 6).map(s => {
+                const a = assignments.find(x => x.id === s.assignment_id) || {};
+                const label = escapeHtml((a.title || 'Работа').slice(0, 22)) + ((a.title || '').length > 22 ? '…' : '');
+                if (s.status === 'graded') {
+                  const cls = s.grade >= 5 ? 'ok' : s.grade === 4 ? '' : s.grade === 3 ? 'warn' : 'danger';
+                  return `<span class="badge ${cls}">${label}: <b>${s.grade ?? `${s.auto_score}/${s.auto_total}`}</b></span>`;
+                }
+                return `<span class="badge warn">${label}: на проверке</span>`;
+              }).join('') + (cSubs.length > 6 ? `<span class="badge muted">+${cSubs.length - 6}</span>` : '') + `</div>`
+            : `<span style="color:var(--muted); font-size:12.5px;">Нет сданных работ</span>`;
 
           return `
             <tr>
-              <td><b>${escapeHtml(c.full_name)}</b></td>
+              <td>
+                <b>${escapeHtml(c.full_name)}</b>
+                <div style="font-size:11.5px; color:var(--muted);">${escapeHtml(c.email || '')}</div>
+              </td>
               <td>${escapeHtml(c.course)} · Отд. ${escapeHtml(c.class_unit)}</td>
-              <td>${lec} / 11</td>
-              <td>${cSubs.length}</td>
-              <td>${pending ? `<span class="badge warn">${pending}</span>` : '0'}</td>
-              <td><b>${avg}</b></td>
+              <td><b>${lec}</b> / 11</td>
+              <td>
+                <b>${cSubs.length}</b>
+                ${pending ? `<div style="font-size:11.5px; color:var(--warn);">На проверке: ${pending}</div>` : ''}
+              </td>
+              <td>${worksHtml}</td>
+              <td><span class="badge ${avgNum >= 4.5 ? 'ok' : avgNum >= 3.5 ? '' : avgNum > 0 ? 'warn' : 'muted'}"><b>${avg}</b></span></td>
+              <td><button type="button" class="btn-flat cadet-details-btn" data-id="${escapeHtml(c.id)}">Подробнее →</button></td>
             </tr>`;
         }).join('');
+
+        cadetsTbody.querySelectorAll('.cadet-details-btn').forEach(btn => {
+          btn.addEventListener('click', () => openCadetDetails(btn.dataset.id));
+        });
       }
+    }
+
+    function openCadetDetails(cadetId) {
+      const c = profiles.find(p => p.id === cadetId);
+      if (!c) return;
+      const cSubs = submissions.filter(s => s.user_id === cadetId);
+      const lec = topicProgress.filter(t => t.user_id === cadetId && t.completed).length;
+
+      const listHtml = cSubs.length
+        ? cSubs.map(s => {
+            const a = assignments.find(x => x.id === s.assignment_id) || {};
+            const st = s.status === 'graded'
+              ? `<span class="badge ${s.grade >= 5 ? 'ok' : s.grade === 3 ? 'warn' : s.grade === 2 ? 'danger' : ''}">Оценка: <b>${s.grade ?? '—'}</b></span>`
+              : `<span class="badge warn">На проверке</span>`;
+            return `
+              <div style="padding:10px 12px; border:1px solid var(--border); border-radius:9px; background:var(--subtle); display:flex; flex-direction:column; gap:5px;">
+                <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <div><span class="badge">${escapeHtml(a.subject || 'Предмет')}</span> <b>${escapeHtml(a.title || 'Работа')}</b></div>
+                  ${st}
+                </div>
+                <div style="font-size:12px; color:var(--muted);">Отправлено: ${formatDate(s.submitted_at)}${s.auto_total ? ` · Тест: ${s.auto_score}/${s.auto_total}` : ''}</div>
+                ${s.teacher_comment ? `<div style="font-size:12.5px; color:var(--secondary);">Комментарий: ${escapeHtml(s.teacher_comment)}</div>` : ''}
+              </div>`;
+          }).join('')
+        : '<div style="color:var(--muted); font-size:13.5px;">Курсант ещё не отправлял работы.</div>';
+
+      const modal = document.createElement('div');
+      modal.className = 'modal-backdrop open';
+      modal.innerHTML = `
+        <div class="card" style="width:100%; max-width:620px; max-height:85vh; overflow-y:auto; animation:modalPop 0.22s cubic-bezier(0.22,1,0.36,1) both;">
+          <div class="toolbar">
+            <div>
+              <div class="card-title">${escapeHtml(c.full_name)}</div>
+              <div style="font-size:12.5px; color:var(--muted);">${escapeHtml(c.course)} · Отделение ${escapeHtml(c.class_unit)} · Лекций: ${lec}/11</div>
+            </div>
+            <button type="button" class="btn-flat close-det-btn">Закрыть</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">${listHtml}</div>
+        </div>`;
+      document.body.appendChild(modal);
+      const close = () => modal.remove();
+      modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+      modal.querySelector('.close-det-btn').addEventListener('click', close);
     }
 
     document.getElementById('export-csv-btn').addEventListener('click', () => {
