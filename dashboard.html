@@ -875,6 +875,7 @@
           </div>
         </div>
       </div>
+      <div id="cadet-courses-list" class="grid-2"></div>
     </section>
 
     <!-- 2. Лекции -->
@@ -1145,6 +1146,26 @@
       );
       document.getElementById('lecture-count-info').textContent = `Показано ${filtered.length} из ${coursesList.length}`;
       const list = document.getElementById('lecture-list');
+      const coursesBox = document.getElementById('cadet-courses-list');
+      if (coursesBox) {
+        coursesBox.innerHTML = coursesList.map(c => {
+          const topicId = hashStringToInt(c.id);
+          const done = topicProgress.has(topicId);
+          return `
+            <div class="card">
+              <div class="toolbar">
+                <div class="badges">
+                  <span class="badge">${escapeHtml(c.subject)}</span>
+                  <span class="badge muted">${escapeHtml(c.variant || 'Курс')}</span>
+                </div>
+                <span class="badge ${done ? 'ok' : 'muted'}">${done ? '✓ Изучено' : 'Назначено'}</span>
+              </div>
+              <div class="card-title">${escapeHtml(c.title)}</div>
+              <div class="card-desc" style="white-space:pre-line;">${escapeHtml(c.description || '')}</div>
+              ${renderMediaBlock(c.media_type, c.media_url)}
+            </div>`;
+        }).join('');
+      }
       if (!filtered.length) {
         list.innerHTML = `<div class="card"><div class="card-desc">Преподаватель ещё не назначил вам лекции или курсы.</div></div>`;
         return;
