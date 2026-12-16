@@ -976,10 +976,14 @@
               </div>
             </div>
 
-            <div class="grid-2">
+            <div class="grid-3">
               <div class="field">
-                <label>Лимит времени (минут, 0 = без таймера)</label>
+                <label>Лимит времени (мин, 0 = без таймера)</label>
                 <input id="t-time-limit" type="number" min="0" max="180" value="0">
+              </div>
+              <div class="field">
+                <label>Попыток (1 = нельзя пересдать, 0 = безлимит)</label>
+                <input id="t-max-attempts" type="number" min="0" max="50" value="1">
               </div>
               <div class="field" style="justify-content:center;">
                 <label style="display:flex; align-items:center; gap:9px; cursor:pointer; padding-top:16px;">
@@ -1809,6 +1813,7 @@
       document.getElementById('t-target-wrap').style.display = 'none';
       document.getElementById('t-target-unit').required = false;
       document.getElementById('t-time-limit').value = '0';
+      document.getElementById('t-max-attempts').value = '1';
       document.getElementById('t-shuffle').checked = false;
       draftQuestions = [];
       addDraftQuestion();
@@ -1845,6 +1850,7 @@
 
       const settings = getTestSettings(test);
       document.getElementById('t-time-limit').value = String(settings.time_limit || 0);
+      document.getElementById('t-max-attempts').value = String(settings.max_attempts ?? 1);
       document.getElementById('t-shuffle').checked = Boolean(settings.shuffle);
 
       draftQuestions = JSON.parse(JSON.stringify(getTestQuestions(test)));
@@ -1869,6 +1875,7 @@
 
       const packedQuestions = packTestQuestions(draftQuestions, {
         time_limit: Number(document.getElementById('t-time-limit').value || 0),
+        max_attempts: Number(document.getElementById('t-max-attempts').value ?? 1),
         shuffle: document.getElementById('t-shuffle').checked
       });
 
@@ -2024,6 +2031,7 @@
                 <span class="badge muted">${escapeHtml(t.variant || '')}</span>
                 <span class="badge warn">${targetText}</span>
                 ${settings.time_limit > 0 ? `<span class="badge muted">⏱ ${settings.time_limit} мин</span>` : ''}
+                ${settings.max_attempts === 0 ? `<span class="badge ok">Попытки: безлимит</span>` : settings.max_attempts > 1 ? `<span class="badge ok">Попыток: ${settings.max_attempts}</span>` : `<span class="badge muted">1 попытка</span>`}
                 ${settings.shuffle ? `<span class="badge muted">Перемешивание</span>` : ''}
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">

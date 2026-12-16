@@ -538,9 +538,11 @@ export function getTestQuestions(assignment) {
 export function getTestSettings(assignment) {
   const raw = Array.isArray(assignment?.questions) ? assignment.questions : [];
   const meta = raw.find(q => q._meta);
+  const rawMax = meta?.max_attempts;
   return {
     time_limit: Number(meta?.time_limit || 0),
-    shuffle: Boolean(meta?.shuffle)
+    shuffle: Boolean(meta?.shuffle),
+    max_attempts: rawMax === undefined || rawMax === null ? 1 : Number(rawMax)
   };
 }
 
@@ -548,8 +550,9 @@ export function packTestQuestions(questions, settings = {}) {
   const clean = (questions || []).filter(q => !q._meta);
   const timeLimit = Number(settings.time_limit || 0);
   const shuffle = Boolean(settings.shuffle);
-  if (timeLimit > 0 || shuffle) {
-    return [{ _meta: true, time_limit: timeLimit, shuffle }, ...clean];
+  const maxAttempts = settings.max_attempts === undefined ? 1 : Number(settings.max_attempts);
+  if (timeLimit > 0 || shuffle || maxAttempts !== 1) {
+    return [{ _meta: true, time_limit: timeLimit, shuffle, max_attempts: maxAttempts }, ...clean];
   }
   return clean;
 }

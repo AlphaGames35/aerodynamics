@@ -1165,6 +1165,9 @@
             : `<span class="badge muted">Общий</span>`;
         const qCount = getTestQuestions(t).length;
         const settings = getTestSettings(t);
+        const attemptsUsed = submissions.filter(s => s.assignment_id === t.id).length;
+        const maxAtt = settings.max_attempts;
+        const canTake = maxAtt === 0 || attemptsUsed < maxAtt;
 
         return `
           <div class="card">
@@ -1173,14 +1176,15 @@
               ${t.variant ? `<span class="badge muted">${escapeHtml(t.variant)}</span>` : ''}
               ${targetBadge}
               ${settings.time_limit > 0 ? `<span class="badge muted">⏱ ${settings.time_limit} мин</span>` : ''}
+              ${maxAtt === 0 ? `<span class="badge muted">Попытки: ∞</span>` : maxAtt > 1 ? `<span class="badge muted">Попыток: ${attemptsUsed}/${maxAtt}</span>` : ''}
               ${statusBadge}
             </div>
             <div class="card-title">${escapeHtml(t.title)}</div>
             <div class="card-desc">${escapeHtml(t.description || 'Вопросов: ' + qCount)}</div>
             <div>
-              <button type="button" class="btn-primary open-test-btn" data-id="${escapeHtml(t.id)}">
-                ${sub ? 'Пройти повторно' : 'Открыть тест →'}
-              </button>
+              ${canTake
+                ? `<button type="button" class="btn-primary open-test-btn" data-id="${escapeHtml(t.id)}">${attemptsUsed > 0 ? `Пройти ещё раз (${attemptsUsed}/${maxAtt === 0 ? '∞' : maxAtt}) →` : 'Открыть тест →'}</button>`
+                : `<div class="hw-locked-box" style="padding:9px 12px; font-weight:600; color:var(--ok);">✓ Тест пройден (${formatDate(sub.submitted_at)}). Попытки исчерпаны.</div>`}
             </div>
           </div>`;
       }).join('');
@@ -1194,6 +1198,13 @@
       const test = assignments.find(a => a.id === testId);
       if (!test) return;
 
+      const settings = getTestSettings(test);
+      const attemptsUsed = submissions.filter(s => s.assignment_id === testId).length;
+      if (settings.max_attempts !== 0 && attemptsUsed >= settings.max_attempts) {
+        showToast('Все попытки прохождения этого теста исчерпаны.', 'warn');
+        return;
+      }
+
       if (activeTestTimer) {
         clearInterval(activeTestTimer);
         activeTestTimer = null;
@@ -1204,7 +1215,6 @@
       listView.style.display = 'none';
       runnerView.style.display = 'flex';
 
-      const settings = getTestSettings(test);
       const questions = [...getTestQuestions(test)];
       if (settings.shuffle && questions.length > 1) {
         for (let i = questions.length - 1; i > 0; i--) {
