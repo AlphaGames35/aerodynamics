@@ -1510,7 +1510,7 @@
         document.getElementById('start-anticheat-btn').onclick = async () => {
           try { await document.documentElement.requestFullscreen(); } catch {}
           window.__antiCheatAccepted = true;
-          startTest(test);
+          openTestRunner(test.id);
         };
         return;
       }
