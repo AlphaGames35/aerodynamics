@@ -470,7 +470,7 @@
       <img class="splash-crest" src="slu-logo.jpg" alt="Эмблема СЛУ ГА">
     </div>
     <div>
-      <div class="splash-title">SLU Education</div>
+      <div class="splash-title">СЛУ ГА · Учебная платформа</div>
       <div class="splash-sub">Сасовское лётное училище гражданской авиации</div>
     </div>
     <div class="splash-bar-bg"><div class="splash-bar-fill"></div></div>
@@ -486,7 +486,7 @@
         <img class="slu-crest" src="slu-logo.jpg" alt="Логотип СЛУ ГА">
       </div>
       <div>
-        <div class="brand-title">SLU Education</div>
+        <div class="brand-title" id="login-platform-title" style="font-size:21px; letter-spacing:-0.01em;">СЛУ ГА · Учебная платформа</div>
         <div class="brand-sub">Сасовское лётное училище ГА · Учебная платформа</div>
       </div>
     </div>
@@ -971,6 +971,16 @@
       } catch {}
       return def;
     }
+
+    getRemoteSysConfig().then(cfg => {
+      if (cfg.platformName) {
+        const el = document.getElementById('login-platform-title');
+        if (el) el.textContent = cfg.platformName;
+      }
+      if (cfg.accentColor) {
+        document.documentElement.style.setProperty('--accent', cfg.accentColor);
+      }
+    });
 
     // Демо-вход
     document.getElementById('demo-cadet-btn').addEventListener('click', () => {
