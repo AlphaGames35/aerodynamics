@@ -517,6 +517,33 @@
           </div>
         </div>
         <button id="login-submit" class="btn-primary" type="submit">Войти в кабинет</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; font-size:12.5px;">
+          <button type="button" id="forgot-pw-btn" style="background:none; border:none; color:var(--accent, #3b82f6); cursor:pointer; padding:0; font-size:12.5px;">Забыли пароль?</button>
+          <button type="button" id="resend-verif-btn" style="display:none; background:none; border:none; color:var(--accent, #3b82f6); cursor:pointer; padding:0; font-size:12.5px;">Отправить письмо повторно</button>
+        </div>
+      </form>
+
+      <!-- Восстановление пароля (запрос) -->
+      <form id="recovery-request-form" class="form">
+        <div class="field">
+          <label for="rec-email">Электронная почта для восстановления</label>
+          <input id="rec-email" type="email" placeholder="cadet@example.com" required autocomplete="email">
+        </div>
+        <button id="rec-submit" class="btn-primary" type="submit">Отправить ссылку на почту</button>
+        <button type="button" id="rec-back-btn" class="btn-flat" style="margin-top:6px;">← Вернуться ко входу</button>
+      </form>
+
+      <!-- Восстановление пароля (новый пароль) -->
+      <form id="recovery-confirm-form" class="form">
+        <div class="field">
+          <label for="rec-new-pass">Новый пароль (от 8 символов)</label>
+          <input id="rec-new-pass" type="password" minlength="8" placeholder="Введите новый пароль" required>
+        </div>
+        <div class="field">
+          <label for="rec-new-pass2">Повторите новый пароль</label>
+          <input id="rec-new-pass2" type="password" minlength="8" placeholder="Повторите пароль" required>
+        </div>
+        <button id="rec-confirm-submit" class="btn-primary" type="submit">Сохранить новый пароль</button>
       </form>
 
       <!-- Форма регистрации -->
@@ -724,6 +751,26 @@
         await aw.account.deleteSession('current').catch(() => {});
         await aw.account.createEmailPasswordSession(email, password);
         const user = await aw.account.get();
+        if (!user.emailVerification) {
+          const resendBtn = document.getElementById('resend-verif-btn');
+          if (resendBtn) {
+            resendBtn.style.display = 'inline';
+            resendBtn.onclick = async () => {
+              try {
+                await aw.account.createEmailPasswordSession(email, password);
+                await aw.account.createVerification(window.location.origin + window.location.pathname);
+                await aw.account.deleteSession('current').catch(() => {});
+                showMsg('Письмо с подтверждением отправлено повторно. Проверьте почту и папку «Спам».', 'ok');
+              } catch (e2) {
+                showMsg('Не удалось отправить письмо: ' + (e2?.message || ''), 'error');
+              }
+            };
+          }
+          await aw.account.deleteSession('current').catch(() => {});
+          showMsg('Почта не подтверждена. Перейдите по ссылке из письма (проверьте «Спам») или нажмите «Отправить письмо повторно».', 'warn');
+          btn.disabled = false;
+          return;
+        }
         const prof = await aw.databases.getDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, user.$id);
 
         if (prof.status === 'pending') {
@@ -813,15 +860,97 @@
             aw.Permission.read(aw.Role.user(created.$id))
           ]
         );
+        let verifSent = false;
+        try {
+          await aw.account.createVerification(window.location.origin + window.location.pathname);
+          verifSent = true;
+        } catch {}
         await aw.account.deleteSession('current').catch(() => {});
         regForm.reset();
-        showMsg('Заявка на регистрацию создана! Доступ откроется после одобрения преподавателем.', 'ok');
+        showMsg(
+          verifSent
+            ? 'Заявка создана! На вашу почту отправлено письмо для подтверждения email. После подтверждения и одобрения преподавателем можно войти.'
+            : 'Заявка на регистрацию создана! Доступ откроется после одобрения преподавателем.',
+          'ok'
+        );
       } catch (err) {
         showMsg('Ошибка регистрации: ' + (err?.message || 'проверьте данные.'), 'error');
       } finally {
         btn.disabled = false;
       }
     });
+
+    // Восстановление пароля и подтверждение почты по ссылке
+    const recReqForm = document.getElementById('recovery-request-form');
+    const recConfForm = document.getElementById('recovery-confirm-form');
+    const showOnlyForm = (formEl) => {
+      [loginForm, regForm, recReqForm, recConfForm].forEach(f => f && f.classList.remove('active'));
+      if (formEl) formEl.classList.add('active');
+    };
+
+    document.getElementById('forgot-pw-btn').addEventListener('click', () => {
+      clearMsg();
+      showOnlyForm(recReqForm);
+    });
+    document.getElementById('rec-back-btn').addEventListener('click', () => {
+      clearMsg();
+      showOnlyForm(loginForm);
+    });
+
+    recReqForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg();
+      if (!aw) { showMsg('Восстановление доступно только в Appwrite Cloud.', 'warn'); return; }
+      const email = document.getElementById('rec-email').value.trim().toLowerCase();
+      const btn = document.getElementById('rec-submit');
+      btn.disabled = true;
+      try {
+        await aw.account.createRecovery(email, window.location.origin + window.location.pathname + '?recovery=1');
+        showMsg('Ссылка для сброса пароля отправлена на ' + email + '. Проверьте входящие и папку «Спам».', 'ok');
+      } catch (err) {
+        showMsg('Ошибка отправки: ' + (err?.message || 'проверьте email.'), 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const pUserId = urlParams.get('userId');
+    const pSecret = urlParams.get('secret');
+    const pRec = urlParams.get('recovery');
+
+    if (aw && pUserId && pSecret) {
+      if (pRec === '1') {
+        showOnlyForm(recConfForm);
+        recConfForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const p1 = document.getElementById('rec-new-pass').value;
+          const p2 = document.getElementById('rec-new-pass2').value;
+          if (p1 !== p2) { showMsg('Пароли не совпадают.', 'error'); return; }
+          const btn = document.getElementById('rec-confirm-submit');
+          btn.disabled = true;
+          try {
+            await aw.account.updateRecovery(pUserId, pSecret, p1);
+            history.replaceState({}, '', window.location.pathname);
+            showOnlyForm(loginForm);
+            showMsg('✓ Пароль успешно изменён! Теперь войдите с новым паролем.', 'ok');
+          } catch (err) {
+            showMsg('Ошибка сброса пароля: ' + (err?.message || 'ссылка устарела.'), 'error');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      } else {
+        aw.account.updateVerification(pUserId, pSecret)
+          .then(() => {
+            history.replaceState({}, '', window.location.pathname);
+            showMsg('✓ Почта успешно подтверждена! Теперь можно войти в кабинет.', 'ok');
+          })
+          .catch((err) => {
+            showMsg('Не удалось подтвердить почту: ' + (err?.message || 'ссылка устарела.'), 'error');
+          });
+      }
+    }
 
     // Демо-вход
     document.getElementById('demo-cadet-btn').addEventListener('click', () => {
