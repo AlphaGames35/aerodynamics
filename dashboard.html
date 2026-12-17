@@ -1742,28 +1742,7 @@
 
         const submitBtn = e.target.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = true;
-        const prevSub = submissions.find(s => s.assignment_id === test.id && s.user_id === currentUser.id);
-        let ok = false;
-        if (prevSub && aw) {
-          try {
-            await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.submissions, prevSub.id, {
-              answers: JSON.stringify(newSub.answers),
-              auto_score: newSub.auto_score,
-              auto_total: newSub.auto_total,
-              status: newSub.status,
-              grade: newSub.grade,
-              teacher_comment: newSub.teacher_comment,
-              submitted_at: newSub.submitted_at,
-              graded_at: newSub.graded_at
-            });
-            Object.assign(prevSub, newSub);
-            ok = true;
-          } catch (err) {
-            showToast('Ошибка обновления попытки: ' + (err?.message || ''), 'error');
-          }
-        } else {
-          ok = await saveSubmission(newSub);
-        }
+        const ok = await saveSubmission(newSub);
         if (!ok) {
           if (submitBtn) submitBtn.disabled = false;
           return;
