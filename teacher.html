@@ -3047,7 +3047,10 @@
                 <div class="card-title" style="margin:0;">${escapeHtml(assign.title || 'Работа')}</div>
                 ${s.auto_total ? `<div style="font-size:12.5px; color:var(--secondary); margin-top:2px;">Автопроверка: <b>${s.auto_score} / ${s.auto_total}</b></div>` : ''}
               </div>
-              <button type="button" class="btn-flat open-review-btn" data-id="${escapeHtml(s.id)}" style="padding:6px 12px; font-size:13px;">Открыть →</button>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button type="button" class="btn-flat open-review-btn" data-id="${escapeHtml(s.id)}" style="padding:6px 12px; font-size:13px;">Открыть →</button>
+                <button type="button" class="btn-danger del-sub-btn" data-id="${escapeHtml(s.id)}" style="padding:6px 10px; font-size:12.5px;" title="Удалить работу (курсант сможет сдать заново)">Удалить</button>
+              </div>
             </div>
           </div>`;
       }).join('');
@@ -3055,6 +3058,36 @@
       box.querySelectorAll('.open-review-btn').forEach(btn => {
         btn.addEventListener('click', () => openReviewModal(btn.dataset.id));
       });
+      box.querySelectorAll('.del-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => deleteSubmissionById(btn.dataset.id));
+      });
+    }
+
+    async function deleteSubmissionById(subId) {
+      const s = submissions.find(x => x.id === subId);
+      if (!s) return;
+      if (!confirm('Удалить эту сданную работу? Курсант сможет выполнить тест/ДЗ заново.')) return;
+      if (aw) {
+        try {
+          const rx = /\/files\/([a-zA-Z0-9_-]+)\/view/g;
+          const blob = (s.attachment_url || '') + ' ' + (typeof s.answers === 'string' ? s.answers : JSON.stringify(s.answers || []));
+          let m;
+          while ((m = rx.exec(blob)) !== null) {
+            try { await aw.storage.deleteFile(aw.cfg.bucketId, m[1]); } catch {}
+          }
+          await aw.databases.deleteDocument(aw.cfg.databaseId, aw.cfg.collections.submissions, subId);
+        } catch (err) {
+          showToast('Ошибка удаления работы: ' + (err?.message || ''), 'error');
+          return;
+        }
+      } else {
+        const store = getDemoStore();
+        store.submissions = (store.submissions || []).filter(x => x.id !== subId);
+        saveDemoStore(store);
+      }
+      submissions = submissions.filter(x => x.id !== subId);
+      showToast('Работа удалена — курсант может сдать её заново', 'ok');
+      renderAll();
     }
 
     function gradeBadgeHtml(g) {
