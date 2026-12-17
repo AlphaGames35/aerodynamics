@@ -3487,6 +3487,7 @@
         localStorage.setItem('aero_sys_config', payload.description);
       }
       applySysConfigToUI();
+      if (typeof renderAll === 'function') renderAll();
       showToast('Настройки системы сохранены', 'ok');
     }
 
@@ -3596,6 +3597,12 @@
       renderPassGate();
     });
 
+    const _origInit = init;
+    init = async function() {
+      await _origInit();
+      await loadSysConfig();
+      renderAll();
+    };
     init();
   </script>
 </body>
