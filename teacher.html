@@ -3038,6 +3038,7 @@
                 ${s.status === 'graded'
             ? gradeBadgeHtml(s.grade)
             : '<span class="badge warn">На проверке</span>'}
+                ${JSON.stringify(s.answers || '').includes('ПОПЫТКА СПИСЫВАНИЯ') ? '<span class="badge danger">🛡️ Списывание</span>' : ''}
               </div>
               <span style="font-size:12px; color:var(--muted);">${formatDate(s.submitted_at)}</span>
             </div>
@@ -3417,6 +3418,7 @@
       platformName: 'СЛУ ГА · Учебная платформа',
       requireEmailVerif: true,
       allowRegistration: true,
+      antiCheat: false,
       accentColor: '#3b82f6',
       subjects: [...SUBJECTS]
     };
@@ -3558,6 +3560,10 @@
                 <input id="sys-allow-reg" type="checkbox" ${sysConfig.allowRegistration !== false ? 'checked' : ''} style="width:16px;">
                 <span>Разрешить регистрацию новых аккаунтов</span>
               </label>
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13.5px;">
+                <input id="sys-anti-cheat" type="checkbox" ${sysConfig.antiCheat === true ? 'checked' : ''} style="width:16px;">
+                <span>🛡️ Включить систему антисписывания в тестах (полный экран, запрет переключения вкладок и копирования)</span>
+              </label>
               <div class="field">
                 <label>Дисциплины платформы</label>
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
@@ -3590,6 +3596,7 @@
           sysConfig.accentColor = modal.querySelector('#sys-accent').value;
           sysConfig.requireEmailVerif = modal.querySelector('#sys-req-verif').checked;
           sysConfig.allowRegistration = modal.querySelector('#sys-allow-reg').checked;
+          sysConfig.antiCheat = modal.querySelector('#sys-anti-cheat').checked;
           await saveSysConfig();
           modal.style.display = 'none';
         };

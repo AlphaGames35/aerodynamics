@@ -1478,6 +1478,44 @@
       listView.style.display = 'none';
       runnerView.style.display = 'flex';
 
+      const sysCfgRow = assignments.find(a => a.kind === 'system_config');
+      let antiCheatOn = false;
+      if (sysCfgRow && typeof sysCfgRow.description === 'string' && sysCfgRow.description.trim().startsWith('{')) {
+        try { antiCheatOn = Boolean(JSON.parse(sysCfgRow.description).antiCheat); } catch {}
+      }
+
+      if (antiCheatOn && !window.__antiCheatAccepted) {
+        runnerView.innerHTML = `
+          <div class="card" style="max-width:620px; margin:20px auto; padding:24px;">
+            <div class="badges" style="margin-bottom:10px;"><span class="badge danger">🛡️ Система антисписывания</span></div>
+            <div class="card-title" style="font-size:19px;">${escapeHtml(test.title)}</div>
+            <div style="margin:12px 0; padding:12px 14px; border-radius:10px; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.35); font-size:13.5px; line-height:1.6;">
+              <b>Правила прохождения теста:</b>
+              <ul style="margin:8px 0 0 18px; padding:0;">
+                <li>Тест откроется в <b>полноэкранном режиме</b>.</li>
+                <li><b>Запрещено</b> сворачивать окно, переключать вкладки или выходить из полноэкранного режима.</li>
+                <li><b>Запрещено</b> копировать текст или открывать контекстное меню.</li>
+                <li>При любом нарушении тест <b>автоматически завершится</b>, а преподавателю уйдёт отметка о попытке списывания с указанием причины.</li>
+              </ul>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+              <button type="button" class="btn-primary" id="start-anticheat-btn">Начать тест (полный экран) →</button>
+              <button type="button" class="btn-flat" id="cancel-anticheat-btn">← Назад к списку</button>
+            </div>
+          </div>`;
+        document.getElementById('cancel-anticheat-btn').onclick = () => {
+          runnerView.style.display = 'none';
+          listView.style.display = 'block';
+        };
+        document.getElementById('start-anticheat-btn').onclick = async () => {
+          try { await document.documentElement.requestFullscreen(); } catch {}
+          window.__antiCheatAccepted = true;
+          startTest(test);
+        };
+        return;
+      }
+      window.__antiCheatAccepted = false;
+
       const questions = [...getTestQuestions(test)];
       if (settings.shuffle && questions.length > 1) {
         for (let i = questions.length - 1; i > 0; i--) {
@@ -1583,6 +1621,41 @@
       });
 
       const testForm = document.getElementById('run-test-form');
+      window.__antiCheatViolation = '';
+      let acCleanup = () => {};
+      if (antiCheatOn) {
+        let triggered = false;
+        const triggerViolation = (reason) => {
+          if (triggered) return;
+          triggered = true;
+          acCleanup();
+          window.__antiCheatViolation = `⚠️ ПОПЫТКА СПИСЫВАНИЯ: ${reason} (${new Date().toLocaleTimeString('ru-RU')})`;
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+          }
+          alert(`Тест завершён автоматически!\nПричина: ${reason}.\nОтметка отправлена преподавателю.`);
+          testForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        };
+        const onVis = () => { if (document.hidden) triggerViolation('Переключение вкладки или сворачивание окна'); };
+        const onBlur = () => { triggerViolation('Выход из окна теста (потеря фокуса)'); };
+        const onFs = () => { if (!document.fullscreenElement) triggerViolation('Выход из полноэкранного режима'); };
+        const onCopy = (ev) => { ev.preventDefault(); triggerViolation('Попытка копирования текста'); };
+        const onCtx = (ev) => { ev.preventDefault(); };
+        document.addEventListener('visibilitychange', onVis);
+        window.addEventListener('blur', onBlur);
+        document.addEventListener('fullscreenchange', onFs);
+        document.addEventListener('copy', onCopy);
+        document.addEventListener('cut', onCopy);
+        document.addEventListener('contextmenu', onCtx);
+        acCleanup = () => {
+          document.removeEventListener('visibilitychange', onVis);
+          window.removeEventListener('blur', onBlur);
+          document.removeEventListener('fullscreenchange', onFs);
+          document.removeEventListener('copy', onCopy);
+          document.removeEventListener('cut', onCopy);
+          document.removeEventListener('contextmenu', onCtx);
+        };
+      }
       if (settings.time_limit > 0) {
         let secondsLeft = settings.time_limit * 60;
         activeTestTimer = setInterval(() => {
