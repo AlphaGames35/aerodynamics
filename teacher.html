@@ -919,6 +919,7 @@
     </div>
 
     <div class="user-bar">
+      <button class="btn-flat" id="sys-settings-btn" type="button" title="Настройки системы" style="padding:7px 10px;">🔑</button>
       <button class="btn-flat" id="theme-toggle" type="button">☾ Тёмная</button>
       <button class="btn-flat" id="refresh-btn" type="button" title="Обновить данные">↻ Обновить</button>
       <a class="btn-flat" href="index.html">3D-лаборатория</a>
@@ -3408,6 +3409,191 @@
       });
       downloadCsv(`vedomost_${unitFilter}.csv`, rows);
       showToast('Ведомость выгружена в CSV', 'ok');
+    });
+
+    // ===== Настройки системы (🔑) =====
+    const SYS_PASS_HASH = '87274af01876341455b32d805946f272871bb42effa6604dccf28bb027afa82b';
+    let sysConfig = {
+      platformName: 'СЛУ ГА · Учебная платформа',
+      requireEmailVerif: true,
+      allowRegistration: true,
+      accentColor: '#3b82f6',
+      subjects: [...SUBJECTS]
+    };
+
+    function applySysConfigToUI() {
+      const bt = document.querySelector('.brand-title');
+      if (bt && sysConfig.platformName) bt.textContent = sysConfig.platformName;
+      if (sysConfig.accentColor) {
+        document.documentElement.style.setProperty('--accent', sysConfig.accentColor);
+      }
+      if (Array.isArray(sysConfig.subjects) && sysConfig.subjects.length) {
+        SUBJECTS.length = 0;
+        sysConfig.subjects.forEach(s => SUBJECTS.push(s));
+        document.querySelectorAll('#t-subject, #hw-subject, #c-subject').forEach(sel => {
+          const cur = sel.value;
+          sel.innerHTML = SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+          if (SUBJECTS.includes(cur)) sel.value = cur;
+        });
+      }
+    }
+
+    async function loadSysConfig() {
+      const row = assignments.find(a => a.kind === 'system_config');
+      if (row && typeof row.description === 'string' && row.description.trim().startsWith('{')) {
+        try {
+          sysConfig = { ...sysConfig, ...JSON.parse(row.description) };
+          applySysConfigToUI();
+        } catch {}
+      }
+    }
+
+    async function saveSysConfig() {
+      const payload = {
+        kind: 'system_config',
+        subject: 'Система',
+        variant: 'Настройки',
+        title: 'Настройки платформы',
+        description: JSON.stringify(sysConfig),
+        target_type: 'all',
+        target_value: 'all',
+        due_date: '',
+        media_type: 'none',
+        media_url: '',
+        questions: '[]',
+        created_by: currentUser?.id || 'admin',
+        created_at: new Date().toISOString()
+      };
+      if (aw) {
+        const existing = assignments.find(a => a.kind === 'system_config');
+        if (existing) {
+          await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.assignments, existing.id, { description: payload.description });
+          existing.description = payload.description;
+        } else {
+          const created = await aw.databases.createDocument(
+            aw.cfg.databaseId,
+            aw.cfg.collections.assignments,
+            aw.ID.unique(),
+            payload,
+            [
+              aw.Permission.read(aw.Role.any()),
+              aw.Permission.update(aw.Role.team('teachers')),
+              aw.Permission.delete(aw.Role.team('teachers'))
+            ]
+          );
+          assignments.push({ ...payload, id: created.$id });
+        }
+      } else {
+        localStorage.setItem('aero_sys_config', payload.description);
+      }
+      applySysConfigToUI();
+      showToast('Настройки системы сохранены', 'ok');
+    }
+
+    document.getElementById('sys-settings-btn').addEventListener('click', async () => {
+      await loadSysConfig();
+      let modal = document.getElementById('sys-settings-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'sys-settings-modal';
+        modal.style.cssText = 'position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.68); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:16px;';
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+        document.body.appendChild(modal);
+      }
+      const renderPassGate = () => {
+        modal.innerHTML = `
+          <div class="card" style="max-width:400px; width:100%; padding:22px;">
+            <div class="toolbar" style="margin-bottom:10px;">
+              <div class="card-title" style="margin:0;">🔑 Настройки системы</div>
+              <button type="button" class="btn-flat" id="close-sys-modal" style="padding:4px 10px;">✕</button>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">Введите пароль доступа к системным настройкам:</p>
+            <form id="sys-pass-form" style="display:flex; gap:8px;">
+              <input id="sys-pass-inp" type="password" placeholder="Пароль..." style="flex:1;" required>
+              <button type="submit" class="btn-primary">Открыть</button>
+            </form>
+            <div id="sys-pass-err" style="color:#f87171; font-size:12.5px; margin-top:8px;"></div>
+          </div>`;
+        modal.style.display = 'flex';
+        modal.querySelector('#close-sys-modal').onclick = () => { modal.style.display = 'none'; };
+        modal.querySelector('#sys-pass-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(modal.querySelector('#sys-pass-inp').value));
+          const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+          if (hex !== SYS_PASS_HASH) {
+            modal.querySelector('#sys-pass-err').textContent = 'Неверный пароль.';
+            return;
+          }
+          renderPanel();
+        };
+      };
+      const renderPanel = () => {
+        const subs = Array.isArray(sysConfig.subjects) ? sysConfig.subjects : [...SUBJECTS];
+        modal.innerHTML = `
+          <div class="card" style="max-width:620px; width:100%; max-height:90vh; overflow-y:auto; padding:22px;">
+            <div class="toolbar" style="margin-bottom:14px;">
+              <div class="card-title" style="margin:0;">🔑 Настройки системы</div>
+              <button type="button" class="btn-flat" id="close-sys-modal" style="padding:4px 10px;">✕ Закрыть</button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="field">
+                <label>Название платформы</label>
+                <input id="sys-plat-name" type="text" value="${escapeHtml(sysConfig.platformName || '')}">
+              </div>
+              <div class="field">
+                <label>Цветовая схема (акцентный цвет)</label>
+                <select id="sys-accent">
+                  <option value="#3b82f6" ${sysConfig.accentColor === '#3b82f6' ? 'selected' : ''}>🔵 Синяя классика</option>
+                  <option value="#10b981" ${sysConfig.accentColor === '#10b981' ? 'selected' : ''}>🟢 Изумрудная</option>
+                  <option value="#8b5cf6" ${sysConfig.accentColor === '#8b5cf6' ? 'selected' : ''}>🟣 Фиолетовая</option>
+                  <option value="#f59e0b" ${sysConfig.accentColor === '#f59e0b' ? 'selected' : ''}>🟠 Авиационная оранжевая</option>
+                </select>
+              </div>
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13.5px;">
+                <input id="sys-req-verif" type="checkbox" ${sysConfig.requireEmailVerif !== false ? 'checked' : ''} style="width:16px;">
+                <span>Требовать подтверждение email при входе</span>
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13.5px;">
+                <input id="sys-allow-reg" type="checkbox" ${sysConfig.allowRegistration !== false ? 'checked' : ''} style="width:16px;">
+                <span>Разрешить регистрацию новых аккаунтов</span>
+              </label>
+              <div class="field">
+                <label>Дисциплины платформы</label>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                  ${subs.map((s, i) => `<span class="badge" style="display:inline-flex; align-items:center; gap:6px;">${escapeHtml(s)} <button type="button" class="del-sub-btn" data-i="${i}" style="background:none;border:none;color:inherit;cursor:pointer;padding:0;font-weight:700;">×</button></span>`).join('')}
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <input id="sys-new-sub" type="text" placeholder="Новая дисциплина..." style="flex:1;">
+                  <button type="button" class="btn-flat" id="sys-add-sub-btn">+ Добавить</button>
+                </div>
+              </div>
+              <button type="button" class="btn-primary" id="sys-save-btn">Сохранить настройки</button>
+            </div>
+          </div>`;
+        modal.querySelector('#close-sys-modal').onclick = () => { modal.style.display = 'none'; };
+        modal.querySelectorAll('.del-sub-btn').forEach(b => {
+          b.onclick = () => {
+            sysConfig.subjects.splice(Number(b.dataset.i), 1);
+            renderPanel();
+          };
+        });
+        modal.querySelector('#sys-add-sub-btn').onclick = () => {
+          const v = modal.querySelector('#sys-new-sub').value.trim();
+          if (v && !sysConfig.subjects.includes(v)) {
+            sysConfig.subjects.push(v);
+            renderPanel();
+          }
+        };
+        modal.querySelector('#sys-save-btn').onclick = async () => {
+          sysConfig.platformName = modal.querySelector('#sys-plat-name').value.trim() || 'СЛУ ГА · Учебная платформа';
+          sysConfig.accentColor = modal.querySelector('#sys-accent').value;
+          sysConfig.requireEmailVerif = modal.querySelector('#sys-req-verif').checked;
+          sysConfig.allowRegistration = modal.querySelector('#sys-allow-reg').checked;
+          await saveSysConfig();
+          modal.style.display = 'none';
+        };
+      };
+      renderPassGate();
     });
 
     init();
