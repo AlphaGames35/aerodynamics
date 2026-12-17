@@ -751,7 +751,8 @@
         await aw.account.deleteSession('current').catch(() => {});
         await aw.account.createEmailPasswordSession(email, password);
         const user = await aw.account.get();
-        if (!user.emailVerification) {
+        const sysCfg = await getRemoteSysConfig();
+        if (sysCfg.requireEmailVerif !== false && !user.emailVerification) {
           const resendBtn = document.getElementById('resend-verif-btn');
           if (resendBtn) {
             resendBtn.style.display = 'inline';
@@ -860,11 +861,14 @@
             aw.Permission.read(aw.Role.user(created.$id))
           ]
         );
+        const sysCfg = await getRemoteSysConfig();
         let verifSent = false;
-        try {
-          await aw.account.createVerification(window.location.origin + window.location.pathname);
-          verifSent = true;
-        } catch {}
+        if (sysCfg.requireEmailVerif !== false) {
+          try {
+            await aw.account.createVerification(window.location.origin + window.location.pathname);
+            verifSent = true;
+          } catch {}
+        }
         await aw.account.deleteSession('current').catch(() => {});
         regForm.reset();
         showMsg(
@@ -950,6 +954,22 @@
             showMsg('Не удалось подтвердить почту: ' + (err?.message || 'ссылка устарела.'), 'error');
           });
       }
+    }
+
+    async function getRemoteSysConfig() {
+      const def = { requireEmailVerif: true, allowRegistration: true };
+      if (!aw) return def;
+      try {
+        const res = await aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.assignments, [
+          aw.Query.equal('kind', 'system_config'),
+          aw.Query.limit(1)
+        ]);
+        const doc = res.documents[0];
+        if (doc && typeof doc.description === 'string' && doc.description.trim().startsWith('{')) {
+          return { ...def, ...JSON.parse(doc.description) };
+        }
+      } catch {}
+      return def;
     }
 
     // Демо-вход
