@@ -2115,10 +2115,21 @@
 
       const badgeAcc = document.getElementById('badge-pending-acc');
       const badgeReview = document.getElementById('badge-review');
+      const lastSeenSub = localStorage.getItem('teacher_last_seen_sub_ts') || '';
+      const newSubsCount = submissions.filter(s => s.status !== 'pending' && s.submitted_at && (!lastSeenSub || s.submitted_at > lastSeenSub)).length;
+      const totalReviewBadge = reviewCount + newSubsCount;
       badgeAcc.textContent = String(pendingAcc);
       badgeAcc.style.display = pendingAcc > 0 ? 'inline-flex' : 'none';
-      badgeReview.textContent = String(reviewCount);
-      badgeReview.style.display = reviewCount > 0 ? 'inline-flex' : 'none';
+      badgeReview.textContent = String(totalReviewBadge);
+      badgeReview.style.display = totalReviewBadge > 0 ? 'inline-flex' : 'none';
+      if (!window.__reviewTabSeenBound) {
+        window.__reviewTabSeenBound = true;
+        document.querySelector('[data-tab="review"]')?.addEventListener('click', () => {
+          localStorage.setItem('teacher_last_seen_sub_ts', new Date().toISOString());
+          badgeReview.textContent = String(reviewCount);
+          badgeReview.style.display = reviewCount > 0 ? 'inline-flex' : 'none';
+        });
+      }
     }
 
     function populateCadetSelects() {
