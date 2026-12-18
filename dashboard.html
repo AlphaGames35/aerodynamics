@@ -909,7 +909,10 @@
 
     <!-- 5. Мои оценки -->
     <section id="tab-grades" class="panel">
-      <div class="filter-row" id="grade-subject-filters"></div>
+      <div class="toolbar" style="margin-bottom:10px;">
+        <div class="filter-row" id="grade-subject-filters"></div>
+        <button type="button" class="btn-flat" id="print-grade-report-btn" style="padding:7px 13px; font-size:13px;">🖨️ Личная ведомость / PDF</button>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1573,14 +1576,24 @@
         <form id="run-test-form" style="display:flex; flex-direction:column; gap:12px;">
           ${questions.map((q, idx) => {
         let inputHtml = '';
+        const shuffleOpts = (arr) => {
+          const indexed = (arr || []).map((opt, oi) => ({ opt, oi }));
+          if ((settings.shuffle || antiCheatOn) && indexed.length > 1) {
+            for (let i = indexed.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+            }
+          }
+          return indexed;
+        };
         if (q.type === 'single') {
-          inputHtml = (q.options || []).map((opt, oi) => `
+          inputHtml = shuffleOpts(q.options).map(({ opt, oi }) => `
                 <label class="opt-label">
                   <input type="radio" name="q_${idx}" value="${oi}" required>
                   <span>${escapeHtml(opt)}</span>
                 </label>`).join('');
         } else if (q.type === 'multi') {
-          inputHtml = (q.options || []).map((opt, oi) => `
+          inputHtml = shuffleOpts(q.options).map(({ opt, oi }) => `
                 <label class="opt-label">
                   <input type="checkbox" name="q_${idx}" value="${oi}">
                   <span>${escapeHtml(opt)}</span>
@@ -1815,8 +1828,10 @@
         const allowPhoto = getHomeworkSettings(hw).allow_photo;
         const g = sub?.grade;
         const gCls = g === 5 ? 'grade-5' : g === 4 ? 'grade-4' : g === 3 ? 'grade-3' : g === 2 ? 'grade-2' : 'grade-4';
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const isOverdue = !sub && hw.due_date && String(hw.due_date).slice(0, 10) < todayIso;
         const statusHtml = !sub
-          ? `<span class="badge warn">Не сдано</span>`
+          ? (isOverdue ? `<span class="badge danger">⏰ Просрочено</span>` : `<span class="badge warn">Не сдано</span>`)
           : sub.status === 'graded'
             ? `<span class="grade-badge ${gCls}">Оценка: ${sub.grade}</span>`
             : `<span class="badge warn">На проверке</span>`;
@@ -1989,6 +2004,47 @@
           </tr>`;
       }).join('');
     }
+
+    document.getElementById('print-grade-report-btn')?.addEventListener('click', () => {
+      const graded = submissions.filter(s => s.status === 'graded' && s.grade != null);
+      const avgAll = graded.length ? (graded.reduce((a, s) => a + Number(s.grade), 0) / graded.length).toFixed(2) : '—';
+      const bySub = {};
+      graded.forEach(s => {
+        const sub = assignments.find(a => a.id === s.assignment_id)?.subject || 'Прочее';
+        if (!bySub[sub]) bySub[sub] = [];
+        bySub[sub].push(Number(s.grade));
+      });
+      const summaryRows = Object.entries(bySub).map(([sub, arr]) =>
+        `<tr><td>${escapeHtml(sub)}</td><td style="text-align:center;">${arr.length}</td><td style="text-align:center;"><b>${(arr.reduce((x, y) => x + y, 0) / arr.length).toFixed(2)}</b></td></tr>`
+      ).join('');
+      const workRows = submissions.map(s => {
+        const a = assignments.find(x => x.id === s.assignment_id) || {};
+        return `<tr>
+          <td>${escapeHtml(a.subject || '—')}</td>
+          <td>${escapeHtml(a.title || 'Работа')}</td>
+          <td style="text-align:center;">${s.status === 'graded' ? 'Проверено' : 'На проверке'}</td>
+          <td style="text-align:center;"><b>${s.grade != null ? s.grade : '—'}</b></td>
+          <td>${escapeHtml(s.teacher_comment || '—')}</td>
+          <td style="text-align:center;">${formatDate(s.submitted_at)}</td>
+        </tr>`;
+      }).join('');
+      const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) { showToast('Разрешите всплывающие окна для печати ведомости.', 'warn'); return; }
+      win.document.write(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Личная ведомость — ${escapeHtml(currentUser?.full_name || '')}</title>
+        <style>body{font-family:Arial,sans-serif;padding:28px;color:#111}h1{font-size:20px;margin:0 0 6px}h2{font-size:15px;margin:20px 0 8px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #999;padding:6px 8px;text-align:left}th{background:#f1f5f9}.meta{font-size:13.5px;margin:4px 0;color:#333}.foot{margin-top:26px;font-size:12px;color:#555;display:flex;justify-content:space-between}</style>
+      </head><body>
+        <h1>СЛУ ГА — Личная ведомость успеваемости курсанта</h1>
+        <div class="meta"><b>ФИО:</b> ${escapeHtml(currentUser?.full_name || '—')} &nbsp;|&nbsp; <b>Курс:</b> ${escapeHtml(currentUser?.course || '—')} &nbsp;|&nbsp; <b>Отделение:</b> ${escapeHtml(currentUser?.class_unit || '—')}</div>
+        <div class="meta"><b>Общий средний балл:</b> ${avgAll} (проверенных работ: ${graded.length}) &nbsp;|&nbsp; <b>Дата формирования:</b> ${new Date().toLocaleDateString('ru-RU')}</div>
+        <h2>Сводка по дисциплинам</h2>
+        <table><thead><tr><th>Дисциплина</th><th style="text-align:center;">Работ</th><th style="text-align:center;">Средний балл</th></tr></thead><tbody>${summaryRows || '<tr><td colspan="3">Нет проверенных работ</td></tr>'}</tbody></table>
+        <h2>Перечень работ</h2>
+        <table><thead><tr><th>Дисциплина</th><th>Работа</th><th style="text-align:center;">Статус</th><th style="text-align:center;">Оценка</th><th>Комментарий</th><th style="text-align:center;">Дата</th></tr></thead><tbody>${workRows || '<tr><td colspan="6">Нет сданных работ</td></tr>'}</tbody></table>
+        <div class="foot"><span>Учебная платформа СЛУ ГА</span><span>Подпись преподавателя: _______________</span></div>
+        <script>setTimeout(()=>window.print(), 250);<\/script>
+      </body></html>`);
+      win.document.close();
+    });
 
     init();
   </script>
