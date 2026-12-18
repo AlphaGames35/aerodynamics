@@ -172,9 +172,76 @@ export function debounce(fn, delay = 140) {
   };
 }
 
+export function isSafeUrl(url, allowDataMedia = false) {
+  const s = String(url || '').trim();
+  if (!s) return false;
+  if (/^(javascript|vbscript|file):/i.test(s)) return false;
+  if (/^data:/i.test(s)) {
+    return allowDataMedia && /^data:(image\/(?:png|jpe?g|gif|webp)|audio\/(?:mpeg|mp3|ogg|wav|webm)|video\/(?:mp4|webm|ogg));base64,[a-z0-9+/=\s]+$/i.test(s);
+  }
+  if (/^https?:\/\//i.test(s)) return true;
+  if (/^(\.\/|\.\.\/|\/)?[a-zA-Z0-9_\-./%\u0400-\u04FF]+$/.test(s)) return true;
+  return false;
+}
+
+export function sanitizeHtml(input) {
+  const raw = String(input || '');
+  if (!raw) return '';
+  if (typeof DOMParser === 'undefined') return escapeHtml(raw);
+  const doc = new DOMParser().parseFromString(raw, 'text/html');
+  const ALLOWED_TAGS = new Set([
+    'P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'SUB', 'SUP',
+    'H1', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'HR', 'DIV', 'SPAN',
+    'A', 'IMG', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'PRE', 'CODE'
+  ]);
+  const ALLOWED_ATTRS = new Set(['style', 'href', 'target', 'rel', 'src', 'alt', 'class']);
+  const DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'LINK', 'META']);
+
+  const walk = (node) => {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 1) {
+        const tag = child.tagName.toUpperCase();
+        if (DROP_TAGS.has(tag)) {
+          child.remove();
+          continue;
+        }
+        if (!ALLOWED_TAGS.has(tag)) {
+          while (child.firstChild) node.insertBefore(child.firstChild, child);
+          child.remove();
+          continue;
+        }
+        for (const attr of [...child.attributes]) {
+          const name = attr.name.toLowerCase();
+          if (name.startsWith('on') || !ALLOWED_ATTRS.has(name)) {
+            child.removeAttribute(attr.name);
+            continue;
+          }
+          if (name === 'href' || name === 'src') {
+            if (!isSafeUrl(attr.value, name === 'src')) {
+              child.removeAttribute(attr.name);
+            }
+          }
+          if (name === 'style' && /(expression|javascript:|vbscript:|behavior\s*:|@import|url\s*\()/i.test(attr.value)) {
+            child.removeAttribute('style');
+          }
+        }
+        if (tag === 'A' && child.getAttribute('target') === '_blank') {
+          child.setAttribute('rel', 'noopener noreferrer');
+        }
+        walk(child);
+      } else if (child.nodeType === 8) {
+        child.remove();
+      }
+    }
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+
 export function renderMediaBlock(mediaType, mediaUrl) {
   if (!mediaUrl || mediaType === 'none') return '';
   const url = String(mediaUrl).trim();
+  if (!isSafeUrl(url, true)) return '';
   const safe = escapeHtml(url);
   if (mediaType === 'photo') {
     return `<div class="media-box"><img src="${safe}" loading="lazy" alt="Материал к заданию"></div>`;
@@ -534,7 +601,7 @@ export function setDemoSessionUser(userId) {
 }
 
 export function assignmentMatchesCadet(assignment, profile) {
-  if (!assignment || assignment.kind === 'group_registry') return false;
+  if (!assignment || assignment.kind === 'group_registry' || assignment.kind === 'system_config') return false;
   if (assignment.target_type === 'all') return true;
   if (assignment.target_type === 'class_unit') {
     const unit = String(profile.class_unit || '').trim().toLowerCase();

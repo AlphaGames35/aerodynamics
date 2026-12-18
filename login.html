@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,6 +30,7 @@
       --warn-bg: #fffbeb;
       --warn-bd: #fde68a;
     }
+
     [data-theme="dark"] {
       --bg: #18181b;
       --surface: #222226;
@@ -52,7 +54,13 @@
       --warn-bg: #451a03;
       --warn-bd: #78350f;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
       background: var(--bg);
@@ -66,12 +74,14 @@
       line-height: 1.5;
       transition: background 0.25s ease, color 0.25s ease;
     }
+
     .theme-corner {
       position: fixed;
       top: 14px;
       right: 16px;
       z-index: 20;
     }
+
     .theme-btn {
       padding: 7px 13px;
       border-radius: 999px;
@@ -84,29 +94,82 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
       transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease;
     }
-    .theme-btn:hover { transform: translateY(-1px); border-color: #71717a; }
+
+    .theme-btn:hover {
+      transform: translateY(-1px);
+      border-color: #71717a;
+    }
+
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     @keyframes crestDrop {
-      0% { opacity: 0; transform: translateY(-18px) scale(0.86); }
-      70% { opacity: 1; transform: translateY(2px) scale(1.03); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% {
+        opacity: 0;
+        transform: translateY(-18px) scale(0.86);
+      }
+
+      70% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.03);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
+
     @keyframes crestFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-5px);
+      }
     }
+
     @keyframes pulseRing {
-      0% { transform: scale(0.96); opacity: 0.55; }
-      70% { transform: scale(1.16); opacity: 0; }
-      100% { transform: scale(1.16); opacity: 0; }
+      0% {
+        transform: scale(0.96);
+        opacity: 0.55;
+      }
+
+      70% {
+        transform: scale(1.16);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(1.16);
+        opacity: 0;
+      }
     }
+
     @keyframes formReveal {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     .brand-head {
       display: flex;
       flex-direction: column;
@@ -115,6 +178,7 @@
       text-align: center;
       animation: crestDrop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
     .slu-crest-wrap {
       position: relative;
       width: 92px;
@@ -124,6 +188,7 @@
       justify-content: center;
       animation: crestFloat 4.5s ease-in-out 0.7s infinite;
     }
+
     .slu-crest-ring {
       position: absolute;
       inset: -4px;
@@ -132,6 +197,7 @@
       animation: pulseRing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
       pointer-events: none;
     }
+
     .slu-crest {
       width: 88px;
       height: 88px;
@@ -141,8 +207,19 @@
       border: 2.5px solid var(--accent);
       box-shadow: 0 8px 24px var(--accent-glow);
     }
-    .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.01em; color: var(--text); }
-    .brand-sub { font-size: 12.5px; color: var(--muted); }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
     .auth-wrap {
       width: 100%;
       max-width: 460px;
@@ -151,16 +228,19 @@
       gap: 16px;
       animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
     :focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
+
     .brand-head {
       display: flex;
       align-items: center;
       gap: 12px;
       justify-content: center;
     }
+
     .brand-mark {
       width: 40px;
       height: 40px;
@@ -172,8 +252,17 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .brand-title { font-size: 16px; font-weight: 700; color: var(--text); }
-    .brand-sub { font-size: 12.5px; color: var(--muted); }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
 
     .card {
       background: var(--surface);
@@ -183,6 +272,7 @@
       box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
       transition: box-shadow 0.25s ease, transform 0.25s ease;
     }
+
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -192,6 +282,7 @@
       border-radius: 9px;
       margin-bottom: 16px;
     }
+
     .tab-btn {
       padding: 8px 12px;
       border: none;
@@ -203,16 +294,19 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+
     .tab-btn.active {
       background: var(--surface);
       color: var(--text);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
+
     .role-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+
     .role-pill {
       padding: 9px 10px;
       border-radius: 8px;
@@ -225,18 +319,39 @@
       text-align: center;
       transition: all 0.15s ease;
     }
+
     .role-pill.active {
       border-color: var(--accent);
       background: var(--accent-soft);
       color: var(--accent);
     }
 
-    .form { display: none; flex-direction: column; gap: 13px; }
-    .form.active { display: flex; animation: formReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .form {
+      display: none;
+      flex-direction: column;
+      gap: 13px;
+    }
 
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); letter-spacing: 0.01em; }
-    .field input, .field select {
+    .form.active {
+      display: flex;
+      animation: formReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    .field input,
+    .field select {
       width: 100%;
       padding: 11px 14px;
       border-radius: 10px;
@@ -248,13 +363,24 @@
       box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
       transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
-    .field input:hover, .field select:hover { border-color: #94a3b8; }
-    .field input:focus, .field select:focus {
+
+    .field input:hover,
+    .field select:hover {
+      border-color: #94a3b8;
+    }
+
+    .field input:focus,
+    .field select:focus {
       border-color: var(--accent);
       background: var(--surface);
       box-shadow: 0 0 0 3.5px var(--focus-ring);
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
 
     .btn-primary {
       width: 100%;
@@ -271,9 +397,23 @@
       transition: transform 0.15s ease, box-shadow 0.18s ease, filter 0.18s ease;
       margin-top: 4px;
     }
-    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1.5px); box-shadow: 0 6px 20px var(--accent-glow); }
-    .btn-primary:active { transform: scale(0.975); }
-    .btn-primary:disabled { opacity: 0.6; cursor: wait; transform: none; box-shadow: none; }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.975);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      transform: none;
+      box-shadow: none;
+    }
 
     .demo-box {
       margin-top: 12px;
@@ -283,8 +423,19 @@
       flex-direction: column;
       gap: 8px;
     }
-    .demo-title { font-size: 12px; color: var(--muted); text-align: center; }
-    .demo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .demo-title {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .demo-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     .btn-secondary {
       padding: 10px 12px;
       border-radius: 10px;
@@ -298,7 +449,11 @@
       text-decoration: none;
       transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
     }
-    .btn-secondary:hover { border-color: #71717a; transform: translateY(-1px); }
+
+    .btn-secondary:hover {
+      border-color: #71717a;
+      transform: translateY(-1px);
+    }
 
     .msg {
       display: none;
@@ -309,9 +464,27 @@
       margin-bottom: 12px;
       animation: formReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .msg.error { display: block; background: var(--danger-bg); color: var(--danger); border: 1.5px solid var(--danger-bd); }
-    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1.5px solid var(--ok-bd); }
-    .msg.warn { display: block; background: var(--warn-bg); color: var(--warn); border: 1.5px solid var(--warn-bd); }
+
+    .msg.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid var(--danger-bd);
+    }
+
+    .msg.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1.5px solid var(--ok-bd);
+    }
+
+    .msg.warn {
+      display: block;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1.5px solid var(--warn-bd);
+    }
 
     .footer-links {
       display: flex;
@@ -321,17 +494,49 @@
       font-size: 12.5px;
       color: var(--muted);
     }
-    .footer-links a { color: var(--accent); text-decoration: none; font-weight: 500; }
-    .footer-links a:hover { text-decoration: underline; }
+
+    .footer-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
 
     @media (max-width: 640px) {
-      .card { padding: 18px 16px; }
-      .row-2, .demo-btns { grid-template-columns: 1fr; }
-      .field input, .field select { font-size: 16px; min-height: 44px; }
-      .tab-btn, .role-pill, .btn-primary, .btn-secondary { min-height: 44px; }
+      .card {
+        padding: 18px 16px;
+      }
+
+      .row-2,
+      .demo-btns {
+        grid-template-columns: 1fr;
+      }
+
+      .field input,
+      .field select {
+        font-size: 16px;
+        min-height: 44px;
+      }
+
+      .tab-btn,
+      .role-pill,
+      .btn-primary,
+      .btn-secondary {
+        min-height: 44px;
+      }
     }
+
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
 
     /* Полноэкранная заставка SLU Education (~3 сек) */
@@ -350,12 +555,14 @@
       gap: 18px;
       transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     .slu-splash.hide {
       opacity: 0;
       visibility: hidden;
       transform: scale(1.03);
       pointer-events: none;
     }
+
     .splash-crest-wrap {
       position: relative;
       width: clamp(114px, 28vw, 156px);
@@ -365,6 +572,7 @@
       justify-content: center;
       animation: crestDrop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
     .splash-crest {
       width: 100%;
       height: 100%;
@@ -374,6 +582,7 @@
       border: 3px solid var(--accent);
       box-shadow: 0 12px 36px var(--accent-glow);
     }
+
     .splash-title {
       font-size: clamp(24px, 5vw, 34px);
       font-weight: 800;
@@ -381,16 +590,24 @@
       color: var(--text);
       animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
     }
+
     .splash-sub {
       font-size: clamp(13px, 2.8vw, 15px);
       color: var(--muted);
       max-width: 340px;
       animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
     }
+
     @keyframes splashBar {
-      from { width: 0%; }
-      to { width: 100%; }
+      from {
+        width: 0%;
+      }
+
+      to {
+        width: 100%;
+      }
     }
+
     .splash-bar-bg {
       width: min(220px, 65vw);
       height: 5px;
@@ -400,6 +617,7 @@
       overflow: hidden;
       margin-top: 4px;
     }
+
     .splash-bar-fill {
       height: 100%;
       width: 0%;
@@ -407,6 +625,7 @@
       border-radius: 999px;
       animation: splashBar 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+
     .splash-skip {
       margin-top: 6px;
       background: transparent;
@@ -417,7 +636,11 @@
       cursor: pointer;
       padding: 6px 12px;
     }
-    .splash-skip:hover { color: var(--accent); }
+
+    .splash-skip:hover {
+      color: var(--accent);
+    }
+
     .auth-sys-bar {
       display: flex;
       align-items: center;
@@ -433,12 +656,14 @@
       color: var(--muted);
       letter-spacing: 0.03em;
     }
+
     .auth-sys-dot {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       color: var(--text);
     }
+
     .auth-sys-dot::before {
       content: "";
       width: 7px;
@@ -447,8 +672,17 @@
       background: #10b981;
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
     }
-    .pw-wrap { position: relative; display: flex; align-items: center; }
-    .pw-wrap input { padding-right: 44px; }
+
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-wrap input {
+      padding-right: 44px;
+    }
+
     .pw-toggle {
       position: absolute;
       right: 8px;
@@ -461,9 +695,14 @@
       padding: 6px 8px;
       border-radius: 6px;
     }
-    .pw-toggle:hover { color: var(--accent); background: var(--subtle); }
+
+    .pw-toggle:hover {
+      color: var(--accent);
+      background: var(--subtle);
+    }
   </style>
 </head>
+
 <body>
   <div id="slu-splash" class="slu-splash" role="status" aria-label="Загрузка SLU Education">
     <div class="splash-crest-wrap">
@@ -472,9 +711,12 @@
     </div>
     <div>
       <div class="splash-title" style="text-align:center;">СЛУ ГА · Учебная платформа</div>
-      <div class="splash-sub" style="text-align:center; margin:0 auto;">Сасовское лётное училище гражданской авиации</div>
+      <div class="splash-sub" style="text-align:center; margin:0 auto;">Сасовское лётное училище гражданской авиации
+      </div>
     </div>
-    <div class="splash-bar-bg"><div class="splash-bar-fill"></div></div>
+    <div class="splash-bar-bg">
+      <div class="splash-bar-fill"></div>
+    </div>
     <div style="display:none;"><button type="button" id="splash-skip-btn"></button></div>
   </div>
   <div class="theme-corner">
@@ -487,7 +729,8 @@
         <img class="slu-crest" src="slu-logo.jpg" alt="Логотип СЛУ ГА">
       </div>
       <div>
-        <div class="brand-title" id="login-platform-title" style="font-size:21px; letter-spacing:-0.01em;">СЛУ ГА · Учебная платформа</div>
+        <div class="brand-title" id="login-platform-title" style="font-size:21px; letter-spacing:-0.01em;">СЛУ ГА ·
+          Учебная платформа</div>
         <div class="brand-sub">Сасовское лётное училище ГА · Учебная платформа</div>
       </div>
     </div>
@@ -513,14 +756,21 @@
         <div class="field">
           <label for="login-password">Пароль</label>
           <div class="pw-wrap">
-            <input id="login-password" type="password" placeholder="Введите пароль" required autocomplete="current-password">
-            <button type="button" class="pw-toggle" data-target="login-password" aria-label="Показать или скрыть пароль">Показать</button>
+            <input id="login-password" type="password" placeholder="Введите пароль" required
+              autocomplete="current-password">
+            <button type="button" class="pw-toggle" data-target="login-password"
+              aria-label="Показать или скрыть пароль">Показать</button>
           </div>
         </div>
         <button id="login-submit" class="btn-primary" type="submit">Войти в кабинет</button>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; font-size:12.5px;">
-          <button type="button" id="forgot-pw-btn" style="background:none; border:none; color:var(--accent, #3b82f6); cursor:pointer; padding:0; font-size:12.5px;">Забыли пароль?</button>
-          <button type="button" id="resend-verif-btn" style="display:none; background:none; border:none; color:var(--accent, #3b82f6); cursor:pointer; padding:0; font-size:12.5px;">Отправить письмо повторно</button>
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; font-size:12.5px;">
+          <button type="button" id="forgot-pw-btn"
+            style="background:none; border:none; color:var(--accent, #3b82f6); cursor:pointer; padding:0; font-size:12.5px;">Забыли
+            пароль?</button>
+          <button type="button" id="resend-verif-btn"
+            style="display:none; background:none; border:none; color:var(--accent, #3b82f6); cursor:pointer; padding:0; font-size:12.5px;">Отправить
+            письмо повторно</button>
         </div>
       </form>
 
@@ -531,7 +781,9 @@
           <input id="rec-email" type="email" placeholder="cadet@example.com" required autocomplete="email">
         </div>
         <button id="rec-submit" class="btn-primary" type="submit">Отправить ссылку на почту</button>
-        <button type="button" id="rec-back-btn" style="margin-top:6px; width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border, rgba(255,255,255,0.14)); background:transparent; color:var(--text, #e5e7eb); font-size:13.5px; font-weight:600; cursor:pointer;">← Вернуться ко входу</button>
+        <button type="button" id="rec-back-btn"
+          style="margin-top:6px; width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border, rgba(255,255,255,0.14)); background:transparent; color:var(--text, #e5e7eb); font-size:13.5px; font-weight:600; cursor:pointer;">←
+          Вернуться ко входу</button>
       </form>
 
       <!-- Восстановление пароля (новый пароль) -->
@@ -600,8 +852,10 @@
         <div class="field">
           <label for="reg-password">Пароль (от 6 символов)</label>
           <div class="pw-wrap">
-            <input id="reg-password" type="password" minlength="6" placeholder="Придумайте пароль" required autocomplete="new-password">
-            <button type="button" class="pw-toggle" data-target="reg-password" aria-label="Показать или скрыть пароль">Показать</button>
+            <input id="reg-password" type="password" minlength="6" placeholder="Придумайте пароль" required
+              autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="reg-password"
+              aria-label="Показать или скрыть пароль">Показать</button>
           </div>
         </div>
         <button id="reg-submit" class="btn-primary" type="submit">Подать заявку на регистрацию</button>
@@ -749,7 +1003,7 @@
       const btn = document.getElementById('login-submit');
       btn.disabled = true;
       try {
-        await aw.account.deleteSession('current').catch(() => {});
+        await aw.account.deleteSession('current').catch(() => { });
         await aw.account.createEmailPasswordSession(email, password);
         const user = await aw.account.get();
         const sysCfg = await getRemoteSysConfig();
@@ -761,14 +1015,14 @@
               try {
                 await aw.account.createEmailPasswordSession(email, password);
                 await aw.account.createVerification(window.location.origin + window.location.pathname);
-                await aw.account.deleteSession('current').catch(() => {});
+                await aw.account.deleteSession('current').catch(() => { });
                 showMsg('Письмо с подтверждением отправлено повторно. Проверьте почту и папку «Спам».', 'ok');
               } catch (e2) {
                 showMsg('Не удалось отправить письмо: ' + (e2?.message || ''), 'error');
               }
             };
           }
-          await aw.account.deleteSession('current').catch(() => {});
+          await aw.account.deleteSession('current').catch(() => { });
           showMsg('Почта не подтверждена. Перейдите по ссылке из письма (проверьте «Спам») или нажмите «Отправить письмо повторно».', 'warn');
           btn.disabled = false;
           return;
@@ -776,13 +1030,13 @@
         const prof = await aw.databases.getDocument(aw.cfg.databaseId, aw.cfg.collections.profiles, user.$id);
 
         if (prof.status === 'pending') {
-          await aw.account.deleteSession('current').catch(() => {});
+          await aw.account.deleteSession('current').catch(() => { });
           showMsg('Ваша заявка на регистрацию ожидает одобрения преподавателем.', 'warn');
           btn.disabled = false;
           return;
         }
         if (prof.status === 'suspended') {
-          await aw.account.deleteSession('current').catch(() => {});
+          await aw.account.deleteSession('current').catch(() => { });
           showMsg('Ваш аккаунт временно приостановлен преподавателем.', 'error');
           btn.disabled = false;
           return;
@@ -842,7 +1096,13 @@
       const btn = document.getElementById('reg-submit');
       btn.disabled = true;
       try {
-        await aw.account.deleteSession('current').catch(() => {});
+        const sysCfgBefore = await getRemoteSysConfig();
+        if (sysCfgBefore.allowRegistration === false) {
+          showMsg('Регистрация новых аккаунтов временно отключена преподавателем.', 'warn');
+          btn.disabled = false;
+          return;
+        }
+        await aw.account.deleteSession('current').catch(() => { });
         const created = await aw.account.create(aw.ID.unique(), email, password, fullName);
         await aw.account.createEmailPasswordSession(email, password);
         await aw.databases.createDocument(
@@ -868,9 +1128,9 @@
           try {
             await aw.account.createVerification(window.location.origin + window.location.pathname);
             verifSent = true;
-          } catch {}
+          } catch { }
         }
-        await aw.account.deleteSession('current').catch(() => {});
+        await aw.account.deleteSession('current').catch(() => { });
         regForm.reset();
         showMsg(
           verifSent
@@ -969,7 +1229,7 @@
         if (doc && typeof doc.description === 'string' && doc.description.trim().startsWith('{')) {
           return { ...def, ...JSON.parse(doc.description) };
         }
-      } catch {}
+      } catch { }
       return def;
     }
 
@@ -994,4 +1254,5 @@
     });
   </script>
 </body>
+
 </html>
