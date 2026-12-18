@@ -812,6 +812,11 @@
     .lecture-article th { background:rgba(59,130,246,0.14); font-weight:700; }
     .lecture-article tr:nth-child(even) td { background:rgba(255,255,255,0.02); }
     .lecture-article img { max-width:100%; height:auto; border-radius:10px; margin:8px auto; display:block; border:1px solid var(--border); background:#fff; padding:6px; box-shadow:0 4px 18px rgba(0,0,0,0.18); }
+    body.test-focus-mode .topbar,
+    body.test-focus-mode .stats-row,
+    body.test-focus-mode .main-tabs,
+    body.test-focus-mode #tab-tests > .toolbar { display: none !important; }
+    body.test-focus-mode .container { max-width: 860px; padding-top: 20px; }
   </style>
 </head>
 
@@ -1407,6 +1412,7 @@
     document.getElementById('test-search').addEventListener('input', debounce(renderTestsList, 120));
 
     function renderTestsList() {
+      document.body.classList.remove('test-focus-mode');
       if (activeTestTimer) {
         clearInterval(activeTestTimer);
         activeTestTimer = null;
@@ -1491,6 +1497,7 @@
 
       const listView = document.getElementById('test-list-view');
       const runnerView = document.getElementById('test-runner-view');
+      document.body.classList.add('test-focus-mode');
       listView.style.display = 'none';
       runnerView.style.display = 'flex';
 
@@ -1516,8 +1523,9 @@
             </div>
           </div>`;
         document.getElementById('cancel-anticheat-btn').onclick = () => {
+          document.body.classList.remove('test-focus-mode');
           runnerView.style.display = 'none';
-          listView.style.display = 'block';
+          listView.style.display = 'grid';
         };
         document.getElementById('start-anticheat-btn').onclick = async () => {
           try { await document.documentElement.requestFullscreen(); } catch {}
@@ -1548,7 +1556,7 @@
               </div>
               <div class="card-title">${escapeHtml(test.title)}</div>
             </div>
-            <button type="button" class="btn-flat" id="back-to-tests">← Назад к списку</button>
+            ${antiCheatOn ? '' : '<button type="button" class="btn-flat" id="back-to-tests">← Назад к списку</button>'}
           </div>
           ${test.description ? `<div class="card-desc">${escapeHtml(test.description)}</div>` : ''}
           <div style="display:flex; flex-direction:column; gap:5px;">
@@ -1598,7 +1606,7 @@
         </form>
       `;
 
-      document.getElementById('back-to-tests').addEventListener('click', () => {
+      document.getElementById('back-to-tests')?.addEventListener('click', () => {
         if (typeof acCleanup === 'function') acCleanup();
         if (activeTestTimer) {
           clearInterval(activeTestTimer);
