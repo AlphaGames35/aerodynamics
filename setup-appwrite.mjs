@@ -33,8 +33,8 @@ async function safe(label, fn) {
     console.log('OK:', label);
     return res;
   } catch (err) {
-    if (err?.code === 409) {
-      console.log('Уже существует (пропуск):', label);
+    if (err?.code === 409 || err?.code === 403) {
+      console.log('Уже существует / лимит плана (пропуск):', label);
       return null;
     }
     throw err;
@@ -161,6 +161,23 @@ async function main() {
   await safe('submissions.teacher_comment', () => databases.createStringAttribute(DB_ID, 'submissions', 'teacher_comment', 2000, false));
   await safe('submissions.submitted_at', () => databases.createStringAttribute(DB_ID, 'submissions', 'submitted_at', 40, false));
   await safe('submissions.graded_at', () => databases.createStringAttribute(DB_ID, 'submissions', 'graded_at', 40, false));
+
+  // 8. Закрытая коллекция answer_keys (ключи ответов — доступ ТОЛЬКО команде teachers / серверным функциям!)
+  await safe('Collection answer_keys', () =>
+    databases.createCollection(
+      DB_ID,
+      'answer_keys',
+      'Ключи ответов (закрыто от курсантов)',
+      [
+        Permission.read(Role.team(TEAM_ID)),
+        Permission.create(Role.team(TEAM_ID)),
+        Permission.update(Role.team(TEAM_ID)),
+        Permission.delete(Role.team(TEAM_ID))
+      ],
+      false
+    )
+  );
+  await safe('answer_keys.keys', () => databases.createStringAttribute(DB_ID, 'answer_keys', 'keys', 65535, true));
 
   console.log('\nГотово! Все таблицы, колонки, Storage Bucket и команда teachers созданы.');
 }

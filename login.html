@@ -1105,23 +1105,41 @@
         await aw.account.deleteSession('current').catch(() => { });
         const created = await aw.account.create(aw.ID.unique(), email, password, fullName);
         await aw.account.createEmailPasswordSession(email, password);
-        await aw.databases.createDocument(
-          aw.cfg.databaseId,
-          aw.cfg.collections.profiles,
-          created.$id,
-          {
-            full_name: fullName,
-            course,
-            class_unit: classUnit,
-            email,
-            role: selectedRole,
-            status: 'pending',
-            created_at: new Date().toISOString()
-          },
-          [
-            aw.Permission.read(aw.Role.user(created.$id))
-          ]
-        );
+        if (aw.cfg.functions?.registerProfileId) {
+          const exec = await aw.functions.createExecution(
+            aw.cfg.functions.registerProfileId,
+            JSON.stringify({
+              full_name: fullName,
+              course,
+              class_unit: classUnit,
+              email,
+              role: selectedRole
+            }),
+            false
+          );
+          const parsedRes = JSON.parse(exec.responseBody || '{}');
+          if (!parsedRes.ok) {
+            throw new Error(parsedRes.message || 'Сервер отклонил создание профиля.');
+          }
+        } else {
+          await aw.databases.createDocument(
+            aw.cfg.databaseId,
+            aw.cfg.collections.profiles,
+            created.$id,
+            {
+              full_name: fullName,
+              course,
+              class_unit: classUnit,
+              email,
+              role: selectedRole,
+              status: 'pending',
+              created_at: new Date().toISOString()
+            },
+            [
+              aw.Permission.read(aw.Role.user(created.$id))
+            ]
+          );
+        }
         const sysCfg = await getRemoteSysConfig();
         let verifSent = false;
         if (sysCfg.requireEmailVerif !== false) {

@@ -9,6 +9,12 @@ window.APP_APPWRITE_CONFIG = {
     profiles: "profiles",
     topic_progress: "topic_progress",
     assignments: "assignments",
-    submissions: "submissions"
+    submissions: "submissions",
+    answer_keys: "answer_keys"
+  },
+  // После деплоя Appwrite Functions (папка appwrite-functions/) впишите их ID сюда:
+  functions: {
+    gradeSubmissionId: "",
+    registerProfileId: ""
   }
 };

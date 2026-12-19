@@ -1,5 +1,5 @@
 // Общее ядро платформы: Appwrite Web SDK + локальный Демо-режим (localStorage)
-import { Client, Account, Databases, Storage, Teams, ID, Query, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@16/+esm';
+import { Client, Account, Databases, Storage, Teams, Functions, ID, Query, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@16/+esm';
 
 export const DEFAULT_GROUPS = [
   '1551', '1552', '1553', '1554',
@@ -48,6 +48,7 @@ export function getAppwriteClient() {
     databases: new Databases(client),
     storage: new Storage(client),
     teams: new Teams(client),
+    functions: new Functions(client),
     cfg,
     ID,
     Query,

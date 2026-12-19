@@ -398,12 +398,41 @@
       color: var(--text);
     }
 
-    .lecture-article { font-size: 14px; line-height: 1.65; color: var(--secondary); }
-    .lecture-article img { max-width: 100%; border-radius: 9px; margin: 8px 0; display: block; }
-    .lecture-article h2, .lecture-article h3 { color: var(--text); margin: 10px 0 6px; }
-    .lecture-article ul, .lecture-article ol { padding-left: 22px; margin: 6px 0; }
-    .lecture-article blockquote { border-left: 3px solid var(--accent); padding-left: 12px; margin: 8px 0; }
-    .lecture-article a { color: var(--accent); }
+    .lecture-article {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--secondary);
+    }
+
+    .lecture-article img {
+      max-width: 100%;
+      border-radius: 9px;
+      margin: 8px 0;
+      display: block;
+    }
+
+    .lecture-article h2,
+    .lecture-article h3 {
+      color: var(--text);
+      margin: 10px 0 6px;
+    }
+
+    .lecture-article ul,
+    .lecture-article ol {
+      padding-left: 22px;
+      margin: 6px 0;
+    }
+
+    .lecture-article blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+    }
+
+    .lecture-article a {
+      color: var(--accent);
+    }
+
     .card-desc {
       font-size: 13.5px;
       color: var(--secondary);
@@ -803,39 +832,126 @@
         transition-duration: 0.01ms !important;
       }
     }
-    .lecture-article { font-size:14.5px; line-height:1.62; color:var(--text); display:flex; flex-direction:column; gap:10px; }
-    .lecture-article h4 { margin:10px 0 4px; padding:7px 12px; font-size:15px; font-weight:700; background:var(--subtle); border-left:3px solid #3b82f6; border-radius:6px; }
-    .lecture-article p { margin:0; padding:8px 12px; background:var(--subtle); border:1px solid var(--border); border-radius:8px; }
-    .lecture-article ul { margin:0; padding:10px 14px 10px 28px; background:var(--subtle); border:1px solid var(--border); border-radius:8px; display:flex; flex-direction:column; gap:6px; }
-    .lecture-article li { line-height:1.55; }
-    .lecture-article table { width:100%; border-collapse:collapse; margin:6px 0; font-size:13px; border-radius:8px; overflow:hidden; }
-    .lecture-article th { background:rgba(59,130,246,0.14); font-weight:700; }
-    .lecture-article tr:nth-child(even) td { background:rgba(255,255,255,0.02); }
-    .lecture-article img { max-width:100%; height:auto; border-radius:10px; margin:8px auto; display:block; border:1px solid var(--border); background:#fff; padding:6px; box-shadow:0 4px 18px rgba(0,0,0,0.18); }
+
+    .lecture-article {
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lecture-article h4 {
+      margin: 10px 0 4px;
+      padding: 7px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--subtle);
+      border-left: 3px solid #3b82f6;
+      border-radius: 6px;
+    }
+
+    .lecture-article p {
+      margin: 0;
+      padding: 8px 12px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .lecture-article ul {
+      margin: 0;
+      padding: 10px 14px 10px 28px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lecture-article li {
+      line-height: 1.55;
+    }
+
+    .lecture-article table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0;
+      font-size: 13px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lecture-article th {
+      background: rgba(59, 130, 246, 0.14);
+      font-weight: 700;
+    }
+
+    .lecture-article tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .lecture-article img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      margin: 8px auto;
+      display: block;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 6px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+    }
+
     body.test-focus-mode .topbar,
     body.test-focus-mode .stats-row,
     body.test-focus-mode .main-tabs,
-    body.test-focus-mode #tab-tests > .toolbar { display: none !important; }
-    body.test-focus-mode .container { max-width: 860px; padding-top: 20px; }
+    body.test-focus-mode #tab-tests>.toolbar {
+      display: none !important;
+    }
+
+    body.test-focus-mode .container {
+      max-width: 860px;
+      padding-top: 20px;
+    }
   </style>
 </head>
 
 <body>
   <header class="topbar">
     <div class="brand">
-      <img src="slu-logo.jpg" alt="СЛУ ГА" style="width:38px; height:38px; border-radius:50%; object-fit:cover; background:#fff; padding:2px; border:1px solid var(--border); flex-shrink:0;">
+      <img src="slu-logo.jpg" alt="СЛУ ГА"
+        style="width:38px; height:38px; border-radius:50%; object-fit:cover; background:#fff; padding:2px; border:1px solid var(--border); flex-shrink:0;">
       <div>
         <div class="brand-title">СЛУ ГА · Учебная платформа</div>
         <div class="brand-sub" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span style="display:inline-flex; align-items:center; gap:5px; color:#22c55e; font-weight:700; font-size:11.5px;">
-            <span style="width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px #22c55e; animation:pulse-live 1.5s infinite;"></span>
+          <span
+            style="display:inline-flex; align-items:center; gap:5px; color:#22c55e; font-weight:700; font-size:11.5px;">
+            <span
+              style="width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px #22c55e; animation:pulse-live 1.5s infinite;"></span>
             LIVE
           </span>
           <span>Все сервисы работают нормально · <span id="live-clock"></span></span>
         </div>
       </div>
-      <style>@keyframes pulse-live{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}</style>
-      <script>setInterval(()=>{const el=document.getElementById('live-clock');if(el)el.textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});},1000);</script>
+      <style>
+        @keyframes pulse-live {
+
+          0%,
+          100% {
+            opacity: 1;
+            transform: scale(1)
+          }
+
+          50% {
+            opacity: .4;
+            transform: scale(.85)
+          }
+        }
+      </style>
+      <script>setInterval(() => { const el = document.getElementById('live-clock'); if (el) el.textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }, 1000);</script>
     </div>
 
     <div class="user-bar">
@@ -1043,7 +1159,7 @@
           const rawAssign = (assignRes.documents || []).map(parseAssignmentDoc);
           const reg = rawAssign.find(a => a.kind === 'group_registry');
           if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
-            try { groupCoursesMap = JSON.parse(reg.description); } catch {}
+            try { groupCoursesMap = JSON.parse(reg.description); } catch { }
           }
           const sysRow = rawAssign.find(a => a.kind === 'system_config');
           if (sysRow && typeof sysRow.description === 'string' && sysRow.description.trim().startsWith('{')) {
@@ -1056,7 +1172,7 @@
               if (window.__sysConfig.accentColor) {
                 document.documentElement.style.setProperty('--accent', window.__sysConfig.accentColor);
               }
-            } catch {}
+            } catch { }
           }
           assignments = rawAssign.filter(a => assignmentMatchesCadet(a, currentUser));
           submissions = (subsRes.documents || []).map(parseSubmissionDoc);
@@ -1080,7 +1196,7 @@
         const store = getDemoStore();
         const reg = (store.assignments || []).find(a => a.kind === 'group_registry');
         if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
-          try { groupCoursesMap = JSON.parse(reg.description); } catch {}
+          try { groupCoursesMap = JSON.parse(reg.description); } catch { }
         }
         topicProgress = new Set(store.topic_progress.filter(r => r.user_id === currentUser.id && r.completed).map(r => r.topic_id));
         assignments = store.assignments.filter(a => assignmentMatchesCadet(a, currentUser));
@@ -1248,9 +1364,9 @@
       const filtered = [...coursesList].filter(c =>
         (selectedLectureSubject === 'Все' || c.subject === selectedLectureSubject) &&
         (!q ||
-        (c.title || '').toLowerCase().includes(q) ||
-        (c.subject || '').toLowerCase().includes(q) ||
-        (c.description || '').toLowerCase().includes(q))
+          (c.title || '').toLowerCase().includes(q) ||
+          (c.subject || '').toLowerCase().includes(q) ||
+          (c.description || '').toLowerCase().includes(q))
       ).sort(sortByNum);
       document.getElementById('lecture-count-info').textContent = `Показано ${filtered.length} из ${coursesList.length}`;
       const list = document.getElementById('lecture-list');
@@ -1337,10 +1453,10 @@
             }
           } else {
             const store = getDemoStore();
-        const reg = (store.assignments || []).find(a => a.kind === 'group_registry');
-        if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
-          try { groupCoursesMap = JSON.parse(reg.description); } catch {}
-        }
+            const reg = (store.assignments || []).find(a => a.kind === 'group_registry');
+            if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
+              try { groupCoursesMap = JSON.parse(reg.description); } catch { }
+            }
             const idx = store.topic_progress.findIndex(r => r.user_id === currentUser.id && r.topic_id === topicId);
             if (idx >= 0) store.topic_progress[idx].completed = next;
             else store.topic_progress.push({ user_id: currentUser.id, topic_id: topicId, completed: next, updated_at: new Date().toISOString() });
@@ -1531,7 +1647,7 @@
           listView.style.display = 'grid';
         };
         document.getElementById('start-anticheat-btn').onclick = async () => {
-          try { await document.documentElement.requestFullscreen(); } catch {}
+          try { await document.documentElement.requestFullscreen(); } catch { }
           window.__antiCheatAccepted = true;
           openTestRunner(test.id);
         };
@@ -1626,7 +1742,7 @@
           activeTestTimer = null;
         }
         if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
+          document.exitFullscreen().catch(() => { });
         }
         renderTestsList();
       });
@@ -1665,7 +1781,7 @@
 
       const testForm = document.getElementById('run-test-form');
       window.__antiCheatViolation = '';
-      let acCleanup = () => {};
+      let acCleanup = () => { };
       if (antiCheatOn) {
         let triggered = false;
         const triggerViolation = (reason) => {
@@ -1674,7 +1790,7 @@
           acCleanup();
           window.__antiCheatViolation = `⚠️ ПОПЫТКА СПИСЫВАНИЯ: ${reason} (${new Date().toLocaleTimeString('ru-RU')})`;
           if (document.fullscreenElement) {
-            document.exitFullscreen().catch(() => {});
+            document.exitFullscreen().catch(() => { });
           }
           alert(`Тест завершён автоматически!\nПричина: ${reason}.\nОтметка отправлена преподавателю.`);
           testForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
@@ -1723,7 +1839,7 @@
         e.preventDefault();
         acCleanup();
         if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
+          document.exitFullscreen().catch(() => { });
         }
         if (activeTestTimer) {
           clearInterval(activeTestTimer);
@@ -1927,6 +2043,27 @@
             const firstUploaded = uploadedAnswers.find(a => a.photo)?.photo;
             attachmentUrl = firstUploaded || await uploadMediaToAppwrite(aw, attachmentUrl, `att_${currentUser.id}.jpg`);
           }
+          if (aw.cfg.functions?.gradeSubmissionId) {
+            const exec = await aw.functions.createExecution(
+              aw.cfg.functions.gradeSubmissionId,
+              JSON.stringify({
+                assignment_id: payload.assignment_id,
+                answers: uploadedAnswers,
+                attachment_url: attachmentUrl,
+                anti_cheat_violation: payload.teacher_comment && String(payload.teacher_comment).includes('ПОПЫТКА СПИСЫВАНИЯ')
+                  ? payload.teacher_comment
+                  : ''
+              }),
+              false
+            );
+            const parsedRes = JSON.parse(exec.responseBody || '{}');
+            if (!parsedRes.ok || !parsedRes.submission) {
+              throw new Error(parsedRes.message || 'Сервер не смог проверить работу');
+            }
+            submissions.unshift(parsedRes.submission);
+            Object.assign(payload, parsedRes.submission);
+            return true;
+          }
           const doc = await aw.databases.createDocument(
             aw.cfg.databaseId,
             aw.cfg.collections.submissions,
@@ -1958,7 +2095,7 @@
         const store = getDemoStore();
         const reg = (store.assignments || []).find(a => a.kind === 'group_registry');
         if (reg && typeof reg.description === 'string' && reg.description.trim().startsWith('{')) {
-          try { groupCoursesMap = JSON.parse(reg.description); } catch {}
+          try { groupCoursesMap = JSON.parse(reg.description); } catch { }
         }
         const rec = { id: 'sub-' + Date.now(), ...payload };
         store.submissions.unshift(rec);
