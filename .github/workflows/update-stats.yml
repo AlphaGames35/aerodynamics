@@ -43,7 +43,7 @@ jobs:
             const commits = Number(execSync('git rev-list --count HEAD').toString().trim()) || 1;
             const shortSha = execSync('git rev-parse --short HEAD').toString().trim();
             const info = {
-              version: '1.0.' + commits,
+              version: '1.0.0',
               loc,
               files,
               commits,
