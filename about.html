@@ -217,7 +217,7 @@
       <img src="slu-logo.jpg" alt="СЛУ ГА" class="logo">
       <div class="title-row">
         <h1>СЛУ ГА · Учебная платформа</h1>
-        <span class="ver">v1.0.0</span>
+        <span class="ver" id="ver-badge">v1.0.98</span>
       </div>
       <div class="status"><span class="dot"></span> <span id="live-status">Проверка сервера...</span></div>
     </section>
@@ -228,8 +228,8 @@
         <div class="kpi-lbl">строк кода</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val">1.0.0</div>
-        <div class="kpi-lbl">версия</div>
+        <div class="kpi-val" id="ver-kpi">1.0.98</div>
+        <div class="kpi-lbl">версия (авто)</div>
       </div>
       <div class="kpi">
         <div class="kpi-val" data-count="39">0</div>
@@ -249,7 +249,7 @@
       <div class="row"><span class="k">Защита</span><span class="v">Серверная проверка тестов, закрытые answer_keys, XSS-фильтр</span></div>
     </section>
 
-    <div class="foot">Сасовское лётное училище гражданской авиации · v1.0.0</div>
+    <div class="foot" id="foot-info">Сасовское лётное училище гражданской авиации · v1.0.98</div>
   </div>
 
   <script src="appwrite-config.js"></script>
@@ -257,19 +257,36 @@
     import { initTheme } from './app-core.js';
     initTheme(document.getElementById('theme-toggle'));
 
-    document.querySelectorAll('[data-count]').forEach(el => {
-      const target = Number(el.dataset.count);
+    const animateNumber = (el, target) => {
+      if (!el) return;
       const start = performance.now();
       const dur = 700;
       const tick = (now) => {
         const p = Math.min(1, (now - start) / dur);
         const eased = 1 - Math.pow(1 - p, 3);
-        const val = Math.round(target * eased);
-        el.textContent = val.toLocaleString('ru-RU');
+        el.textContent = Math.round(target * eased).toLocaleString('ru-RU');
         if (p < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-    });
+    };
+
+    document.querySelectorAll('[data-count]').forEach(el => animateNumber(el, Number(el.dataset.count)));
+
+    // Автообновление строк кода и версии из build-info.json (генерируется GitHub Actions)
+    fetch('build-info.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(info => {
+        if (!info) return;
+        if (info.loc) animateNumber(document.getElementById('loc-val'), Number(info.loc));
+        if (info.version) {
+          document.getElementById('ver-badge').textContent = 'v' + info.version;
+          document.getElementById('ver-kpi').textContent = info.version;
+          const dt = info.updatedAt ? new Date(info.updatedAt).toLocaleDateString('ru-RU') : '';
+          document.getElementById('foot-info').textContent =
+            `Сасовское лётное училище гражданской авиации · v${info.version}` + (dt ? ` · обновлено ${dt}` : '') + (info.shortSha ? ` (${info.shortSha})` : '');
+        }
+      })
+      .catch(() => {});
 
     const cfg = window.APP_APPWRITE_CONFIG || {};
     if (cfg.endpoint) {

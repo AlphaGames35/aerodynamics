@@ -1,0 +1,62 @@
+name: Update Build Stats
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'build-info.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate build-info.json
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const { execSync } = require('child_process');
+            const exts = new Set(['.html', '.js', '.mjs', '.css']);
+            const skip = new Set(['node_modules', '.git', '.github']);
+            let loc = 0, files = 0;
+            function walk(dir) {
+              for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (skip.has(ent.name)) continue;
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) walk(full);
+                else if (exts.has(path.extname(ent.name).toLowerCase())) {
+                  loc += fs.readFileSync(full, 'utf8').split(/\r?\n/).length;
+                  files++;
+                }
+              }
+            }
+            walk('.');
+            const commits = Number(execSync('git rev-list --count HEAD').toString().trim()) || 1;
+            const shortSha = execSync('git rev-parse --short HEAD').toString().trim();
+            const info = {
+              version: '1.0.' + commits,
+              loc,
+              files,
+              commits,
+              shortSha,
+              updatedAt: new Date().toISOString()
+            };
+            fs.writeFileSync('build-info.json', JSON.stringify(info, null, 2) + '\n', 'utf8');
+            console.log('Generated build-info.json:', info);
+          "
+
+      - name: Commit and push build-info.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build-info.json
+          git diff --cached --quiet && echo "No changes" || (git commit -m "chore: update build-info.json [skip ci]" && git push)
