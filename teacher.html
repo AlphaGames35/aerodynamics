@@ -1596,14 +1596,32 @@
 
     async function loadData() {
       if (aw) {
-        const [pRes, aRes, sRes, tpRes] = await Promise.all([
+        const [pRes, aRes, sRes, tpRes, kRes] = await Promise.all([
           aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.profiles, [aw.Query.orderDesc('$createdAt'), aw.Query.limit(300)]),
           aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.assignments, [aw.Query.orderDesc('$createdAt'), aw.Query.limit(300)]),
           aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.submissions, [aw.Query.orderDesc('$createdAt'), aw.Query.limit(500)]),
-          aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.topic_progress, [aw.Query.limit(500)])
+          aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.topic_progress, [aw.Query.limit(500)]),
+          aw.cfg.collections.answer_keys
+            ? aw.databases.listDocuments(aw.cfg.databaseId, aw.cfg.collections.answer_keys, [aw.Query.limit(300)]).catch(() => ({ documents: [] }))
+            : Promise.resolve({ documents: [] })
         ]);
+        const keyMap = {};
+        for (const kd of (kRes.documents || [])) {
+          try { keyMap[kd.$id] = JSON.parse(kd.keys || '[]'); } catch {}
+        }
         profiles = (pRes.documents || []).map(normalizeDoc);
-        assignments = (aRes.documents || []).map(parseAssignmentDoc);
+        assignments = (aRes.documents || []).map(doc => {
+          const parsed = parseAssignmentDoc(doc);
+          if (parsed.kind === 'test' && Array.isArray(keyMap[parsed.id]) && Array.isArray(parsed.questions)) {
+            let qi = 0;
+            parsed.questions = parsed.questions.map(q => {
+              if (q._meta) return q;
+              const k = keyMap[parsed.id][qi++];
+              return k ? { ...q, correct: k.correct ?? q.correct, expected: k.expected ?? q.expected } : q;
+            });
+          }
+          return parsed;
+        });
         submissions = (sRes.documents || []).map(parseSubmissionDoc);
         topicProgress = (tpRes.documents || []).map(normalizeDoc);
       } else {
@@ -2632,6 +2650,18 @@
             return q;
           }));
 
+          const isTestWithKeys = payload.kind === 'test' && Boolean(aw.cfg.collections.answer_keys);
+          const publicQuestions = isTestWithKeys
+            ? processedQuestions.map(q => {
+                if (q._meta) return q;
+                const { correct, expected, ...rest } = q;
+                return rest;
+              })
+            : processedQuestions;
+          const secretKeys = isTestWithKeys
+            ? processedQuestions.filter(q => !q._meta).map(q => ({ type: q.type, correct: q.correct, expected: q.expected }))
+            : null;
+
           const docBody = {
             kind: payload.kind,
             subject: payload.subject,
@@ -2643,13 +2673,21 @@
             due_date: payload.due_date || '',
             media_type: payload.media_type || 'none',
             media_url: mediaUrl,
-            questions: JSON.stringify(processedQuestions),
+            questions: JSON.stringify(publicQuestions),
             created_by: payload.created_by || currentUser.id
           };
 
           if (editId) {
             const doc = await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.assignments, editId, docBody);
+            if (secretKeys) {
+              try {
+                await aw.databases.updateDocument(aw.cfg.databaseId, aw.cfg.collections.answer_keys, editId, { keys: JSON.stringify(secretKeys) });
+              } catch {
+                await aw.databases.createDocument(aw.cfg.databaseId, aw.cfg.collections.answer_keys, editId, { keys: JSON.stringify(secretKeys) });
+              }
+            }
             const parsed = parseAssignmentDoc(doc);
+            parsed.questions = processedQuestions;
             const idx = assignments.findIndex(a => a.id === editId);
             if (idx >= 0) assignments[idx] = parsed;
           } else {
@@ -2664,7 +2702,12 @@
                 aw.Permission.delete(aw.Role.team(aw.cfg.teacherTeamId))
               ]
             );
-            assignments.unshift(parseAssignmentDoc(doc));
+            if (secretKeys) {
+              await aw.databases.createDocument(aw.cfg.databaseId, aw.cfg.collections.answer_keys, doc.$id, { keys: JSON.stringify(secretKeys) });
+            }
+            const parsedNew = parseAssignmentDoc(doc);
+            parsedNew.questions = processedQuestions;
+            assignments.unshift(parsedNew);
           }
           return true;
         } catch (err) {

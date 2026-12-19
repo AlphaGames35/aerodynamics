@@ -14,7 +14,7 @@ window.APP_APPWRITE_CONFIG = {
   },
   // После деплоя Appwrite Functions (папка appwrite-functions/) впишите их ID сюда:
   functions: {
-    gradeSubmissionId: "",
-    registerProfileId: ""
+    gradeSubmissionId: "grade-submission",
+    registerProfileId: "register-profile"
   }
 };
